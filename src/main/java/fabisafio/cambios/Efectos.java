@@ -59,7 +59,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
-/** Lo que hace cada cambio de dificultad (pestañas Mobs y Lugares). Valores iguales al prototipo y al panel anterior. */
+/** Lo que hace cada cambio de dificultad (pestañas Mobs y Lugares; Daño está en Danos). Valores iguales al prototipo y al panel anterior. */
 public final class Efectos {
 	static final String TAG_VISTO = "fabisafio_visto";
 	static final String TAG_TREPADOR = "fabisafio_zombie_trepador";
@@ -84,6 +84,7 @@ public final class Efectos {
 	}
 
 	public static void registrar() {
+		Danos.registrar();
 		ServerEntityEvents.ENTITY_LOAD.register(Efectos::alCargar);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Efectos::alMorir);
 		PlayerBlockBreakEvents.AFTER.register((world, jugador, pos, estado, be) -> {
@@ -217,6 +218,9 @@ public final class Efectos {
 		if (victima.getWorld().isClient() || dano <= 0.0F || !(victima instanceof PlayerEntity)) {
 			return dano;
 		}
+		if (victima instanceof ServerPlayerEntity j) {
+			dano = Danos.alRecibirDano(j, s, dano);
+		}
 		Entity fuente = s.getSource();
 		if (fuente instanceof EndermanEntity && Cambios.activo("enderman-100-dano")) {
 			dano = DANO_ENDERMAN;
@@ -318,6 +322,7 @@ public final class Efectos {
 
 	/** Por jugador, cada 5 s: mobs que aparecen donde normalmente no salen (valores del prototipo). */
 	public static void tickJugador(ServerPlayerEntity j) {
+		Danos.tick(j);
 		if (j.age % INTERVALO != 0 || j.isSpectator()) {
 			return;
 		}

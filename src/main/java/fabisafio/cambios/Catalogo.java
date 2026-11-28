@@ -32,7 +32,17 @@ public final class Catalogo {
 		new Cambio("bogged-noche", 1, "Bogged de noche"),
 		new Cambio("stray-overworld", 1, "Stray en el Overworld"),
 		new Cambio("aranas-cueva-overworld", 1, "Arañas de cueva de noche"),
-		new Cambio("aranas-telaranas", 1, "Arañas de cueva en telarañas")
+		new Cambio("aranas-telaranas", 1, "Arañas de cueva en telarañas"),
+		new Cambio("perla", 2, "Perlas 10 de daño"),
+		new Cambio("perla-ignora-armadura", 2, "Perlas ignoran armadura"),
+		new Cambio("magma", 2, "Magma letal"),
+		new Cambio("dano-lava-fuego", 2, "Lava y fuego x3"),
+		new Cambio("dano-fuego-lava-x10", 2, "Fuego y lava x10"),
+		new Cambio("dano-caida", 2, "Daño de caída x2"),
+		new Cambio("fuego-infinito-nether", 2, "Fuego infinito en el Nether"),
+		new Cambio("fuego-sin-armadura-nether", 2, "Nether sin armadura arde"),
+		new Cambio("dano-boton", 2, "Daño de botón"),
+		new Cambio("dano-placa", 2, "Daño de placa")
 	);
 
 	private Catalogo() {
