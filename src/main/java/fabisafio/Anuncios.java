@@ -2,6 +2,10 @@ package fabisafio;
 
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.RuletaS2C;
+import fabisafio.red.BaileS2C;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -24,12 +28,58 @@ public final class Anuncios {
 	private static String quien = "";
 	private static List<UUID> para;
 	private static Runnable alAnunciar;
+	/** Cosas que pasan más tarde (el mensaje y la misión después del baile). */
+	private static final List<Object[]> despues = new ArrayList<>();
+	/** Ticks que dura el baile Chamis (18 s). */
+	public static final int TICKS_BAILE = 362;
 
 	private Anuncios() {
 	}
 
 	public static boolean ocupado() {
-		return en >= 0L;
+		return en >= 0L || !despues.isEmpty();
+	}
+
+	public static void despues(int ticks, Runnable r) {
+		despues.add(new Object[] {tick + ticks, r});
+	}
+
+	/** Manda el baile a todos: quien lanza abre y los demás (hasta 16, repitiendo si hay pocos) van barajados. */
+	public static void baile(MinecraftServer server, String abre) {
+		List<String> conectados = new ArrayList<>();
+		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+			conectados.add(p.getGameProfile().getName());
+		}
+		if (conectados.isEmpty()) {
+			conectados.add(abre);
+		}
+		List<String> nombres = new ArrayList<>();
+		while (nombres.size() < 16) {
+			List<String> tanda = new ArrayList<>(conectados);
+			Collections.shuffle(tanda);
+			for (String n : tanda) {
+				if (nombres.size() < 16) {
+					nombres.add(n);
+				}
+			}
+		}
+		BaileS2C p = new BaileS2C(abre, nombres);
+		for (ServerPlayerEntity j : server.getPlayerManager().getPlayerList()) {
+			ServerPlayNetworking.send(j, p);
+		}
+	}
+
+	/** Mensaje en el chat y en el aviso de pantalla para todos. */
+	public static void anunciar(MinecraftServer server, Color c, String tit, String txt, String quienLanza) {
+		if (txt == null || txt.isBlank()) {
+			return;
+		}
+		AvisoS2C aviso = new AvisoS2C(0, c.ordinal(), tit == null ? "" : tit, txt, quienLanza);
+		Text m = Mensajes.anuncio(c, tit, txt, quienLanza);
+		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+			ServerPlayNetworking.send(p, aviso);
+			p.sendMessage(m);
+		}
 	}
 
 	public static void lanzar(MinecraftServer server, Color c, String quienLanza, String tit, String txt, boolean mini, List<ServerPlayerEntity> destino,
@@ -49,12 +99,24 @@ public final class Anuncios {
 	public static void parar(MinecraftServer server) {
 		en = -1L;
 		alAnunciar = null;
+		despues.clear();
 		enviar(server, new AvisoS2C(2, 0, "", "", ""));
 		para = null;
 	}
 
 	public static void tick(MinecraftServer server) {
 		tick++;
+		if (!despues.isEmpty()) {
+			List<Runnable> listos = new ArrayList<>();
+			for (Iterator<Object[]> it = despues.iterator(); it.hasNext();) {
+				Object[] d = it.next();
+				if (tick >= (Long) d[0]) {
+					it.remove();
+					listos.add((Runnable) d[1]);
+				}
+			}
+			listos.forEach(Runnable::run);
+		}
 		if (en >= 0L && tick >= en) {
 			en = -1L;
 			Runnable accion = alAnunciar;

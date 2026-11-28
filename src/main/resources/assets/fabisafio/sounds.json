@@ -19,5 +19,13 @@
         "preload": true
       }
     ]
+  },
+  "momento_chamis.musica": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_chamis/musica",
+        "stream": true
+      }
+    ]
   }
 }

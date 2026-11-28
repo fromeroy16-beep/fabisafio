@@ -2,6 +2,7 @@ package fabisafio;
 
 import com.mojang.brigadier.CommandDispatcher;
 import fabisafio.red.AvisoS2C;
+import fabisafio.red.BaileS2C;
 import com.google.gson.JsonObject;
 import fabisafio.misiones.Misiones;
 import fabisafio.pilar.Pilar;
@@ -37,6 +38,7 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(AvisoS2C.ID, AvisoS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(SkinS2C.ID, SkinS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(PanelS2C.ID, PanelS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(BaileS2C.ID, BaileS2C.CODEC);
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
 		Pilar.registrar();
@@ -145,6 +147,22 @@ public class Fabisafio implements ModInitializer {
 					return;
 				}
 				accion = () -> Misiones.get(server).empezarMini(datos);
+			}
+			if (!datos.has("baile") || datos.get("baile").getAsBoolean()) {
+				// primero el baile; al terminar, el mensaje y la mini misión
+				Runnable mision = accion;
+				String tit = titulo;
+				String txt = texto;
+				texto = null;
+				accion = () -> {
+					Anuncios.baile(server, quien);
+					Anuncios.despues(Anuncios.TICKS_BAILE, () -> {
+						Anuncios.anunciar(server, Color.ROSA, tit, txt, quien);
+						if (mision != null) {
+							mision.run();
+						}
+					});
+				};
 			}
 		}
 		if (color == Color.CIAN) {
