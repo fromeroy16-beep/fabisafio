@@ -57,6 +57,8 @@ public final class Cine {
 	private static String pedido;
 	private static volatile DatosCine datos;
 	private static volatile String idDatos;
+	/** La animación de muerte se queda leída (es pequeña): sale al instante. */
+	private static volatile DatosCine muerteDatos;
 	private static long inicio = -1L;
 	private static Gpu gpu;
 
@@ -77,10 +79,26 @@ public final class Cine {
 			return;
 		}
 		pedido = id;
+		if ("muerte".equals(id) && muerteDatos != null) {
+			datos = muerteDatos;
+			idDatos = id;
+			return;
+		}
 		if (!id.equals(idDatos)) {
 			datos = null;
 			idDatos = null;
 		}
+		cargar(id);
+	}
+
+	/** Lee la animación de muerte y la guarda (sin mostrarla). */
+	public static void cachear(String id) {
+		if (muerteDatos == null) {
+			cargar(id);
+		}
+	}
+
+	private static void cargar(String id) {
 		Thread h = new Thread(() -> {
 			try (InputStream in = Cine.class.getResourceAsStream("/assets/fabisafio/cine/" + id + ".bin")) {
 				if (in == null) {
@@ -88,6 +106,9 @@ public final class Cine {
 				}
 				DatosCine d = DatosCine.leer(in);
 				synchronized (Cine.class) {
+					if ("muerte".equals(id)) {
+						muerteDatos = d;
+					}
 					if (id.equals(pedido)) {
 						datos = d;
 						idDatos = id;
@@ -107,6 +128,20 @@ public final class Cine {
 	public static void empezar(String id, long inicioNanos) {
 		precargar(id);
 		inicio = inicioNanos;
+	}
+
+	public static boolean esMuerte() {
+		return "muerte".equals(pedido);
+	}
+
+	/** Borde de abajo del recuadro, en coordenadas del HUD (para poner el mensaje justo debajo). */
+	public static float bordeAbajo(float w, float h) {
+		float bw = w * ANCHO_PANTALLA;
+		float bh = bw * 9.0F / 16.0F;
+		if (bh > h * ALTO_MAX) {
+			bh = h * ALTO_MAX;
+		}
+		return (h + bh) * 0.5F;
 	}
 
 	public static boolean activa() {

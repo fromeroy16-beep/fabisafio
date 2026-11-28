@@ -108,6 +108,7 @@ public final class MomentoCliente {
 			}
 			case "parar" -> parar();
 			case "silencio" -> silenciar();
+			case "muerte" -> MuerteCliente.empezar(p.texto());
 			default -> {
 			}
 		}

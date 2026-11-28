@@ -91,16 +91,21 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));
 		ClientPlayNetworking.registerGlobalReceiver(SkinS2C.ID, (p, ctx) -> SkinsCliente.recibir(p));
 		ClientPlayNetworking.registerGlobalReceiver(PanelS2C.ID, (p, ctx) -> ClienteDatos.recibir(p));
-		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> Pintor.precargar());
+		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> {
+			Pintor.precargar();
+			MuerteCliente.precargar();
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> {
 			Baile.parar();
 			MisOjos.salir();
 			MomentoCliente.salir();
+			MuerteCliente.salir();
 			Recursos.activosCliente = Set.of();
 		});
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {
 			fabisafio.cliente.cine.Cine.dibujar(ctx);
+			MuerteCliente.dibujar(ctx);
 			MomentoCliente.tinte(ctx);
 			Baile.dibujar(ctx);
 			RuletaHud.dibujar(ctx);
@@ -112,6 +117,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(c -> {
 			Pintor.subirPendientes();
 			MomentoCliente.tick();
+			MuerteCliente.tick();
 			while (AvisoHud.OCULTAR.wasPressed()) {
 				AvisoHud.alternar();
 			}

@@ -19,6 +19,8 @@
     "ServerWorldMixin",
     "CarvedPumpkinBlockMixin",
     "DoorBlockMixin",
-    "MobEntityMixin"
+    "MobEntityMixin",
+    "UsarTotemAccess",
+    "AngelesMuerteMixin"
   ]
 }

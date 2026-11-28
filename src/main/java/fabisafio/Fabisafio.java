@@ -83,6 +83,7 @@ public class Fabisafio implements ModInitializer {
 			Misiones.limpiar();
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(fabisafio.momento.MomentoPenis::alApagar);
+		Muertes.registrar();
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
 			(e, fuente, cuanto) -> !(e instanceof ServerPlayerEntity) || !fabisafio.momento.MomentoPenis.inmunes());
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -110,6 +111,14 @@ public class Fabisafio implements ModInitializer {
 				Skins.enviarATodos(c.getSource().getServer());
 				c.getSource().sendFeedback(() -> Text.literal("Skins: " + n), false);
 				return n;
+			}))
+			.then(CommandManager.literal("muerte").executes(c -> {
+				// prueba: la animación de muerte para todos, sin que nadie muera
+				ServerPlayerEntity yo = c.getSource().getPlayer();
+				if (yo != null) {
+					Muertes.anunciar(c.getSource().getServer(), yo);
+				}
+				return 1;
 			}))
 			.then(CommandManager.literal("parar").executes(c -> {
 				Anuncios.parar(c.getSource().getServer());

@@ -75,5 +75,12 @@
         "stream": true
       }
     ]
+  },
+  "muerte.risa": {
+    "sounds": [
+      {
+        "name": "fabisafio:muerte/risa"
+      }
+    ]
   }
 }
