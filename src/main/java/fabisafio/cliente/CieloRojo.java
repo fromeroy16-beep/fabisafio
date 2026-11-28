@@ -14,7 +14,7 @@ import net.minecraft.client.render.DimensionEffects;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.render.VertexSorter;
+import com.mojang.blaze3d.systems.VertexSorter;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
