@@ -777,6 +777,9 @@ public class Formulario extends Screen {
 				Zona z = zonas.get(i);
 				if (Ui.sobre(mx, my, z.x, z.y, z.w, z.h)) {
 					z.accion.run();
+					if (client == null || client.currentScreen != this) {
+						return true;
+					}
 					// los cuadros de texto también reciben el clic (para poner el cursor)
 					if (editando == null && (titulo.isMouseOver(mx, my) || mensaje.isMouseOver(mx, my)
 						|| (tiempoOtro != null && tiempoOtro.visible && tiempoOtro.isMouseOver(mx, my)))) {
@@ -932,8 +935,8 @@ public class Formulario extends Screen {
 			color == Color.MORADO ? e.castigo : 0, color == Color.MORADO ? e.objetivo : "", t, datos()));
 		e.titulo = "";
 		e.mensaje = "";
-		titulo = null;
-		mensaje = null;
+		titulo.setText("");
+		mensaje.setText("");
 		if (client != null) {
 			client.setScreen(null);
 		}
