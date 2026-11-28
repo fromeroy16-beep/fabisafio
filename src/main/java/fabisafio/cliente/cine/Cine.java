@@ -40,6 +40,8 @@ public final class Cine {
 	private static final int WRAP_S = 10242;
 	private static final int WRAP_T = 10243;
 	private static final int[] WRAP = {10497, 33071, 33648};
+	/** La escena va encima del juego, semitransparente: el Minecraft se sigue viendo a través. */
+	private static final float OPACIDAD = 0.6F;
 
 	private static ShaderProgram sh3d;
 	private static ShaderProgram shCapa;
@@ -165,6 +167,7 @@ public final class Cine {
 		NativeImageBackedTexture[] degr;
 		NativeImageBackedTexture blanco;
 		Framebuffer fbo;
+		Framebuffer comp;
 		VertexBuffer quad;
 		BufferAllocator alloc = new BufferAllocator(1 << 16);
 		int aplicado = -1;
@@ -216,6 +219,10 @@ public final class Cine {
 			if (fbo != null) {
 				fbo.delete();
 				fbo = null;
+			}
+			if (comp != null) {
+				comp.delete();
+				comp = null;
 			}
 			if (quad != null) {
 				quad.close();
@@ -482,8 +489,16 @@ public final class Cine {
 			boolean hay3d = c.render() != null && lienzoOp * capaOp > 0.001F;
 			if (hay3d) {
 				render3d(c, c2.render() != null ? c2 : c, a, bw, bh);
-				mc.getFramebuffer().beginWrite(true);
 			}
+			// todas las capas se juntan primero en una imagen aparte; después va entera, translúcida, sobre el juego
+			if (comp == null) {
+				comp = new SimpleFramebuffer(sw, shh, false, MinecraftClient.IS_SYSTEM_MAC);
+			} else if (comp.textureWidth != sw || comp.textureHeight != shh) {
+				comp.resize(sw, shh, MinecraftClient.IS_SYSTEM_MAC);
+			}
+			comp.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+			comp.clear(MinecraftClient.IS_SYSTEM_MAC);
+			comp.beginWrite(true);
 
 			Matrix4f orto = new Matrix4f().setOrtho(0.0F, sw, shh, 0.0F, -1.0F, 1.0F);
 			// el cuadro en píxeles de pantalla para la máscara (gl_FragCoord tiene el origen abajo)
@@ -520,6 +535,10 @@ public final class Cine {
 				capa(orto, rect, 0, mascTodo, 0.0F, 0.0F, capas[2].getGlId(), 0, rx, ry, rw, rh, 0, 0, 1, 1, 1, 1, 1, capaOp);
 			}
 			extras(c, 2, orto, rect, mascTodo, capaOp, rx, ry, rw, rh, false);
+
+			mc.getFramebuffer().beginWrite(true);
+			RenderSystem.blendFuncSeparate(1, 771, 0, 1);
+			capa(orto, rect, 1, 0.0F, 0.0F, 0.0F, comp.getColorAttachment(), 0, 0, 0, sw, shh, 0, 1, 1, 0, 1, 1, 1, OPACIDAD);
 
 			RenderSystem.defaultBlendFunc();
 			RenderSystem.disableBlend();
