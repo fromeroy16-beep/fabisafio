@@ -44,7 +44,8 @@ public final class MomentoCliente {
 	private static SoundInstance secuencia;
 	private static long secuenciaDesde = -1L;
 	private static boolean secuenciaCompleta;
-	private static boolean avisoCorte;
+	private static int reintentos;
+	private static long ultimoReintento;
 	private static String cine = "";
 	private static long finDesde = -1L;
 	private static SoundInstance entrada;
@@ -125,7 +126,8 @@ public final class MomentoCliente {
 		pararMusica();
 		secuenciaDesde = System.nanoTime();
 		secuenciaCompleta = tipo == 2;
-		avisoCorte = false;
+		reintentos = 0;
+		ultimoReintento = 0L;
 		cine = cinematica == null ? "" : cinematica;
 		secuencia = new SonidoMovil(secuenciaCompleta ? SECUENCIA : SECUENCIA_SOLA, false, MomentoCliente::volumenSecuencia);
 		sonidos().play(secuencia);
@@ -239,9 +241,17 @@ public final class MomentoCliente {
 			if (s > (secuenciaCompleta ? SEC_DURA : 78.4F) + 1.0F) {
 				secuencia = null;
 				secuenciaDesde = -1L;
-			} else if (s > 2.0F && !avisoCorte && !sonidos().isPlaying(secuencia) && finDesde < secuenciaDesde) {
-				avisoCorte = true;
-				fabisafio.Fabisafio.LOG.warn("[momento] la pista dejó de sonar a los {} s", s);
+			} else if (s > 1.0F && s < (secuenciaCompleta ? SEC_DURA : 78.4F) - 2.0F && finDesde < secuenciaDesde
+				&& !sonidos().isPlaying(secuencia) && reintentos < 8 && System.nanoTime() - ultimoReintento > 1_000_000_000L) {
+				// Minecraft soltó la pista (suele pasar con un tirón del juego, sobre todo la primera vez): vuelve a entrar
+				// en el segundo exacto donde iba, así la ruleta, la entrada y la animación siguen cuadrando
+				reintentos++;
+				ultimoReintento = System.nanoTime();
+				fabisafio.Fabisafio.LOG.warn("[momento] la pista se cortó a los {} s: vuelve a entrar ahí", s);
+				sonidos().stop(secuencia);
+				secuencia = new SonidoMovil(secuenciaCompleta ? SECUENCIA : SECUENCIA_SOLA, false, MomentoCliente::volumenSecuencia,
+					() -> secuenciaDesde >= 0L ? seg(secuenciaDesde) : null);
+				sonidos().play(secuencia);
 			}
 		}
 		if (temaEn >= 0L && System.nanoTime() >= temaEn) {

@@ -40,8 +40,12 @@ public final class Cine {
 	private static final int WRAP_S = 10242;
 	private static final int WRAP_T = 10243;
 	private static final int[] WRAP = {10497, 33071, 33648};
-	/** La escena entera (con su escenario) va translúcida encima del juego: el Minecraft se ve a través y alrededor. */
-	private static final float OPACIDAD = 0.6F;
+	/** La escena del centro (Peña y Peñis): casi opaca, para que se vean bien. */
+	private static final float OPACIDAD = 0.9F;
+	/** La misma escena, muy difuminada, estirada a toda la pantalla por detrás: el juego se sigue viendo a través. */
+	private static final float OPACIDAD_FONDO = 0.5F;
+	/** Velo rojo de toda la pantalla (más fuerte en los bordes). */
+	private static final float VELO_ROJO = 0.42F;
 	/** Ancho del recuadro de la escena respecto a la pantalla (solo el centro). */
 	private static final float ANCHO_PANTALLA = 0.5F;
 	/** Alto máximo del recuadro respecto a la pantalla. */
@@ -94,6 +98,8 @@ public final class Cine {
 			}
 		}, "Fabisafio-cine");
 		h.setDaemon(true);
+		// prioridad baja: que leerla no le quite tiempo al juego (ni al sonido) mientras gira la ruleta
+		h.setPriority(Thread.MIN_PRIORITY);
 		h.start();
 	}
 
@@ -205,6 +211,8 @@ public final class Cine {
 		NativeImageBackedTexture blanco;
 		Framebuffer fbo;
 		Framebuffer comp;
+		/** Copias cada vez más pequeñas de la escena: así sale el difuminado casi gratis. */
+		final Framebuffer[] borr = new Framebuffer[3];
 		VertexBuffer quad;
 		BufferAllocator alloc = new BufferAllocator(1 << 16);
 		int aplicado = -1;
@@ -263,6 +271,12 @@ public final class Cine {
 			if (comp != null) {
 				comp.delete();
 				comp = null;
+			}
+			for (int i = 0; i < borr.length; i++) {
+				if (borr[i] != null) {
+					borr[i].delete();
+					borr[i] = null;
+				}
 			}
 			if (quad != null) {
 				quad.close();
@@ -530,9 +544,9 @@ public final class Cine {
 			float rh = bh * esc;
 			float rx = (sw - rw) * 0.5F;
 			float ry = (shh - rh) * 0.5F;
-			// el recuadro entero se desvanece hacia los bordes
-			float mascTodo = 1.0F;
-			float masc3d = 1.0F;
+			// dentro de la imagen aparte no hay máscara: se aplica al final, al ponerla en el centro
+			float mascTodo = 0.0F;
+			float masc3d = 0.0F;
 
 			// la escena 3D va primero, a su framebuffer
 			boolean hay3d = c.render() != null && lienzoOp * capaOp > 0.001F;
@@ -545,6 +559,7 @@ public final class Cine {
 			} else if (comp.textureWidth != sw || comp.textureHeight != shh) {
 				comp.resize(sw, shh, MinecraftClient.IS_SYSTEM_MAC);
 			}
+			comp.setTexFilter(GL11.GL_LINEAR);
 			comp.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
 			comp.clear(MinecraftClient.IS_SYSTEM_MAC);
 			comp.beginWrite(true);
@@ -585,9 +600,27 @@ public final class Cine {
 			}
 			extras(c, 2, orto, rect, mascTodo, capaOp, rx, ry, rw, rh, false);
 
+			// el recuadro dentro de la imagen aparte (las texturas de framebuffer tienen el origen abajo)
+			float u0 = rx / sw, u1 = (rx + rw) / sw;
+			float vArr = 1.0F - ry / shh, vAba = 1.0F - (ry + rh) / shh;
+			int borroso = difuminar(comp.getColorAttachment(), u0, vArr, u1, vAba, rw, rh);
+
 			mc.getFramebuffer().beginWrite(true);
+			// 1) velo rojo en toda la pantalla, más fuerte hacia los bordes
+			float[] pantallaRect = {0.0F, 0.0F, sw, shh};
+			RenderSystem.blendFuncSeparate(770, 771, 0, 1);
+			capa(orto, pantallaRect, 7, 0.0F, 0.0F, 0.0F, blanco().getGlId(), 0, 0, 0, sw, shh, 0, 0, 1, 1, 0.43F, 0.0F, 0.04F,
+				VELO_ROJO * capaOp);
+			// 2) la escena difuminada estirada a toda la pantalla
+			float cw = Math.max(sw, shh * 16.0F / 9.0F) * 1.08F;
+			float ch = cw * 9.0F / 16.0F;
 			RenderSystem.blendFuncSeparate(1, 771, 0, 1);
-			capa(orto, rect, 1, 0.0F, 0.0F, 0.0F, comp.getColorAttachment(), 0, 0, 0, sw, shh, 0, 1, 1, 0, 1, 1, 1, OPACIDAD);
+			if (borroso != 0) {
+				capa(orto, pantallaRect, 6, 0.0F, 0.0F, 0.0F, borroso, 0, (sw - cw) * 0.5F, (shh - ch) * 0.5F, cw, ch, 0, 1, 1, 0, 1, 1, 1,
+					OPACIDAD_FONDO);
+			}
+			// 3) la escena nítida en el centro, con los bordes suaves
+			capa(orto, rect, 1, 1.0F, 0.0F, 0.0F, comp.getColorAttachment(), 0, rx, ry, rw, rh, u0, vArr, u1, vAba, 1, 1, 1, OPACIDAD);
 
 			RenderSystem.defaultBlendFunc();
 			RenderSystem.disableBlend();
@@ -645,6 +678,35 @@ public final class Cine {
 				degr = new NativeImageBackedTexture[] {nueva(png(d.degradados[0]), true, 1, 1), nueva(png(d.degradados[1]), true, 1, 1)};
 			}
 			return degr;
+		}
+
+		/** Reduce el recuadro de la escena a 1/2, 1/4 y 1/8 con un filtro suave; devuelve la textura más pequeña (0 si no hay). */
+		int difuminar(int fuente, float u0, float v0, float u1, float v1, float rw, float rh) {
+			float[] nada = {0.0F, 0.0F, 1.0F, 1.0F};
+			int tex = fuente;
+			float a0 = u0, b0 = v0, a1 = u1, b1 = v1;
+			for (int i = 0; i < borr.length; i++) {
+				int w = Math.max(4, Math.round(rw / (2 << i)));
+				int h = Math.max(4, Math.round(rh / (2 << i)));
+				if (borr[i] == null) {
+					borr[i] = new SimpleFramebuffer(w, h, false, MinecraftClient.IS_SYSTEM_MAC);
+				} else if (borr[i].textureWidth != w || borr[i].textureHeight != h) {
+					borr[i].resize(w, h, MinecraftClient.IS_SYSTEM_MAC);
+				}
+				borr[i].setTexFilter(GL11.GL_LINEAR);
+				borr[i].setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+				borr[i].clear(MinecraftClient.IS_SYSTEM_MAC);
+				borr[i].beginWrite(true);
+				RenderSystem.blendFuncSeparate(1, 771, 1, 771);
+				capa(new Matrix4f().setOrtho(0.0F, w, h, 0.0F, -1.0F, 1.0F), nada, 6, 0.0F, 0.0F, 0.0F, tex, 0, 0, 0, w, h, a0, b0, a1, b1,
+					1, 1, 1, 1);
+				tex = borr[i].getColorAttachment();
+				a0 = 0.0F;
+				b0 = 1.0F;
+				a1 = 1.0F;
+				b1 = 0.0F;
+			}
+			return tex;
 		}
 
 		void capa(Matrix4f orto, float[] rect, int modo, float masc, float mezcla, float extra, int t0, int t1, float x, float y, float w,
