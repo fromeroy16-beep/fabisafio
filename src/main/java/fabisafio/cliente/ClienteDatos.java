@@ -13,6 +13,8 @@ public final class ClienteDatos {
 	public static List<Text> titulos = List.of();
 	public static List<String> activos = List.of();
 	public static List<String> mobs = List.of();
+	/** id → {vida, daño}, -1 = vanilla. */
+	public static java.util.Map<String, double[]> vida = java.util.Map.of();
 
 	private ClienteDatos() {
 	}
@@ -22,6 +24,18 @@ public final class ClienteDatos {
 		logros = p.logros();
 		activos = p.activos();
 		mobs = p.mobs();
+		java.util.Map<String, double[]> v = new java.util.HashMap<>();
+		for (String l : p.vida()) {
+			String[] x = l.split(" ");
+			if (x.length == 3) {
+				try {
+					v.put(x[0], new double[] {Double.parseDouble(x[1]), Double.parseDouble(x[2])});
+				} catch (NumberFormatException ignorado) {
+					// línea rara
+				}
+			}
+		}
+		vida = v;
 		List<Text> t = new ArrayList<>();
 		MinecraftClient mc = MinecraftClient.getInstance();
 		for (String j : p.titulos()) {

@@ -6,6 +6,8 @@ import fabisafio.red.BaileS2C;
 import fabisafio.red.CambiosS2C;
 import fabisafio.cambios.Ojos;
 import fabisafio.mobs.MobsNuevos;
+import fabisafio.mobs.MobsVida;
+import fabisafio.red.VidaC2S;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import com.google.gson.JsonObject;
 import fabisafio.cambios.Cambios;
@@ -53,19 +55,29 @@ public class Fabisafio implements ModInitializer {
 		Ojos.cargar();
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
+		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
 		Pilar.registrar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(VidaC2S.ID, (m, ctx) -> {
+			if (ctx.player().hasPermissionLevel(2)) {
+				MobsVida.cambiar(ctx.server(), m.id(), m.campo(), m.valor());
+				Panel.responder(ctx.player());
+			}
+		});
+		MobsVida.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			Skins.recargar();
 			Cambios.cargar(s);
 			MobsNuevos.cargar(s);
+			MobsVida.cargar(s);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			Cambios.limpiar();
 			MobsNuevos.limpiar();
+			MobsVida.limpiar();
 			Sanciones.limpiar();
 			Misiones.limpiar();
 		});

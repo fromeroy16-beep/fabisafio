@@ -7,8 +7,8 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-/** Datos del servidor para el panel. logros: id y título (JSON de Text). activos: cambios activos. mobs: mobs nuevos encendidos. */
-public record PanelS2C(List<String> pilares, List<String> logros, List<String> titulos, List<String> activos, List<String> mobs) implements CustomPayload {
+/** Datos del servidor para el panel. logros: id y título (JSON de Text). activos: cambios activos. mobs: mobs nuevos encendidos. vida: "id vida daño" con valores propios. */
+public record PanelS2C(List<String> pilares, List<String> logros, List<String> titulos, List<String> activos, List<String> mobs, List<String> vida) implements CustomPayload {
 	public static final CustomPayload.Id<PanelS2C> ID = new CustomPayload.Id<>(Identifier.of("fabisafio", "panel_datos"));
 	public static final PacketCodec<PacketByteBuf, PanelS2C> CODEC = PacketCodec.of(PanelS2C::escribir, PanelS2C::leer);
 
@@ -39,9 +39,10 @@ public record PanelS2C(List<String> pilares, List<String> logros, List<String> t
 		lista(b, m.titulos);
 		lista(b, m.activos);
 		lista(b, m.mobs);
+		lista(b, m.vida);
 	}
 
 	private static PanelS2C leer(PacketByteBuf b) {
-		return new PanelS2C(lista(b), lista(b), lista(b), lista(b), lista(b));
+		return new PanelS2C(lista(b), lista(b), lista(b), lista(b), lista(b), lista(b));
 	}
 }

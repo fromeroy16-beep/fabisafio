@@ -1,0 +1,159 @@
+package fabisafio.mobs;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.DefaultAttributeRegistry;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.PersistentState;
+
+/** Vida y daño por mob (como mobstats de fabisafio-mobs), guardado con el mundo. -1 = vanilla. */
+public final class MobsVida extends PersistentState {
+	public static final double MAX_VIDA = 1024.0, MAX_DANO = 2048.0;
+	private static final PersistentState.Type<MobsVida> TIPO = new PersistentState.Type<>(MobsVida::new, MobsVida::leer, null);
+	private static volatile Map<String, double[]> datos = Map.of();
+
+	private final Map<String, double[]> mapa = new TreeMap<>();
+
+	public static void registrar() {
+		ServerEntityEvents.ENTITY_LOAD.register((e, w) -> {
+			if (e instanceof LivingEntity le && !(e instanceof PlayerEntity)) {
+				aplicar(le, le.age < 2, false);
+			}
+		});
+	}
+
+	private static MobsVida get(MinecraftServer server) {
+		return server.getOverworld().getPersistentStateManager().getOrCreate(TIPO, "fabisafio_vida");
+	}
+
+	public static void cargar(MinecraftServer server) {
+		datos = Map.copyOf(get(server).mapa);
+	}
+
+	public static void limpiar() {
+		datos = Map.of();
+	}
+
+	/** "id vida daño" por cada mob con valores propios (para el panel). */
+	public static List<String> texto() {
+		List<String> l = new ArrayList<>();
+		datos.forEach((k, v) -> l.add(k + " " + v[0] + " " + v[1]));
+		return l;
+	}
+
+	public static void cambiar(MinecraftServer server, String id, int campo, double valor) {
+		MobsVida m = get(server);
+		List<String> tocados = new ArrayList<>();
+		if (campo == -2) {
+			tocados.addAll(m.mapa.keySet());
+			m.mapa.clear();
+		} else {
+			Identifier i = Identifier.tryParse(id);
+			if (i == null || !Registries.ENTITY_TYPE.containsId(i)) {
+				return;
+			}
+			if (campo == -1) {
+				m.mapa.remove(id);
+			} else if (campo == 0 || campo == 1) {
+				double v = campo == 0 ? Math.max(1.0, Math.min(MAX_VIDA, valor)) : Math.max(0.0, Math.min(MAX_DANO, valor));
+				double[] d = m.mapa.computeIfAbsent(id, k -> new double[] {-1.0, -1.0});
+				d[campo] = v;
+			} else {
+				return;
+			}
+			tocados.add(id);
+		}
+		m.markDirty();
+		datos = Map.copyOf(m.mapa);
+		for (String t : tocados) {
+			reaplicar(server, t);
+		}
+	}
+
+	private static void reaplicar(MinecraftServer server, String id) {
+		for (ServerWorld w : server.getWorlds()) {
+			List<LivingEntity> lista = new ArrayList<>();
+			for (Entity e : w.iterateEntities()) {
+				if (e instanceof LivingEntity le && !(e instanceof PlayerEntity) && Registries.ENTITY_TYPE.getId(e.getType()).toString().equals(id)) {
+					lista.add(le);
+				}
+			}
+			for (LivingEntity le : lista) {
+				aplicar(le, true, true);
+			}
+		}
+	}
+
+	private static void aplicar(LivingEntity le, boolean curar, boolean forzar) {
+		double[] d = datos.get(Registries.ENTITY_TYPE.getId(le.getType()).toString());
+		if (d == null && !forzar) {
+			return;
+		}
+		double[] v = d != null ? d : new double[] {-1.0, -1.0};
+		poner(le, EntityAttributes.GENERIC_MAX_HEALTH, v[0]);
+		poner(le, EntityAttributes.GENERIC_ATTACK_DAMAGE, v[1]);
+		if (curar || le.getHealth() > le.getMaxHealth()) {
+			le.setHealth(le.getMaxHealth());
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void poner(LivingEntity le, RegistryEntry<EntityAttribute> attr, double propio) {
+		EntityAttributeInstance inst = le.getAttributeInstance(attr);
+		if (inst == null) {
+			return;
+		}
+		if (propio >= 0.0) {
+			inst.setBaseValue(propio);
+			return;
+		}
+		try {
+			DefaultAttributeContainer def = DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) le.getType());
+			if (def != null && def.has(attr)) {
+				inst.setBaseValue(def.getBaseValue(attr));
+			}
+		} catch (Exception ignorado) {
+			// tipo sin atributos por defecto
+		}
+	}
+
+	private static MobsVida leer(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
+		MobsVida m = new MobsVida();
+		NbtCompound c = nbt.getCompound("Mobs");
+		for (String k : c.getKeys()) {
+			NbtCompound x = c.getCompound(k);
+			m.mapa.put(k, new double[] {x.getDouble("Vida"), x.getDouble("Dano")});
+		}
+		return m;
+	}
+
+	@Override
+	public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
+		NbtCompound c = new NbtCompound();
+		mapa.forEach((k, v) -> {
+			NbtCompound x = new NbtCompound();
+			x.putDouble("Vida", v[0]);
+			x.putDouble("Dano", v[1]);
+			c.put(k, x);
+		});
+		nbt.put("Mobs", c);
+		return nbt;
+	}
+}
