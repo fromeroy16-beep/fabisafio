@@ -44,12 +44,13 @@ public final class Muertes {
 	}
 
 	public static void anunciar(MinecraftServer server, ServerPlayerEntity muerto) {
+		// va como texto de Minecraft (no ya traducido): así cada uno lo lee en el idioma de su juego
 		String msg;
 		try {
 			Text t = muerto.getDamageTracker().getDeathMessage();
-			msg = t.getString();
+			msg = Text.Serialization.toJsonString(t, muerto.getRegistryManager());
 		} catch (RuntimeException ex) {
-			msg = muerto.getName().getString() + " murió";
+			msg = Text.Serialization.toJsonString(Text.literal(muerto.getName().getString() + " murió"), muerto.getRegistryManager());
 		}
 		PenisS2C carga = new PenisS2C("muerte", 0, msg);
 		for (ServerPlayerEntity q : server.getPlayerManager().getPlayerList()) {

@@ -20,7 +20,7 @@ public final class MuerteCliente {
 	private static long inicio = -1L;
 	private static boolean sono;
 	private static boolean conAnimacion;
-	private static String mensaje = "";
+	private static net.minecraft.text.Text mensaje = net.minecraft.text.Text.empty();
 
 	private MuerteCliente() {
 	}
@@ -34,12 +34,27 @@ public final class MuerteCliente {
 		long ahora = System.nanoTime();
 		inicio = ahora;
 		sono = false;
-		mensaje = msg == null ? "" : msg;
+		mensaje = leer(msg);
 		// si justo se está viendo la cinemática del Momento Peñis, no se tapa: suena la risa y sale el mensaje
 		conAnimacion = !Cine.enPantalla() || Cine.esMuerte();
 		if (conAnimacion) {
 			Cine.empezar("muerte", ahora);
 		}
+	}
+
+	private static net.minecraft.text.Text leer(String json) {
+		if (json == null || json.isEmpty()) {
+			return net.minecraft.text.Text.empty();
+		}
+		try {
+			MinecraftClient mc = MinecraftClient.getInstance();
+			net.minecraft.text.Text t = mc.world != null ? net.minecraft.text.Text.Serialization.fromJson(json, mc.world.getRegistryManager()) : null;
+			if (t != null) {
+				return t.copy().styled(s -> s.withColor(0xFF2A2A));
+			}
+		} catch (RuntimeException ignorado) {
+		}
+		return net.minecraft.text.Text.literal(json);
 	}
 
 	public static void tick() {
@@ -66,7 +81,7 @@ public final class MuerteCliente {
 
 	/** El mensaje de muerte en rojo, justo debajo del recuadro de la animación. */
 	public static void dibujar(DrawContext ctx) {
-		if (inicio < 0L || mensaje.isEmpty()) {
+		if (inicio < 0L || mensaje.getString().isEmpty()) {
 			return;
 		}
 		float s = seg();
