@@ -40,8 +40,8 @@ public final class Cine {
 	private static final int WRAP_S = 10242;
 	private static final int WRAP_T = 10243;
 	private static final int[] WRAP = {10497, 33071, 33648};
-	/** La escena va encima del juego, semitransparente: el Minecraft se sigue viendo a través. */
-	private static final float OPACIDAD = 0.6F;
+	/** Solo Peña y Peñis (sin escenario) encima del juego: el Minecraft se ve alrededor y detrás de ellos. */
+	private static final float OPACIDAD = 1.0F;
 
 	private static ShaderProgram sh3d;
 	private static ShaderProgram shCapa;
@@ -148,7 +148,18 @@ public final class Cine {
 		try {
 			gpu.dibujar(t);
 		} catch (RuntimeException e) {
-			System.err.println("[Fabisafío] cinemática: " + e);
+			fabisafio.Fabisafio.LOG.error("[cine] error dibujando {}", idDatos, e);
+			// dejar el juego como estaba: su framebuffer y el estado de dibujo
+			MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
+			GL11.glFrontFace(GL11.GL_CCW);
+			GL11.glCullFace(GL11.GL_BACK);
+			RenderSystem.colorMask(true, true, true, true);
+			RenderSystem.defaultBlendFunc();
+			RenderSystem.disableBlend();
+			RenderSystem.depthMask(true);
+			RenderSystem.enableDepthTest();
+			RenderSystem.depthFunc(515);
+			RenderSystem.enableCull();
 			parar();
 		}
 	}
@@ -160,6 +171,7 @@ public final class Cine {
 		final NativeImageBackedTexture[] tex;
 		final int[] texUso;
 		final VertexBuffer[] geoVbo;
+		final boolean[] geoVacia;
 		final LinkedHashMap<Long, VertexBuffer> mezclas = new LinkedHashMap<>(64, 0.75F, true);
 		final NativeImageBackedTexture[] capas = new NativeImageBackedTexture[3];
 		final boolean[] capaVacia = {true, true, true};
@@ -181,6 +193,7 @@ public final class Cine {
 			this.tex = new NativeImageBackedTexture[d.tex.length];
 			this.texUso = new int[d.tex.length];
 			this.geoVbo = new VertexBuffer[d.geo.length];
+			this.geoVacia = new boolean[d.geo.length];
 		}
 
 		void cerrar() {
@@ -197,7 +210,9 @@ public final class Cine {
 				}
 			}
 			for (VertexBuffer v : mezclas.values()) {
-				v.close();
+				if (v != null) {
+					v.close();
+				}
 			}
 			mezclas.clear();
 			for (int i = 0; i < 3; i++) {
@@ -293,22 +308,25 @@ public final class Cine {
 
 		VertexBuffer geometria(int g, int inst, boolean colVert) {
 			if (inst < 0 && !colVert) {
-				if (geoVbo[g] == null) {
+				if (geoVbo[g] == null && !geoVacia[g]) {
 					geoVbo[g] = construir(d.geo[g], null, false);
+					geoVacia[g] = geoVbo[g] == null;
 				}
 				return geoVbo[g];
 			}
 			long clave = ((long) g << 33) | ((long) (inst + 1) << 1) | (colVert ? 1L : 0L);
-			VertexBuffer v = mezclas.get(clave);
-			if (v == null) {
-				v = construir(d.geo[g], inst >= 0 ? d.inst[inst] : null, colVert);
-				mezclas.put(clave, v);
-				if (mezclas.size() > 48) {
-					Iterator<Map.Entry<Long, VertexBuffer>> it = mezclas.entrySet().iterator();
-					Map.Entry<Long, VertexBuffer> viejo = it.next();
+			if (mezclas.containsKey(clave)) {
+				return mezclas.get(clave);
+			}
+			VertexBuffer v = construir(d.geo[g], inst >= 0 ? d.inst[inst] : null, colVert);
+			mezclas.put(clave, v);
+			if (mezclas.size() > 48) {
+				Iterator<Map.Entry<Long, VertexBuffer>> it = mezclas.entrySet().iterator();
+				Map.Entry<Long, VertexBuffer> viejo = it.next();
+				if (viejo.getValue() != null) {
 					viejo.getValue().close();
-					it.remove();
 				}
+				it.remove();
 			}
 			return v;
 		}
@@ -367,13 +385,15 @@ public final class Cine {
 					b.vertex(p.x, p.y, p.z).texture(u, w).color(clamp(r), clamp(gg), clamp(bb), 1.0F).normal(n.x, n.y, n.z);
 				}
 			}
-			VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
 			BuiltBuffer hecho = b.endNullable();
-			if (hecho != null) {
-				vb.bind();
-				vb.upload(hecho);
-				VertexBuffer.unbind();
+			if (hecho == null) {
+				// sin triángulos (p. ej. una grieta que todavía no crece): no se dibuja nada
+				return null;
 			}
+			VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
+			vb.bind();
+			vb.upload(hecho);
+			VertexBuffer.unbind();
 			return vb;
 		}
 
@@ -666,6 +686,9 @@ public final class Cine {
 				Matrix4f modelo = m4.set(m[0], m[4], m[8], 0.0F, m[1], m[5], m[9], 0.0F, m[2], m[6], m[10], 0.0F, m[3], m[7], m[11], 1.0F);
 				DatosCine.Mat mt = d.mat[o.mat()];
 				VertexBuffer vb = geometria(o.geo(), o.tipo() == 1 ? o.inst() : -1, mt.colVert());
+				if (vb == null) {
+					continue;
+				}
 				material(sh, mt, modelo);
 				boolean espejo = modelo.determinant3x3() < 0.0F;
 				GL11.glFrontFace(espejo ? GL11.GL_CW : GL11.GL_CCW);

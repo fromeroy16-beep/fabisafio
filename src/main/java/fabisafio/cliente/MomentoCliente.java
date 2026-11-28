@@ -234,6 +234,9 @@ public final class MomentoCliente {
 				sonidos().play(temaCielo);
 			}
 			if (s > 1.0F && !sonidos().isPlaying(secuencia)) {
+				if (s < (secuenciaCompleta ? SEC_DURA : 78.4F) - 1.0F && finDesde < secuenciaDesde) {
+					fabisafio.Fabisafio.LOG.warn("[momento] la pista se cortó sola a los {} s", s);
+				}
 				secuencia = null;
 				secuenciaDesde = -1L;
 			}
