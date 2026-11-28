@@ -19,9 +19,9 @@ float mascara() {
     if (Modo.y < 0.5) {
         return 1.0;
     }
-    vec2 p = (gl_FragCoord.xy - Rect.xy) / Rect.zw - 0.5;
-    float d = length(p / vec2(0.64, 0.72));
-    return 1.0 - clamp((d - 0.58) / 0.42, 0.0, 1.0);
+    // rectángulo de bordes suaves: el centro (donde están Peña y Peñis) queda entero y los lados se apagan hasta 0
+    vec2 q = abs((gl_FragCoord.xy - Rect.xy) / Rect.zw - 0.5) * 2.0;
+    return (1.0 - smoothstep(0.55, 1.0, q.x)) * (1.0 - smoothstep(0.5, 1.0, q.y));
 }
 
 void main() {
@@ -63,7 +63,7 @@ void main() {
         // 7: velo de color en toda la pantalla, más fuerte en los bordes
         vec2 p = (gl_FragCoord.xy - Rect.xy) / Rect.zw - 0.5;
         float d = clamp(length(p) * 1.414, 0.0, 1.0);
-        fragColor = vec4(tinte.rgb, tinte.a * mix(0.35, 1.0, smoothstep(0.15, 1.0, d)));
+        fragColor = vec4(tinte.rgb, tinte.a * mix(0.4, 1.0, smoothstep(0.15, 1.0, d)));
     }
     if ((modo == 3 || modo == 4) && Modo.w > 0.0) {
         fragColor = vec4(fragColor.rgb * fragColor.a * Modo.w, 1.0);

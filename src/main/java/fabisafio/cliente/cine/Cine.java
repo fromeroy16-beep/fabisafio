@@ -45,7 +45,7 @@ public final class Cine {
 	/** La misma escena, muy difuminada, estirada a toda la pantalla por detrás: el juego se sigue viendo a través. */
 	private static final float OPACIDAD_FONDO = 0.5F;
 	/** Velo rojo de toda la pantalla (más fuerte en los bordes). */
-	private static final float VELO_ROJO = 0.42F;
+	private static final float VELO_ROJO = 0.5F;
 	/** Ancho del recuadro de la escena respecto a la pantalla (solo el centro). */
 	private static final float ANCHO_PANTALLA = 0.5F;
 	/** Alto máximo del recuadro respecto a la pantalla. */
@@ -609,7 +609,7 @@ public final class Cine {
 			// 1) velo rojo en toda la pantalla, más fuerte hacia los bordes
 			float[] pantallaRect = {0.0F, 0.0F, sw, shh};
 			RenderSystem.blendFuncSeparate(770, 771, 0, 1);
-			capa(orto, pantallaRect, 7, 0.0F, 0.0F, 0.0F, blanco().getGlId(), 0, 0, 0, sw, shh, 0, 0, 1, 1, 0.43F, 0.0F, 0.04F,
+			capa(orto, pantallaRect, 7, 0.0F, 0.0F, 0.0F, blanco().getGlId(), 0, 0, 0, sw, shh, 0, 0, 1, 1, 0.6F, 0.03F, 0.06F,
 				VELO_ROJO * capaOp);
 			// 2) la escena difuminada estirada a toda la pantalla
 			float cw = Math.max(sw, shh * 16.0F / 9.0F) * 1.08F;
