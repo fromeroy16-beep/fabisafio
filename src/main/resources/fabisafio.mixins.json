@@ -7,8 +7,6 @@
     "PlayerListEntryMixin",
     "BackgroundRendererMixin",
     "InGameHudMixin",
-    "CameraMixin",
-    "GameRendererMixin",
     "WorldRendererMixin"
   ],
   "injectors": {

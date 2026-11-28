@@ -13,8 +13,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
 /**
- * Momento Peñis en el cliente: la música encadenada (entrada → tema → tema del cielo, sin huecos), el tinte rojo y el
- * temblor de la entrada, el contador de arriba y la vida oculta. Tiempos del prototipo (AnimacionReviil, CieloReviil,
+ * Momento Peñis en el cliente: la música encadenada (entrada → tema → tema del cielo, sin huecos), el tinte rojo de la
+ * entrada, el contador de arriba y la vida oculta. Tiempos del prototipo (AnimacionReviil, CieloReviil,
  * EfectosCliente y TemporizadorHud).
  */
 public final class MomentoCliente {
@@ -30,7 +30,6 @@ public final class MomentoCliente {
 	/** Temblor: con tema dura lo que el tema (TICKS_TEMA + 20) y sin él lo que la animación (TICKS_ANIMACION + 20). */
 	private static final float TEMBLOR_CON_TEMA = (1289.4F + 20.0F) / 20.0F;
 	private static final float TEMBLOR_SOLO = (316.0F + 20.0F) / 20.0F;
-	private static final float TEMBLOR = 0.28F;
 	private static final int TINTE = 0xD92828;
 
 	private static boolean activo;
@@ -224,7 +223,7 @@ public final class MomentoCliente {
 		return false;
 	}
 
-	// ============ temblor de cámara ============
+	// ============ tiempo del efecto de la entrada (sin temblor de cámara) ============
 
 	private static float fuerzaTemblor() {
 		if (temblorDesde < 0L) {
@@ -238,20 +237,6 @@ public final class MomentoCliente {
 		float pasado = seg(temblorDesde);
 		float queda = (temblorHasta - ahora) / 1.0E9F;
 		return Math.min(1.0F, pasado / 0.5F) * Math.min(1.0F, queda / 2.0F);
-	}
-
-	/** {yaw, pitch, roll} que se suman a la cámara. */
-	public static float[] temblor() {
-		float f = fuerzaTemblor();
-		if (f <= 0.0F) {
-			return null;
-		}
-		double t = System.nanoTime() / 1.0E9;
-		float a = TEMBLOR * f;
-		return new float[] {
-			(float) (Math.sin(t * 9.0) * 0.6 + Math.sin(t * 14.0 + 1.3) * 0.4) * a,
-			(float) (Math.sin(t * 11.0 + 2.1) * 0.6 + Math.sin(t * 17.0 + 0.4) * 0.4) * a,
-			(float) (Math.sin(t * 7.0 + 0.7) * 0.5 + Math.sin(t * 12.0 + 2.6) * 0.5) * a * 0.6F};
 	}
 
 	// ============ tinte rojo (mientras suena la entrada o el tema) ============
