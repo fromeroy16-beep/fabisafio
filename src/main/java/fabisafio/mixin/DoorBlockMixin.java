@@ -30,7 +30,7 @@ public abstract class DoorBlockMixin extends Block {
 
 	@Inject(method = "appendProperties", at = @At("TAIL"))
 	private void fabisafio$propiedadAgua(StateManager.Builder<Block, BlockState> b, CallbackInfo ci) {
-		if (this.getClass() == DoorBlock.class) {
+		if ((Object) this.getClass() == DoorBlock.class) {
 			b.add(Properties.WATERLOGGED);
 		}
 	}
