@@ -92,7 +92,7 @@ public final class MuerteCliente {
 		int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
 		float y = conAnimacion ? Cine.bordeAbajo(w, h) + 6.0F : h * 0.8F;
 		TextRenderer tr = MinecraftClient.getInstance().textRenderer;
-		float esc = 1.5F;
+		float esc = 1.0F;
 		int ancho = tr.getWidth(mensaje);
 		ctx.getMatrices().push();
 		ctx.getMatrices().translate(w / 2.0F, y, 0.0F);

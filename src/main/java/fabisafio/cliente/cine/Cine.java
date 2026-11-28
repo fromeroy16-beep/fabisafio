@@ -638,14 +638,18 @@ public final class Cine {
 			// el recuadro dentro de la imagen aparte (las texturas de framebuffer tienen el origen abajo)
 			float u0 = rx / sw, u1 = (rx + rw) / sw;
 			float vArr = 1.0F - ry / shh, vAba = 1.0F - (ry + rh) / shh;
-			int borroso = difuminar(comp.getColorAttachment(), u0, vArr, u1, vAba, rw, rh);
+			// la animación de muerte va nítida y opaca: sin fondo difuminado, sin velo y sin bordes desvanecidos
+			boolean nitida = esMuerte();
+			int borroso = nitida ? 0 : difuminar(comp.getColorAttachment(), u0, vArr, u1, vAba, rw, rh);
 
 			mc.getFramebuffer().beginWrite(true);
 			// 1) velo rojo en toda la pantalla, más fuerte hacia los bordes
 			float[] pantallaRect = {0.0F, 0.0F, sw, shh};
 			RenderSystem.blendFuncSeparate(770, 771, 0, 1);
-			capa(orto, pantallaRect, 7, 0.0F, 0.0F, 0.0F, blanco().getGlId(), 0, 0, 0, sw, shh, 0, 0, 1, 1, 0.6F, 0.03F, 0.06F,
-				VELO_ROJO * capaOp);
+			if (!nitida) {
+				capa(orto, pantallaRect, 7, 0.0F, 0.0F, 0.0F, blanco().getGlId(), 0, 0, 0, sw, shh, 0, 0, 1, 1, 0.6F, 0.03F, 0.06F,
+					VELO_ROJO * capaOp);
+			}
 			// 2) la escena difuminada estirada a toda la pantalla
 			float cw = Math.max(sw, shh * 16.0F / 9.0F) * 1.08F;
 			float ch = cw * 9.0F / 16.0F;
@@ -655,7 +659,8 @@ public final class Cine {
 					OPACIDAD_FONDO);
 			}
 			// 3) la escena nítida en el centro, con los bordes suaves
-			capa(orto, rect, 1, 1.0F, 0.0F, 0.0F, comp.getColorAttachment(), 0, rx, ry, rw, rh, u0, vArr, u1, vAba, 1, 1, 1, OPACIDAD);
+			capa(orto, rect, 1, nitida ? 0.0F : 1.0F, 0.0F, 0.0F, comp.getColorAttachment(), 0, rx, ry, rw, rh, u0, vArr, u1, vAba, 1, 1,
+				1, nitida ? 1.0F : OPACIDAD);
 
 			RenderSystem.defaultBlendFunc();
 			RenderSystem.disableBlend();
