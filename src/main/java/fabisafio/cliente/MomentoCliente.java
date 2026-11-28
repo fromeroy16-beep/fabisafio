@@ -41,6 +41,11 @@ public final class MomentoCliente {
 	private static final int TINTE = 0xD92828;
 
 	private static boolean activo;
+	/** "Quitar música" del panel: el cielo, la lluvia y los efectos siguen; la música no vuelve hasta el próximo momento. */
+	private static boolean silencio;
+	private static final fabisafio.cliente.baile.FiltroPantalla FALLA = new fabisafio.cliente.baile.FiltroPantalla(
+		Identifier.of("fabisafio", "shaders/post/momento_penis_falla.json"));
+	private static long fallaDesde = System.nanoTime();
 	private static SoundInstance secuencia;
 	private static long secuenciaDesde = -1L;
 	private static boolean secuenciaCompleta;
@@ -100,6 +105,7 @@ public final class MomentoCliente {
 				}
 			}
 			case "parar" -> parar();
+			case "silencio" -> silenciar();
 			default -> {
 			}
 		}
@@ -123,6 +129,7 @@ public final class MomentoCliente {
 		if (tipo <= 0) {
 			return;
 		}
+		silencio = false;
 		pararMusica();
 		secuenciaDesde = System.nanoTime();
 		secuenciaCompleta = tipo == 2;
@@ -134,8 +141,24 @@ public final class MomentoCliente {
 		fabisafio.cliente.cine.Cine.precargar(cine);
 	}
 
+	/** La pista de la secuencia marca el tiempo (aunque se haya quitado la música). */
 	private static boolean secuenciaSonando() {
-		return secuencia != null && secuenciaDesde >= 0L;
+		return secuenciaDesde >= 0L && (secuencia != null || silencio);
+	}
+
+	/** Quitar solo la música: todo lo demás sigue igual. */
+	private static void silenciar() {
+		silencio = true;
+		for (SoundInstance s : new SoundInstance[] {entrada, tema, temaCielo, secuencia}) {
+			if (s != null) {
+				sonidos().stop(s);
+			}
+		}
+		entrada = null;
+		tema = null;
+		temaCielo = null;
+		secuencia = null;
+		temaEn = -1L;
 	}
 
 	private static Float volumenSecuencia() {
@@ -170,6 +193,12 @@ public final class MomentoCliente {
 			tinteDesde = -1L;
 			return;
 		}
+		if (silencio) {
+			if (!c.isEmpty()) {
+				fabisafio.cliente.cine.Cine.empezar(c, ahora);
+			}
+			return;
+		}
 		pararMusica();
 		if (!c.isEmpty()) {
 			fabisafio.cliente.cine.Cine.empezar(c, ahora);
@@ -183,7 +212,7 @@ public final class MomentoCliente {
 	}
 
 	private static void tema() {
-		if (tema != null && sonidos().isPlaying(tema) || secuenciaSonando()) {
+		if (silencio || tema != null && sonidos().isPlaying(tema) || secuenciaSonando()) {
 			return;
 		}
 		temaEn = -1L;
@@ -204,7 +233,7 @@ public final class MomentoCliente {
 	}
 
 	private static void empezarTemaCielo() {
-		if (temaCielo != null || secuenciaSonando()) {
+		if (silencio || temaCielo != null || secuenciaSonando()) {
 			return;
 		}
 		temaCieloDesde = System.nanoTime();
@@ -229,6 +258,9 @@ public final class MomentoCliente {
 	}
 
 	public static void tick() {
+		if (secuenciaDesde >= 0L && secuencia == null && seg(secuenciaDesde) > (secuenciaCompleta ? SEC_DURA : 78.4F) + 1.0F) {
+			secuenciaDesde = -1L;
+		}
 		if (secuencia != null) {
 			float s = seg(secuenciaDesde);
 			if (secuenciaCompleta && activo && finDesde < 0L && temaCielo == null && s >= SEC_DURA - 0.02F) {
@@ -262,6 +294,7 @@ public final class MomentoCliente {
 		}
 		if (!activo && finDesde >= 0L && seg(finDesde) > SALE + 0.5F) {
 			finDesde = -1L;
+			silencio = false;
 			tema = null;
 			temaDesde = -1L;
 			temaCielo = null;
@@ -313,6 +346,25 @@ public final class MomentoCliente {
 		momentos.clear();
 		LluviaRoja.poner(false);
 		CieloRojo.limpiar();
+	}
+
+	/**
+	 * Antes del HUD, mientras dura el Momento Peñis: de vez en cuando, en sitios al azar, unas franjas pequeñas de la
+	 * pantalla se corren hacia el lado (con los colores un poco separados), como si la imagen estuviera algo corrompida.
+	 */
+	public static void filtro(float parcial) {
+		float fuerza = 0.0F;
+		if (activo) {
+			fuerza = 1.0F;
+		} else if (finDesde >= 0L) {
+			fuerza = 1.0F - suave(seg(finDesde) / SALE);
+		}
+		if (fuerza <= 0.0F || fabisafio.cliente.cine.Cine.enPantalla() || !FALLA.preparar()) {
+			return;
+		}
+		FALLA.fijar("Tiempo", (System.nanoTime() - fallaDesde) / 1.0E9F % 10000.0F);
+		FALLA.fijar("Fuerza", fuerza);
+		FALLA.pasar(parcial);
 	}
 
 	public static boolean activo() {

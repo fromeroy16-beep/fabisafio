@@ -202,6 +202,11 @@ public class Fabisafio implements ModInitializer {
 			fabisafio.momento.MomentoPenis.parar(server);
 			return;
 		}
+		if (m.color() == -5) {
+			// quitar solo la música del Momento Peñis (el cielo y los efectos siguen)
+			fabisafio.momento.MomentoPenis.quitarMusica(server);
+			return;
+		}
 		if (m.color() == -3 || m.color() == -4) {
 			// encender o apagar a mano un cambio (-3) o un mob nuevo (-4); "*" = apagar todos
 			String id = m.titulo() == null ? "" : m.titulo().trim();

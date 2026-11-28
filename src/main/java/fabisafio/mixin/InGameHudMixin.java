@@ -24,6 +24,7 @@ public abstract class InGameHudMixin {
 	private void fabisafio$antesDelHud(DrawContext ctx, RenderTickCounter tiempo, CallbackInfo ci) {
 		if (!this.client.options.hudHidden) {
 			Baile.filtro(tiempo.getTickDelta(false));
+			fabisafio.cliente.MomentoCliente.filtro(tiempo.getTickDelta(false));
 			MisOjos.antesDelHud(tiempo.getTickDelta(false));
 		}
 	}

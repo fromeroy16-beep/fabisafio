@@ -115,6 +115,9 @@ public class Selector extends Screen {
 		boolean hovFin = Ui.sobre(mx, my, cx, cy + ch + 34, cw, 21);
 		Ui.rrb(c, cx, cy + ch + 34, cw, 21, 9, hovFin ? 0xFF5E1A23 : 0xFF4A141B, 0xFF9E2B38);
 		Ui.txc(c, "Terminar Momento Peñis", cx + cw / 2, cy + ch + 45, 0xFFFFC4CA, Ui.SEMI);
+		boolean hovMus = Ui.sobre(mx, my, cx, cy + ch + 60, cw, 21);
+		Ui.rrb(c, cx, cy + ch + 60, cw, 21, 9, hovMus ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
+		Ui.txc(c, "Quitar música", cx + cw / 2, cy + ch + 71, Ui.TXT, Ui.SEMI);
 
 		// atajos 1-8
 		for (int i = 0; i < 8; i++) {
@@ -153,6 +156,10 @@ public class Selector extends Screen {
 			}
 			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 34, 176, 21)) {
 				ClientPlayNetworking.send(new LanzarC2S(-2, "", "", "", false, 0, "", "", ""));
+				return true;
+			}
+			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 60, 176, 21)) {
+				ClientPlayNetworking.send(new LanzarC2S(-5, "", "", "", false, 0, "", "", ""));
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 528, oy + 8, 100, 19)) {

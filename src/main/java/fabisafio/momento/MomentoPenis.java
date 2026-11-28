@@ -59,6 +59,8 @@ public final class MomentoPenis {
 	private static String lunaQuien;
 
 	private static long inmuneHasta = -1L;
+	/** Se quitó la música desde el panel: el resto del momento sigue sin ella. */
+	private static boolean sinMusica;
 
 	private MomentoPenis() {
 	}
@@ -82,6 +84,7 @@ public final class MomentoPenis {
 		boolean todos = destino == null;
 		int ticksCine = Cinematicas.ticks(cine);
 		boolean conCielo = todos && cielo && !Momentos.sinCielo(momentos);
+		sinMusica = false;
 		Runnable anuncio = () -> {
 			if (txt != null) {
 				Anuncios.anunciar(server, Color.ROJO, tit, txt, quien, destino);
@@ -105,7 +108,13 @@ public final class MomentoPenis {
 					musicaDesde = tick + TICKS_TEMA;
 				}
 				inmuneHasta = tick + ticksCine;
-				Anuncios.despues(ticksCine, trasAnimacion);
+				if (conCielo) {
+					// el cielo se empieza a poner rojo junto con la cinemática, no después
+					empezarCielo(server);
+					Anuncios.despues(Math.max(ticksCine, TICKS_CIELO), anuncio);
+				} else {
+					Anuncios.despues(ticksCine, trasAnimacion);
+				}
 			} else {
 				trasAnimacion.run();
 			}
@@ -132,7 +141,9 @@ public final class MomentoPenis {
 		abrir(server);
 		if (musicaDesde < 0L) {
 			musicaDesde = tick;
-			todos(server, new PenisS2C("tema", 0));
+			if (!sinMusica) {
+				todos(server, new PenisS2C("tema", 0));
+			}
 		}
 		activos.clear();
 		activos.addAll(momentos);
@@ -179,6 +190,7 @@ public final class MomentoPenis {
 		}
 		desde = -1L;
 		musicaDesde = -1L;
+		sinMusica = false;
 		cieloDesde = -1L;
 		finContador = -1L;
 		conReloj = false;
@@ -188,6 +200,12 @@ public final class MomentoPenis {
 		todos(server, new PenisS2C("momentos", 0, ""));
 		todos(server, new PenisS2C("cielo", -1));
 		todos(server, new PenisS2C("activo", 0));
+	}
+
+	/** Quitar música (panel): solo la música; el cielo, la lluvia, los efectos y los momentos siguen. */
+	public static void quitarMusica(MinecraftServer server) {
+		sinMusica = true;
+		todos(server, new PenisS2C("silencio", 0));
 	}
 
 	/** DETENER RULETA: corta todo, también la música y la animación que estén sonando. */
@@ -203,6 +221,7 @@ public final class MomentoPenis {
 		desde = -1L;
 		inmuneHasta = -1L;
 		musicaDesde = -1L;
+		sinMusica = false;
 		cieloDesde = -1L;
 		finContador = -1L;
 		activos.clear();
@@ -217,7 +236,7 @@ public final class MomentoPenis {
 		if (cieloDesde >= 0L) {
 			ServerPlayNetworking.send(p, new PenisS2C("cielo", (int) ((tick - cieloDesde) / 20L)));
 		}
-		if (musicaDesde >= 0L && tick >= musicaDesde) {
+		if (!sinMusica && musicaDesde >= 0L && tick >= musicaDesde) {
 			ServerPlayNetworking.send(p, new PenisS2C("musica", (int) ((tick - musicaDesde) / 20L)));
 		}
 		if (finContador > tick) {
