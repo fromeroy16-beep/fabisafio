@@ -23,6 +23,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.BlazeEntity;
+import net.minecraft.entity.mob.BoggedEntity;
 import net.minecraft.entity.mob.CaveSpiderEntity;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.EndermanEntity;
@@ -30,6 +32,8 @@ import net.minecraft.entity.mob.EndermiteEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.entity.mob.StrayEntity;
+import net.minecraft.entity.mob.WitherSkeletonEntity;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -50,11 +54,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
-/** Lo que hace cada cambio de dificultad (pestaña Mobs). Valores iguales al prototipo y al panel anterior. */
+/** Lo que hace cada cambio de dificultad (pestañas Mobs y Lugares). Valores iguales al prototipo y al panel anterior. */
 public final class Efectos {
 	static final String TAG_VISTO = "fabisafio_visto";
 	static final String TAG_TREPADOR = "fabisafio_zombie_trepador";
@@ -72,6 +77,8 @@ public final class Efectos {
 	private static final int CAPA_INTELIGENTES = 40;
 	private static final float DUREZA_ZOMBIE = 5.0F;
 	private static final int PICAR = 3;
+	private static final float PROB_ARANA_TELARANA = 0.3F;
+	private static final int MAX_BLAZES = 5;
 
 	private Efectos() {
 	}
@@ -79,7 +86,12 @@ public final class Efectos {
 	public static void registrar() {
 		ServerEntityEvents.ENTITY_LOAD.register(Efectos::alCargar);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Efectos::alMorir);
-		PlayerBlockBreakEvents.AFTER.register((world, jugador, pos, estado, be) -> alRomper(world, jugador, pos));
+		PlayerBlockBreakEvents.AFTER.register((world, jugador, pos, estado, be) -> {
+			alRomper(world, jugador, pos);
+			if (estado.isOf(Blocks.COBWEB)) {
+				telaranaRota(world, jugador, pos);
+			}
+		});
 	}
 
 	static void alActivar(MinecraftServer server, String id) {
@@ -98,7 +110,7 @@ public final class Efectos {
 							mejorar(z, false);
 						}
 					}
-					case "aranas-fuerza", "aranas-fuerza-iv" -> {
+					case "aranas-fuerza", "aranas-fuerza-iv", "aranas-cueva-overworld" -> {
 						if (e instanceof SpiderEntity a) {
 							potenciarArana(a);
 						}
@@ -170,6 +182,9 @@ public final class Efectos {
 	}
 
 	private static void potenciarArana(SpiderEntity a) {
+		if (Cambios.activo("aranas-cueva-overworld")) {
+			efectoInfinito(a, StatusEffects.SPEED, 0);
+		}
 		if (Cambios.activo("aranas-fuerza")) {
 			efectoInfinito(a, StatusEffects.STRENGTH, 2);
 		}
@@ -286,19 +301,65 @@ public final class Efectos {
 		}
 	}
 
+	private static void telaranaRota(World world, PlayerEntity jugador, BlockPos pos) {
+		if (!(world instanceof ServerWorld w) || !Cambios.activo("aranas-telaranas") || w.getDifficulty() == Difficulty.PEACEFUL
+			|| w.getRandom().nextFloat() >= PROB_ARANA_TELARANA) {
+			return;
+		}
+		CaveSpiderEntity a = EntityType.CAVE_SPIDER.create(w);
+		if (a != null) {
+			a.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, w.getRandom().nextFloat() * 360.0F, 0.0F);
+			a.setTarget(jugador);
+			w.spawnEntity(a);
+		}
+	}
+
 	// ---------- cada tick ----------
 
-	/** Por jugador: zombies inteligentes bajo la capa 40 y arañas de cueva en el hielo (Fuerza arácnida). */
+	/** Por jugador, cada 5 s: mobs que aparecen donde normalmente no salen (valores del prototipo). */
 	public static void tickJugador(ServerPlayerEntity j) {
 		if (j.age % INTERVALO != 0 || j.isSpectator()) {
 			return;
 		}
 		ServerWorld w = j.getServerWorld();
-		if (w.getRegistryKey() != World.OVERWORLD || w.getDifficulty() == Difficulty.PEACEFUL || !w.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+		if (w.getDifficulty() == Difficulty.PEACEFUL || !w.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
 			return;
 		}
 		Random azar = w.getRandom();
 		Box zona = j.getBoundingBox().expand(48.0);
+		if (w.getRegistryKey() == World.NETHER) {
+			if (azar.nextFloat() < 0.35F && Cambios.activo("zombies-nether")
+				&& w.getEntitiesByClass(ZombieEntity.class, zona, z -> z.getType() == EntityType.ZOMBIE).size() < 8) {
+				aparecerCerca(w, j, azar, EntityType.ZOMBIE, false, false, Integer.MAX_VALUE);
+			}
+			if (azar.nextFloat() < 0.25F && Cambios.activo("wither-skeleton-nether") && w.getNonSpectatingEntities(WitherSkeletonEntity.class, zona).size() < 4) {
+				aparecerCerca(w, j, azar, EntityType.WITHER_SKELETON, false, false, Integer.MAX_VALUE);
+			}
+			if (azar.nextFloat() < 0.3F && Cambios.activo("blazes-nether") && w.getNonSpectatingEntities(BlazeEntity.class, zona).size() < MAX_BLAZES) {
+				blaze(w, j, azar);
+			}
+			return;
+		}
+		if (w.getRegistryKey() != World.OVERWORLD) {
+			return;
+		}
+		if (w.isNight()) {
+			if (azar.nextFloat() < 0.25F && Cambios.activo("stray-overworld") && w.getNonSpectatingEntities(StrayEntity.class, zona).size() < 4) {
+				aparecerCerca(w, j, azar, EntityType.STRAY, true, false, Integer.MAX_VALUE);
+			}
+			if (azar.nextFloat() < 0.25F && Cambios.activo("aranas-cueva-overworld") && w.getNonSpectatingEntities(CaveSpiderEntity.class, zona).size() < 4) {
+				aparecerCerca(w, j, azar, EntityType.CAVE_SPIDER, true, false, Integer.MAX_VALUE);
+			}
+			if (azar.nextFloat() < 0.25F && Cambios.activo("wither-skeleton-noche") && w.getNonSpectatingEntities(WitherSkeletonEntity.class, zona).size() < 4) {
+				aparecerCerca(w, j, azar, EntityType.WITHER_SKELETON, true, false, Integer.MAX_VALUE);
+			}
+			if (azar.nextFloat() < 0.25F && Cambios.activo("bogged-noche") && w.getNonSpectatingEntities(BoggedEntity.class, zona).size() < 4) {
+				aparecerCerca(w, j, azar, EntityType.BOGGED, true, false, Integer.MAX_VALUE);
+			}
+		}
+		if (w.getBiome(j.getBlockPos()).matchesKey(BiomeKeys.DEEP_DARK) && azar.nextFloat() < 0.04F && Cambios.activo("warden-deep-dark")) {
+			warden(w, j, azar);
+		}
 		if (azar.nextFloat() < 0.25F && Cambios.activo("aranas-fuerza-iv") && w.getNonSpectatingEntities(CaveSpiderEntity.class, zona).size() < 4) {
 			aparecerCerca(w, j, azar, EntityType.CAVE_SPIDER, false, true, Integer.MAX_VALUE);
 		}
@@ -307,6 +368,56 @@ public final class Efectos {
 			ZombieEntity z = aparecerCerca(w, j, azar, EntityType.ZOMBIE, true, false, CAPA_INTELIGENTES);
 			if (z != null) {
 				z.addCommandTag(TAG_INTELIGENTE);
+			}
+		}
+	}
+
+	private static void blaze(ServerWorld w, ServerPlayerEntity j, Random azar) {
+		for (int intento = 0; intento < 12; intento++) {
+			double ang = azar.nextDouble() * Math.PI * 2.0;
+			double dist = 14.0 + azar.nextDouble() * 14.0;
+			double x = j.getX() + Math.cos(ang) * dist, y = j.getY() + azar.nextInt(9) - 3.0, z = j.getZ() + Math.sin(ang) * dist;
+			BlockPos pos = BlockPos.ofFloored(x, y, z);
+			if (w.canSetBlock(pos) && w.getFluidState(pos).isEmpty() && w.isSpaceEmpty(EntityType.BLAZE.getSpawnBox(x, y, z))) {
+				BlazeEntity b = EntityType.BLAZE.create(w);
+				if (b == null) {
+					return;
+				}
+				b.refreshPositionAndAngles(x, y, z, azar.nextFloat() * 360.0F, 0.0F);
+				b.initialize(w, w.getLocalDifficulty(pos), SpawnReason.NATURAL, null);
+				w.spawnEntityAndPassengers(b);
+				return;
+			}
+		}
+	}
+
+	/** Un Warden en el Deep Dark, a 18-32 bloques, si no hay otro a 64. */
+	private static void warden(ServerWorld w, ServerPlayerEntity j, Random azar) {
+		if (!w.getNonSpectatingEntities(WardenEntity.class, j.getBoundingBox().expand(64.0)).isEmpty()) {
+			return;
+		}
+		for (int intento = 0; intento < 12; intento++) {
+			double ang = azar.nextDouble() * Math.PI * 2.0;
+			double dist = 18.0 + azar.nextDouble() * 14.0;
+			int x = MathHelper.floor(j.getX() + Math.cos(ang) * dist), z = MathHelper.floor(j.getZ() + Math.sin(ang) * dist);
+			int y0 = MathHelper.floor(j.getY()) + 6;
+			for (int y = y0; y > y0 - 16; y--) {
+				BlockPos pos = new BlockPos(x, y, z);
+				BlockPos abajo = pos.down();
+				if (w.getBlockState(abajo).isSideSolidFullSquare(w, abajo, Direction.UP) && w.getFluidState(pos).isEmpty()
+					&& w.isSpaceEmpty(EntityType.WARDEN.getSpawnBox(x + 0.5, y, z + 0.5))) {
+					if (w.getBiome(pos).matchesKey(BiomeKeys.DEEP_DARK) && !w.isSkyVisible(pos)) {
+						WardenEntity wd = EntityType.WARDEN.create(w);
+						if (wd == null) {
+							return;
+						}
+						wd.refreshPositionAndAngles(x + 0.5, y, z + 0.5, azar.nextFloat() * 360.0F, 0.0F);
+						wd.initialize(w, w.getLocalDifficulty(pos), SpawnReason.TRIGGERED, null);
+						w.spawnEntityAndPassengers(wd);
+						return;
+					}
+					break;
+				}
 			}
 		}
 	}

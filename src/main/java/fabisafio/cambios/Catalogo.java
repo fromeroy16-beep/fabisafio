@@ -23,7 +23,16 @@ public final class Catalogo {
 		new Cambio("aranas-telarana", 0, "Arañas dejan telaraña"),
 		new Cambio("enderman-100-dano", 0, "Enderman 100 de daño"),
 		new Cambio("criaturas-detectan-invisibles", 0, "Mobs ven a los invisibles"),
-		new Cambio("warden-sculk-shrieker", 0, "Wardens dejan Sculk Shrieker")
+		new Cambio("warden-sculk-shrieker", 0, "Wardens dejan Sculk Shrieker"),
+		new Cambio("warden-deep-dark", 1, "Wardens en el Deep Dark"),
+		new Cambio("blazes-nether", 1, "Blazes en el Nether"),
+		new Cambio("zombies-nether", 1, "Zombies en el Nether"),
+		new Cambio("wither-skeleton-nether", 1, "Wither Skeleton en el Nether"),
+		new Cambio("wither-skeleton-noche", 1, "Noches de Withers"),
+		new Cambio("bogged-noche", 1, "Bogged de noche"),
+		new Cambio("stray-overworld", 1, "Stray en el Overworld"),
+		new Cambio("aranas-cueva-overworld", 1, "Arañas de cueva de noche"),
+		new Cambio("aranas-telaranas", 1, "Arañas de cueva en telarañas")
 	);
 
 	private Catalogo() {
