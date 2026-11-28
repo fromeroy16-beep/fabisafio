@@ -21,14 +21,16 @@ public final class MomentoCliente {
 	private static final SoundEvent ENTRADA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.entrada"));
 	private static final SoundEvent TEMA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.tema"));
 	private static final SoundEvent TEMA_CIELO = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.tema_cielo"));
-	/** Ruleta + entrada + tema + tema del cielo pegados en una sola pista (no se nota ningún corte entre canciones). */
+	/** Entrada + tema + tema del cielo pegados en una sola pista (no se nota ningún corte entre canciones). La ruleta va aparte. */
 	private static final SoundEvent SECUENCIA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.secuencia"));
-	/** Ruleta + entrada + el principio del tema apagándose (cuando el momento es solo para unos jugadores). */
+	/** Entrada + el principio del tema apagándose (cuando el momento es solo para unos jugadores). */
 	private static final SoundEvent SECUENCIA_SOLA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.secuencia_sola"));
-	/** En la pista, la entrada (y la cinemática) empieza a los 14 s: cuando el servidor manda "animacion". */
-	private static final float SEC_ENTRADA = 14.0F;
 	/** Lo que dura la pista completa; después el tema del cielo sigue en bucle. */
-	private static final float SEC_DURA = 299.8F;
+	private static final float SEC_DURA = 285.8F;
+	/** Lo que dura la pista de solo unos jugadores. */
+	private static final float SEC_SOLA = 64.4F;
+	/** Lo que mandó la ruleta (1 = solo unos, 2 = todos): la pista empieza cuando llega la animación. */
+	private static int pendiente;
 	/** La entrada dura 15,25 s; ahí entra el tema. */
 	private static final float ENTRADA_DURA = 15.25F;
 	/** El tema dura 49,22 s; el del cielo entra 2 s antes con 3 s de fundido. */
@@ -124,21 +126,28 @@ public final class MomentoCliente {
 		return x * x * (3.0F - 2.0F * x);
 	}
 
-	/** Llega con la ruleta: la pista entera empieza ya, con la ruleta dentro. */
+	/** Llega con la ruleta (que suena aparte, como las demás): se apunta la pista y se va cargando la cinemática. */
 	public static void secuencia(int tipo, String cinematica) {
 		if (tipo <= 0) {
 			return;
 		}
 		silencio = false;
+		pendiente = tipo;
+		cine = cinematica == null ? "" : cinematica;
+		fabisafio.cliente.cine.Cine.precargar(cine);
+	}
+
+	/** Llega la animación: la pista (entrada → tema → tema del cielo) empieza ya, junto con la cinemática. */
+	private static void empezarPista(int tipo, long ahora) {
 		pararMusica();
-		secuenciaDesde = System.nanoTime();
+		secuenciaDesde = ahora;
 		secuenciaCompleta = tipo == 2;
 		reintentos = 0;
 		ultimoReintento = 0L;
-		cine = cinematica == null ? "" : cinematica;
-		secuencia = new SonidoMovil(secuenciaCompleta ? SECUENCIA : SECUENCIA_SOLA, false, MomentoCliente::volumenSecuencia);
-		sonidos().play(secuencia);
-		fabisafio.cliente.cine.Cine.precargar(cine);
+		if (!silencio) {
+			secuencia = new SonidoMovil(secuenciaCompleta ? SECUENCIA : SECUENCIA_SOLA, false, MomentoCliente::volumenSecuencia);
+			sonidos().play(secuencia);
+		}
 	}
 
 	/** La pista de la secuencia marca el tiempo (aunque se haya quitado la música). */
@@ -173,6 +182,7 @@ public final class MomentoCliente {
 	}
 
 	public static void pararSecuencia() {
+		pendiente = 0;
 		if (secuencia != null) {
 			sonidos().stop(secuencia);
 		}
@@ -185,9 +195,11 @@ public final class MomentoCliente {
 		String c = cinematica == null || cinematica.isEmpty() ? cine : cinematica;
 		long ahora = System.nanoTime();
 		float dura = fabisafio.momento.Cinematicas.ticks(c) / 20.0F;
-		if (secuenciaSonando()) {
-			// la música ya va sonando en la pista: la cinemática se engancha a ella, no al paquete
-			fabisafio.cliente.cine.Cine.empezar(c, secuenciaDesde + (long) (SEC_ENTRADA * 1.0E9F));
+		if (pendiente > 0) {
+			// la pista y la cinemática empiezan juntas
+			empezarPista(pendiente, ahora);
+			pendiente = 0;
+			fabisafio.cliente.cine.Cine.empezar(c, ahora);
 			temblorDesde = ahora;
 			temblorHasta = ahora + (long) ((dura + 1.0F) * 1.0E9F);
 			tinteDesde = -1L;
@@ -258,7 +270,7 @@ public final class MomentoCliente {
 	}
 
 	public static void tick() {
-		if (secuenciaDesde >= 0L && secuencia == null && seg(secuenciaDesde) > (secuenciaCompleta ? SEC_DURA : 78.4F) + 1.0F) {
+		if (secuenciaDesde >= 0L && secuencia == null && seg(secuenciaDesde) > (secuenciaCompleta ? SEC_DURA : SEC_SOLA) + 1.0F) {
 			secuenciaDesde = -1L;
 		}
 		if (secuencia != null) {
@@ -270,10 +282,10 @@ public final class MomentoCliente {
 				sonidos().play(temaCielo);
 			}
 			// la pista se suelta por tiempo, nunca por "no está sonando": eso a veces falla y cortaba la música
-			if (s > (secuenciaCompleta ? SEC_DURA : 78.4F) + 1.0F) {
+			if (s > (secuenciaCompleta ? SEC_DURA : SEC_SOLA) + 1.0F) {
 				secuencia = null;
 				secuenciaDesde = -1L;
-			} else if (s > 1.0F && s < (secuenciaCompleta ? SEC_DURA : 78.4F) - 2.0F && finDesde < secuenciaDesde
+			} else if (s > 1.0F && s < (secuenciaCompleta ? SEC_DURA : SEC_SOLA) - 2.0F && finDesde < secuenciaDesde
 				&& !sonidos().isPlaying(secuencia) && reintentos < 8 && System.nanoTime() - ultimoReintento > 1_000_000_000L) {
 				// Minecraft soltó la pista (suele pasar con un tirón del juego, sobre todo la primera vez): vuelve a entrar
 				// en el segundo exacto donde iba, así la ruleta, la entrada y la animación siguen cuadrando
@@ -320,6 +332,7 @@ public final class MomentoCliente {
 	}
 
 	public static void parar() {
+		pendiente = 0;
 		pararMusica();
 		fabisafio.cliente.cine.Cine.parar();
 		// terminar a mano: todo se corta de inmediato (cielo, tinte, lluvia, contador)

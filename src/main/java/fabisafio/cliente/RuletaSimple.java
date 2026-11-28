@@ -42,11 +42,9 @@ public final class RuletaSimple {
 		float vueltas = 360.0F * 7.0F;
 		recorrido = vueltas + mod(parada - angulo0, 360.0F);
 		nacio = System.nanoTime();
-		// con el Momento Peñis la ruleta suena dentro de la pista de la secuencia (sin cortes)
-		if (p.secuencia() == 0) {
-			sonido = PositionedSoundInstance.master(SONIDO, 1.0F, 1.0F);
-			MinecraftClient.getInstance().getSoundManager().play(sonido);
-		}
+		// la ruleta siempre suena aparte (también la roja): así no se corta
+		sonido = PositionedSoundInstance.master(SONIDO, 1.0F, 1.0F);
+		MinecraftClient.getInstance().getSoundManager().play(sonido);
 	}
 
 	public static void parar() {

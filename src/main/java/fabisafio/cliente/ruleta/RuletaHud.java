@@ -54,11 +54,9 @@ public final class RuletaHud {
       if (Opciones.ruletaHd) {
          parar();
          actual = new Tirada(p);
-         // con el Momento Peñis la ruleta suena dentro de la pista de la secuencia (sin cortes)
-         if (p.secuencia() == 0) {
-            sonido = PositionedSoundInstance.master(SONIDO, 1.0F, 1.0F);
-            MinecraftClient.getInstance().getSoundManager().play(sonido);
-         }
+         // la ruleta siempre suena aparte (también la roja): así no se corta
+         sonido = PositionedSoundInstance.master(SONIDO, 1.0F, 1.0F);
+         MinecraftClient.getInstance().getSoundManager().play(sonido);
          Fabisafio.LOG.info("[ruleta] empieza la tirada ({})", actual.resultado.id);
       }
    }
