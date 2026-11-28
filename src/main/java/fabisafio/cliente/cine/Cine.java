@@ -575,6 +575,12 @@ public final class Cine {
 				bh = shh * ALTO_MAX;
 				bw = bh * 16.0F / 9.0F;
 			}
+			if (esMuerte()) {
+				// la muerte viene grabada alejada (Peñis ya va pequeño en el centro): ocupa toda la pantalla, así los rayos
+				// y efectos llegan hasta los bordes y no se ve ningún marco
+				bw = Math.max(sw, shh * 16.0F / 9.0F);
+				bh = bw * 9.0F / 16.0F;
+			}
 			float rw = bw * esc;
 			float rh = bh * esc;
 			float rx = (sw - rw) * 0.5F;
