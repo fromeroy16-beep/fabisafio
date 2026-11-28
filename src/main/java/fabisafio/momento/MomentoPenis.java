@@ -205,7 +205,8 @@ public final class MomentoPenis {
 		ServerPlayNetworking.send(p, new PenisS2C("activo", 1));
 		if (cieloDesde >= 0L) {
 			ServerPlayNetworking.send(p, new PenisS2C("cielo", (int) ((tick - cieloDesde) / 20L)));
-		} else if (musicaDesde >= 0L && tick >= musicaDesde) {
+		}
+		if (musicaDesde >= 0L && tick >= musicaDesde) {
 			ServerPlayNetworking.send(p, new PenisS2C("musica", (int) ((tick - musicaDesde) / 20L)));
 		}
 		if (finContador > tick) {
