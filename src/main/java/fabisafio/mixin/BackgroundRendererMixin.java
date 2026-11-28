@@ -1,6 +1,7 @@
 package fabisafio.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import fabisafio.cliente.MisOjos;
 import fabisafio.cliente.pilar.PilarEfecto;
 import net.minecraft.client.render.BackgroundRenderer;
 import net.minecraft.client.render.Camera;
@@ -35,6 +36,7 @@ public abstract class BackgroundRendererMixin {
 
 	@Inject(method = "applyFog", at = @At("TAIL"))
 	private static void fabisafio$niebla(Camera camara, BackgroundRenderer.FogType tipo, float lejos, boolean espesa, float tickDelta, CallbackInfo ci) {
+		MisOjos.niebla(camara);
 		if (tipo != BackgroundRenderer.FogType.FOG_TERRAIN) {
 			return;
 		}

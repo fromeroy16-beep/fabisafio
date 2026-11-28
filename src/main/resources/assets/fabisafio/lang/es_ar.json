@@ -2,5 +2,7 @@
   "key.categories.fabisafio": "Fabisafío",
   "key.fabisafio.ruleta": "Ruleta",
   "key.fabisafio.ocultar_aviso": "Ocultar aviso",
-  "block.fabisafio.pilar_misiones": "Pilar de misiones"
+  "block.fabisafio.pilar_misiones": "Pilar de misiones",
+  "effect.fabisafio.miopia": "Miopía",
+  "effect.fabisafio.daltonismo": "Daltonismo"
 }

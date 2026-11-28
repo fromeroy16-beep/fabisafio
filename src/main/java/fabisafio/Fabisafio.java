@@ -3,6 +3,8 @@ package fabisafio;
 import com.mojang.brigadier.CommandDispatcher;
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
+import fabisafio.red.CambiosS2C;
+import fabisafio.cambios.Ojos;
 import com.google.gson.JsonObject;
 import fabisafio.cambios.Cambios;
 import fabisafio.cambios.Catalogo;
@@ -45,6 +47,8 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(SkinS2C.ID, SkinS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(PanelS2C.ID, PanelS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(BaileS2C.ID, BaileS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(CambiosS2C.ID, CambiosS2C.CODEC);
+		Ojos.cargar();
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
 		Pilar.registrar();

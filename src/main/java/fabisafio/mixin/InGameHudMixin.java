@@ -1,5 +1,6 @@
 package fabisafio.mixin;
 
+import fabisafio.cliente.MisOjos;
 import fabisafio.cliente.baile.Baile;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Antes del HUD: el filtro del Momento Chamis se aplica solo al mundo (como en el prototipo). */
+/** Antes del HUD: filtros del Momento Chamis y de Mis Ojos solo sobre el mundo (como en el prototipo); sin corazones con Mis Ojos. */
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
 	@Shadow
@@ -23,6 +24,14 @@ public abstract class InGameHudMixin {
 	private void fabisafio$antesDelHud(DrawContext ctx, RenderTickCounter tiempo, CallbackInfo ci) {
 		if (!this.client.options.hudHidden) {
 			Baile.filtro(tiempo.getTickDelta(false));
+			MisOjos.antesDelHud(tiempo.getTickDelta(false));
+		}
+	}
+
+	@Inject(method = "renderHealthBar", at = @At("HEAD"), cancellable = true)
+	private void fabisafio$sinCorazones(CallbackInfo ci) {
+		if (MisOjos.ocultarCorazones()) {
+			ci.cancel();
 		}
 	}
 }

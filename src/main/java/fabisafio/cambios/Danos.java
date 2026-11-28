@@ -40,6 +40,10 @@ public final class Danos {
 				&& Cambios.activo("dano-boton") && world.getBlockState(golpe.getBlockPos()).isIn(BlockTags.BUTTONS)
 				&& (!j.shouldCancelInteraction() || j.getMainHandStack().isEmpty() && j.getOffHandStack().isEmpty())) {
 				j.damage(letal(j, "boton", " murió al pulsar un botón"), DANO_BOTON);
+			} else if (!world.isClient() && mano == Hand.MAIN_HAND && jugador instanceof ServerPlayerEntity j && !j.isCreative() && !j.isSpectator()
+				&& Cambios.activo("dano-puertas") && Recursos.esPuertaDeMano(world.getBlockState(golpe.getBlockPos()))
+				&& (!j.shouldCancelInteraction() || j.getMainHandStack().isEmpty() && j.getOffHandStack().isEmpty())) {
+				j.damage(letal(j, "puerta", " murió al abrir una puerta"), Recursos.danoPuerta());
 			}
 			return ActionResult.PASS;
 		});
@@ -68,6 +72,10 @@ public final class Danos {
 				dano *= 3.0F;
 			}
 			if (Cambios.activo("dano-fuego-lava-x10")) {
+				dano *= 10.0F;
+			}
+		} else if (s.isOf(DamageTypes.DROWN)) {
+			if (Cambios.activo("ahogamiento-aumentado")) {
 				dano *= 10.0F;
 			}
 		} else if (s.isOf(DamageTypes.FALL)) {

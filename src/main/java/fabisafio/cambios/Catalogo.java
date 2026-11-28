@@ -42,7 +42,17 @@ public final class Catalogo {
 		new Cambio("fuego-infinito-nether", 2, "Fuego infinito en el Nether"),
 		new Cambio("fuego-sin-armadura-nether", 2, "Nether sin armadura arde"),
 		new Cambio("dano-boton", 2, "Daño de botón"),
-		new Cambio("dano-placa", 2, "Daño de placa")
+		new Cambio("dano-placa", 2, "Daño de placa"),
+		new Cambio("sin-brotes", 3, "Sin brotes"),
+		new Cambio("sin-leche", 3, "Sin leche"),
+		new Cambio("sin-golems", 3, "Sin gólems"),
+		new Cambio("extincion-animales", 3, "Extinción de animales"),
+		new Cambio("sin-regeneracion", 3, "Sin regeneración natural"),
+		new Cambio("sin-absorcion", 3, "Sin absorción"),
+		new Cambio("respirar-bajo-agua", 3, "Puertas sin aire bajo el agua"),
+		new Cambio("ahogamiento-aumentado", 3, "Ahogamiento aumentado"),
+		new Cambio("dano-puertas", 3, "Daño de puertas"),
+		new Cambio("mis-ojos", 3, "Mis Ojos!")
 	);
 
 	private Catalogo() {

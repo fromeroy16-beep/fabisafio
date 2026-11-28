@@ -2,6 +2,11 @@ package fabisafio.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import fabisafio.cambios.Efectos;
+import fabisafio.cambios.Recursos;
+import net.minecraft.component.type.FoodComponent;
+import net.minecraft.component.type.FoodComponents;
+import net.minecraft.server.network.ServerPlayerEntity;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -17,6 +22,14 @@ public abstract class LivingEntityMixin {
 	@ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float fabisafio$dano(float dano, @Local(argsOnly = true) DamageSource fuente) {
 		return Efectos.alRecibirDano((LivingEntity) (Object) this, fuente, dano);
+	}
+
+	/** Sin absorción: al terminar de aplicar los efectos de una manzana de oro se quita la Absorción. */
+	@Inject(method = "applyFoodEffects", at = @At("TAIL"))
+	private void fabisafio$comer(FoodComponent comida, CallbackInfo ci) {
+		if ((Object) this instanceof ServerPlayerEntity j && (comida.equals(FoodComponents.GOLDEN_APPLE) || comida.equals(FoodComponents.ENCHANTED_GOLDEN_APPLE))) {
+			Recursos.alComerManzana(j);
+		}
 	}
 
 	@Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)

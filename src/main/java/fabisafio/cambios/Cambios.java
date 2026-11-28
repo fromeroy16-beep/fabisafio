@@ -50,20 +50,22 @@ public final class Cambios extends PersistentState {
 			if (Catalogo.de(id) != null && c.lista.add(id)) {
 				activos = Set.copyOf(c.lista);
 				Efectos.alActivar(server, id);
+				Recursos.alActivar(server, id);
 			}
 		}
 		c.markDirty();
+		Recursos.avisarClientes(server);
 	}
 
 	public static boolean quitar(MinecraftServer server, String id) {
 		Cambios c = get(server);
-		boolean ok = id == null ? !c.lista.isEmpty() : c.lista.remove(id);
-		if (id == null) {
-			c.lista.clear();
-		}
+		List<String> quitados = id == null ? List.copyOf(c.lista) : c.lista.contains(id) ? List.of(id) : List.of();
+		c.lista.removeAll(quitados);
 		activos = Set.copyOf(c.lista);
 		c.markDirty();
-		return ok;
+		quitados.forEach(q -> Recursos.alQuitar(server, q));
+		Recursos.avisarClientes(server);
+		return !quitados.isEmpty();
 	}
 
 	/** Algo que pasa unos ticks después (p. ej. el endermite de la perla). */

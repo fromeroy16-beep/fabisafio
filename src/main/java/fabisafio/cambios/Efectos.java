@@ -85,6 +85,7 @@ public final class Efectos {
 
 	public static void registrar() {
 		Danos.registrar();
+		Recursos.registrar();
 		ServerEntityEvents.ENTITY_LOAD.register(Efectos::alCargar);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Efectos::alMorir);
 		PlayerBlockBreakEvents.AFTER.register((world, jugador, pos, estado, be) -> {
@@ -131,6 +132,7 @@ public final class Efectos {
 	// ---------- al aparecer ----------
 
 	private static void alCargar(Entity entidad, ServerWorld w) {
+		Recursos.alCargar(entidad);
 		boolean nuevo = !entidad.getCommandTags().contains(TAG_VISTO);
 		if (entidad instanceof MobEntity && nuevo) {
 			entidad.addCommandTag(TAG_VISTO);
@@ -323,6 +325,7 @@ public final class Efectos {
 	/** Por jugador, cada 5 s: mobs que aparecen donde normalmente no salen (valores del prototipo). */
 	public static void tickJugador(ServerPlayerEntity j) {
 		Danos.tick(j);
+		Recursos.tick(j);
 		if (j.age % INTERVALO != 0 || j.isSpectator()) {
 			return;
 		}

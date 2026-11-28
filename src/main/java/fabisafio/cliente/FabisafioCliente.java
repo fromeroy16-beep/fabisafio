@@ -13,6 +13,9 @@ import fabisafio.cliente.ui.PantallaOpciones;
 import fabisafio.cliente.ui.Selector;
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
+import fabisafio.red.CambiosS2C;
+import fabisafio.cambios.Recursos;
+import java.util.Set;
 import fabisafio.cliente.baile.Baile;
 import fabisafio.red.PanelS2C;
 import fabisafio.red.RuletaS2C;
@@ -78,10 +81,15 @@ public class FabisafioCliente implements ClientModInitializer {
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(BaileS2C.ID, (p, ctx) -> Baile.empezar(p));
+		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));
 		ClientPlayNetworking.registerGlobalReceiver(SkinS2C.ID, (p, ctx) -> SkinsCliente.recibir(p));
 		ClientPlayNetworking.registerGlobalReceiver(PanelS2C.ID, (p, ctx) -> ClienteDatos.recibir(p));
 		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> Pintor.precargar());
-		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> Baile.parar());
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> {
+			Baile.parar();
+			MisOjos.salir();
+			Recursos.activosCliente = Set.of();
+		});
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {
 			Baile.dibujar(ctx);
