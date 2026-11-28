@@ -51,8 +51,10 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "pilar_rueda"), VertexFormats.POSITION_TEXTURE_COLOR, PilarEfecto::shaderRueda);
 			ctx.register(Identifier.of("fabisafio", "pilar_cielo"), VertexFormats.POSITION, PilarEfecto::shaderCielo);
 			ctx.register(Identifier.of("fabisafio", "baile_skin"), VertexFormats.POSITION_TEXTURE_COLOR, Baile::shader);
+			ctx.register(Identifier.of("fabisafio", "cielo_penis"), VertexFormats.POSITION, CieloRojo::shader);
 		});
 		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
+		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 
 		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {
@@ -80,6 +82,7 @@ public class FabisafioCliente implements ClientModInitializer {
 				}
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisS2C.ID, (p, ctx) -> MomentoCliente.recibir(p));
 		ClientPlayNetworking.registerGlobalReceiver(BaileS2C.ID, (p, ctx) -> Baile.empezar(p));
 		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));
 		ClientPlayNetworking.registerGlobalReceiver(SkinS2C.ID, (p, ctx) -> SkinsCliente.recibir(p));
@@ -88,18 +91,22 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> {
 			Baile.parar();
 			MisOjos.salir();
+			MomentoCliente.salir();
 			Recursos.activosCliente = Set.of();
 		});
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {
+			MomentoCliente.tinte(ctx);
 			Baile.dibujar(ctx);
 			RuletaHud.dibujar(ctx);
 			RuletaSimple.dibujar(ctx);
 			AvisoHud.render(ctx);
+			MomentoCliente.dibujarContador(ctx);
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(c -> {
 			Pintor.subirPendientes();
+			MomentoCliente.tick();
 			while (AvisoHud.OCULTAR.wasPressed()) {
 				AvisoHud.alternar();
 			}

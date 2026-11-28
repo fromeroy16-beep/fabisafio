@@ -6,7 +6,10 @@
   "client": [
     "PlayerListEntryMixin",
     "BackgroundRendererMixin",
-    "InGameHudMixin"
+    "InGameHudMixin",
+    "CameraMixin",
+    "GameRendererMixin",
+    "WorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

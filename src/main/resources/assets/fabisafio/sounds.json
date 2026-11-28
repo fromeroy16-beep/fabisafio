@@ -27,5 +27,37 @@
         "stream": true
       }
     ]
+  },
+  "momento_penis.entrada": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_penis/entrada",
+        "stream": true
+      }
+    ]
+  },
+  "momento_penis.tema": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_penis/tema_momento",
+        "stream": true
+      }
+    ]
+  },
+  "momento_penis.tema_cielo": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_penis/tema_cielo",
+        "stream": true
+      }
+    ]
+  },
+  "momento_penis.calma": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_penis/calma",
+        "stream": true
+      }
+    ]
   }
 }

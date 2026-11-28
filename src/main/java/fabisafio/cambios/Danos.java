@@ -164,7 +164,7 @@ public final class Danos {
 		}
 	}
 
-	private static DamageSource letal(ServerPlayerEntity j, String nombre, String frase) {
+	public static DamageSource letal(ServerPlayerEntity j, String nombre, String frase) {
 		return fuente(j, "fabisafio." + nombre, frase);
 	}
 

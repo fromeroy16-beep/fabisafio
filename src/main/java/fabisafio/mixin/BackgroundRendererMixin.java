@@ -25,6 +25,13 @@ public abstract class BackgroundRendererMixin {
 
 	@Inject(method = "render", at = @At("TAIL"))
 	private static void fabisafio$color(Camera camara, float tickDelta, ClientWorld w, int vista, float oscuridad, CallbackInfo ci) {
+		float[] rojo = fabisafio.cliente.CieloRojo.niebla(red, green, blue);
+		if (rojo != null) {
+			red = rojo[0];
+			green = rojo[1];
+			blue = rojo[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
 		float k = PilarEfecto.nivelNiebla(camara);
 		if (k > 0.0F) {
 			red = MathHelper.lerp(k, red, 0.0F);

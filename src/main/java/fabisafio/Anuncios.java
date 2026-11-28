@@ -71,12 +71,20 @@ public final class Anuncios {
 
 	/** Mensaje en el chat y en el aviso de pantalla para todos. */
 	public static void anunciar(MinecraftServer server, Color c, String tit, String txt, String quienLanza) {
+		anunciar(server, c, tit, txt, quienLanza, null);
+	}
+
+	/** Igual, solo para los de la lista (null = todos). */
+	public static void anunciar(MinecraftServer server, Color c, String tit, String txt, String quienLanza, List<ServerPlayerEntity> destino) {
 		if (txt == null || txt.isBlank()) {
 			return;
 		}
 		AvisoS2C aviso = new AvisoS2C(0, c.ordinal(), tit == null ? "" : tit, txt, quienLanza);
 		Text m = Mensajes.anuncio(c, tit, txt, quienLanza);
-		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+		for (ServerPlayerEntity p : destino == null ? server.getPlayerManager().getPlayerList() : destino) {
+			if (p.isDisconnected()) {
+				continue;
+			}
 			ServerPlayNetworking.send(p, aviso);
 			p.sendMessage(m);
 		}

@@ -96,6 +96,10 @@ public class Formulario extends Screen {
 		// naranja
 		int pestana;
 		final Set<String> elegidos = new LinkedHashSet<>();
+		// rojo
+		boolean conAnimacion = true, conCielo = true;
+		String contador = "05:00";
+		String autoTexto = "";
 	}
 
 	private static final Estado[] ESTADOS = new Estado[8];
@@ -113,6 +117,7 @@ public class Formulario extends Screen {
 	private TextFieldWidget titulo;
 	private EditBoxWidget mensaje;
 	private TextFieldWidget tiempoOtro;
+	private TextFieldWidget contador;
 	private TextFieldWidget buscar;
 	private final List<Zona> zonas = new ArrayList<>();
 	private final List<Zona> zonasPopup = new ArrayList<>();
@@ -192,6 +197,18 @@ public class Formulario extends Screen {
 				}
 			});
 			addDrawableChild(tiempoOtro);
+		}
+
+		if (color == Color.ROJO) {
+			contador = new TextFieldWidget(textRenderer, ox + 341, oy + 334, 36, 10, Text.empty());
+			contador.setMaxLength(8);
+			contador.setDrawsBackground(false);
+			contador.setTextPredicate(t -> t.matches("[0-9:]*"));
+			contador.setEditableColor(Ui.ORO);
+			contador.setPlaceholder(Text.literal("--:--").withColor(Ui.TENUE));
+			contador.setText(e.contador);
+			contador.setChangedListener(t -> e.contador = t);
+			addDrawableChild(contador);
 		}
 
 		buscar = new TextFieldWidget(textRenderer, 0, 0, 100, 12, Text.empty());
@@ -279,6 +296,12 @@ public class Formulario extends Screen {
 			case AMARILLO -> {
 				y = tarjetaPara(c, mx, my, y);
 				tarjetaMobs(c, mx, my, y);
+			}
+			case ROJO -> {
+				y = tarjetaPara(c, mx, my, y);
+				y = tarjetaQueSaleRojo(c, mx, my, y);
+				tarjetaMomentos(c, mx, my, y);
+				pieContador(c, mx, my);
 			}
 			default -> tarjetaPara(c, mx, my, y);
 		}
@@ -569,6 +592,100 @@ public class Formulario extends Screen {
 		interruptor(c, mx, my, ox + 384, y + 25, "Baile Chamis", e.conBaile, v -> e.conBaile = v);
 		interruptor(c, mx, my, ox + 500, y + 25, "Mini misión", e.conMision, v -> e.conMision = v);
 		return fin;
+	}
+
+	private boolean cieloBloqueado() {
+		return e.para != null || fabisafio.momento.Momentos.sinCielo(e.elegidos);
+	}
+
+	private int tarjetaQueSaleRojo(DrawContext c, int mx, int my, int y) {
+		int fin = carta(c, y, 46);
+		Ui.etiqueta(c, "QUÉ SALE", ox + 286, y + 13);
+		interruptor(c, mx, my, ox + 286, y + 25, "Mensaje", e.conMensaje, v -> e.conMensaje = v);
+		interruptor(c, mx, my, ox + 398, y + 25, "Animación", e.conAnimacion, v -> e.conAnimacion = v);
+		if (cieloBloqueado()) {
+			Ui.rr(c, ox + 510, y + 25, 24, 13, 6, 0xFF2A272A);
+			Ui.rr(c, ox + 512, y + 27, 9, 9, 4, 0xFF5E5A55);
+			Ui.tx(c, "Cielo rojo", ox + 540, y + 32, Ui.TENUE, Ui.MEDIO);
+		} else {
+			interruptor(c, mx, my, ox + 510, y + 25, "Cielo rojo", e.conCielo, v -> e.conCielo = v);
+		}
+		return fin;
+	}
+
+	private boolean momentoBloqueado(fabisafio.momento.Momentos.Momento m) {
+		if (e.elegidos.contains(m.id())) {
+			return false;
+		}
+		return e.para != null || !m.listo() || fabisafio.momento.Momentos.chocaCon(m.id(), e.elegidos);
+	}
+
+	private void reloj(DrawContext c, int x, int cy, int col, int fondo) {
+		Ui.rr(c, x, cy - 3, 7, 7, 3, col);
+		Ui.rr(c, x + 1, cy - 2, 5, 5, 2, fondo);
+	}
+
+	private void tarjetaMomentos(DrawContext c, int mx, int my, int y) {
+		carta(c, y, 146);
+		Ui.etiqueta(c, "MOMENTOS PEÑIS", ox + 286, y + 13);
+		Ui.txd(c, e.elegidos.size() + (e.elegidos.size() == 1 ? " elegido" : " elegidos") + " · los que chocan se bloquean", ox + 614, y + 13,
+			Ui.GRIS, Ui.CHICA);
+		List<fabisafio.momento.Momentos.Momento> todos = fabisafio.momento.Momentos.TODOS;
+		for (int i = 0; i < todos.size(); i++) {
+			fabisafio.momento.Momentos.Momento m = todos.get(i);
+			int x = ox + 286 + (i % 3) * 112, yy = y + 24 + (i / 3) * 27, w = 104, h = 21;
+			boolean sel = e.elegidos.contains(m.id());
+			boolean bloq = momentoBloqueado(m);
+			boolean hov = !bloq && Ui.sobre(mx, my, x, yy, w, h);
+			int fondo;
+			if (sel) {
+				fondo = Ui.mezcla(0xFF0E0D0F, color.rgb, 0.3F);
+				Ui.rrb(c, x, yy, w, h, 7, fondo, Ui.argb(color.rgb));
+			} else if (bloq) {
+				fondo = 0xFF141215;
+				Ui.rrb(c, x, yy, w, h, 7, fondo, 0xFF262326);
+			} else {
+				fondo = hov ? 0xFF2A272C : 0xFF201E22;
+				Ui.rrb(c, x, yy, w, h, 7, fondo, Ui.LINEA);
+			}
+			Ui.tx(c, recortar(m.nombre(), Ui.CHICA, m.reloj() ? w - 24 : w - 14), x + 8, yy + h / 2, sel ? Ui.BLANCO : bloq ? Ui.TENUE : Ui.TXT, Ui.CHICA);
+			if (m.reloj()) {
+				reloj(c, x + w - 13, yy + h / 2, sel ? Ui.BLANCO : bloq ? 0xFF4A4642 : Ui.GRIS, fondo);
+			}
+			if (!bloq) {
+				zona(x, yy, w, h, () -> alternarMomento(m.id()));
+			}
+		}
+		int i = todos.size();
+		int x = ox + 286 + (i % 3) * 112, yy = y + 24 + (i / 3) * 27;
+		reloj(c, x + 4, yy + 10, Ui.TENUE, Ui.CARTA);
+		Ui.tx(c, "= con contador", x + 15, yy + 10, Ui.TENUE, Ui.CHICA);
+	}
+
+	private void alternarMomento(String id) {
+		if (!e.elegidos.remove(id)) {
+			e.elegidos.add(id);
+		}
+		guardarCampos();
+		if (e.mensaje.isBlank() || e.mensaje.equals(e.autoTexto)) {
+			String t = fabisafio.momento.Momentos.textoDe(e.elegidos);
+			if (t.length() > MAX_MENSAJE) {
+				t = t.substring(0, MAX_MENSAJE);
+			}
+			e.autoTexto = t;
+			e.mensaje = t;
+			if (mensaje != null) {
+				mensaje.setText(t);
+			}
+		}
+	}
+
+	private void pieContador(DrawContext c, int mx, int my) {
+		Ui.tx(c, "Contador", ox + 276, oy + 338, Ui.GRIS, Ui.MEDIO);
+		boolean foco = contador != null && contador.isFocused();
+		boolean malo = fabisafio.momento.Momentos.leerContador(e.contador) < 0;
+		Ui.rrb(c, ox + 330, oy + 326, 56, 24, 7, 0xFF0E0D0F, malo ? 0xFFE0606C : foco ? Ui.ORO : Ui.mezcla(0xFF0E0D0F, 0xF2B83A, 0.55F));
+		zona(ox + 330, oy + 326, 56, 24, () -> enfocar(contador));
 	}
 
 	private void tarjetaMini(DrawContext c, int mx, int my, int y) {
@@ -1019,7 +1136,7 @@ public class Formulario extends Screen {
 	// ================= lanzar =================
 
 	private boolean listo() {
-		if (color != Color.ROSA || e.conMensaje) {
+		if (color != Color.ROSA && color != Color.ROJO || e.conMensaje) {
 			if (e.mensaje.isBlank()) {
 				return false;
 			}
@@ -1030,6 +1147,11 @@ public class Formulario extends Screen {
 					return false;
 				}
 				if (e.castigo == 1 && e.tiempo < 0 && e.tiempoOtro.isBlank()) {
+					return false;
+				}
+			}
+			case ROJO -> {
+				if (fabisafio.momento.Momentos.leerContador(e.contador) < 0) {
 					return false;
 				}
 			}
@@ -1081,6 +1203,16 @@ public class Formulario extends Screen {
 			JsonArray cs = new JsonArray();
 			e.elegidos.forEach(cs::add);
 			j.add("cambios", cs);
+		} else if (color == Color.ROJO) {
+			j.addProperty("mensaje", e.conMensaje);
+			j.addProperty("animacion", e.conAnimacion);
+			j.addProperty("cielo", e.conCielo && !cieloBloqueado());
+			JsonArray ms = new JsonArray();
+			if (e.para == null) {
+				e.elegidos.forEach(ms::add);
+			}
+			j.add("momentos", ms);
+			j.addProperty("contador", Math.max(0, fabisafio.momento.Momentos.leerContador(e.contador)));
 		} else if (color == Color.AMARILLO) {
 			JsonArray ms = new JsonArray();
 			e.elegidos.forEach(ms::add);
@@ -1105,6 +1237,7 @@ public class Formulario extends Screen {
 		e.titulo = "";
 		e.mensaje = "";
 		e.elegidos.clear();
+		e.autoTexto = "";
 		titulo.setText("");
 		mensaje.setText("");
 		if (client != null) {

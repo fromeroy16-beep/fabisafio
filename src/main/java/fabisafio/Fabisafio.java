@@ -52,6 +52,7 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(PanelS2C.ID, PanelS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(BaileS2C.ID, BaileS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(CambiosS2C.ID, CambiosS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisS2C.ID, fabisafio.red.PenisS2C.CODEC);
 		Ojos.cargar();
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
@@ -81,8 +82,10 @@ public class Fabisafio implements ModInitializer {
 			Sanciones.limpiar();
 			Misiones.limpiar();
 		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(fabisafio.momento.MomentoPenis::alApagar);
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			Anuncios.tick(s);
+			fabisafio.momento.MomentoPenis.tick(s);
 			Sanciones.tick(s);
 			Misiones.tick(s);
 			Cambios.tick(s);
@@ -90,7 +93,10 @@ public class Fabisafio implements ModInitializer {
 				Efectos.tickJugador(p);
 			}
 		});
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Skins.enviar(handler.player));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			Skins.enviar(handler.player);
+			fabisafio.momento.MomentoPenis.alEntrar(handler.player);
+		});
 		CommandRegistrationCallback.EVENT.register((d, reg, env) -> comandos(d));
 	}
 
@@ -105,6 +111,7 @@ public class Fabisafio implements ModInitializer {
 			}))
 			.then(CommandManager.literal("parar").executes(c -> {
 				Anuncios.parar(c.getSource().getServer());
+				fabisafio.momento.MomentoPenis.parar(c.getSource().getServer());
 				return 1;
 			}))
 			.then(CommandManager.literal("cambio")
@@ -182,6 +189,7 @@ public class Fabisafio implements ModInitializer {
 		}
 		if (m.color() == -1) {
 			Anuncios.parar(server);
+			fabisafio.momento.MomentoPenis.parar(server);
 			return;
 		}
 		if (m.color() < 0 || m.color() >= Color.VALUES.length) {
@@ -271,6 +279,44 @@ public class Fabisafio implements ModInitializer {
 			if (!ids.isEmpty()) {
 				accion = () -> MobsNuevos.encender(server, ids);
 			}
+		}
+		if (color == Color.ROJO) {
+			List<String> momentos = new ArrayList<>();
+			if (datos.has("momentos")) {
+				for (JsonElement el : datos.getAsJsonArray("momentos")) {
+					String id = el.getAsString();
+					fabisafio.momento.Momentos.Momento mo = fabisafio.momento.Momentos.de(id);
+					if (mo == null || momentos.contains(id)) {
+						continue;
+					}
+					if (!mo.listo()) {
+						error(jugador, mo.nombre() + " todavía no está disponible.");
+						return;
+					}
+					if (fabisafio.momento.Momentos.chocaCon(id, momentos)) {
+						error(jugador, mo.nombre() + " se contradice con otro momento elegido.");
+						return;
+					}
+					momentos.add(id);
+				}
+			}
+			if (destino == null && fabisafio.momento.MomentoPenis.enMarcha()) {
+				error(jugador, "Ya hay un Momento Peñis en marcha.");
+				return;
+			}
+			int contador = datos.has("contador") ? datos.get("contador").getAsInt() : 0;
+			if (contador < 0 || contador > 86400) {
+				error(jugador, "Contador no válido.");
+				return;
+			}
+			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
+				texto = null;
+			}
+			boolean animacion = !datos.has("animacion") || datos.get("animacion").getAsBoolean();
+			boolean cielo = !datos.has("cielo") || datos.get("cielo").getAsBoolean();
+			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,
+				destino == null ? momentos : List.of(), contador);
+			texto = null;
 		}
 		if (color == Color.MORADO) {
 			ServerPlayerEntity obj = limpio(m.objetivo()) == null ? null : server.getPlayerManager().getPlayer(m.objetivo().trim());

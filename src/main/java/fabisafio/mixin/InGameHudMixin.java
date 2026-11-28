@@ -30,7 +30,7 @@ public abstract class InGameHudMixin {
 
 	@Inject(method = "renderHealthBar", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$sinCorazones(CallbackInfo ci) {
-		if (MisOjos.ocultarCorazones()) {
+		if (MisOjos.ocultarCorazones() || fabisafio.cliente.MomentoCliente.vidaOculta()) {
 			ci.cancel();
 		}
 	}
