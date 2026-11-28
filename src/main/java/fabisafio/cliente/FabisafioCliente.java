@@ -2,7 +2,12 @@ package fabisafio.cliente;
 
 import fabisafio.Color;
 import fabisafio.Mensajes;
+import fabisafio.cliente.pilar.PilarEfecto;
 import fabisafio.cliente.ruleta.Pintor;
+import fabisafio.pilar.Pilar;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.render.RenderLayer;
 import fabisafio.cliente.ruleta.RuletaHud;
 import fabisafio.cliente.ui.PantallaOpciones;
 import fabisafio.cliente.ui.Selector;
@@ -35,8 +40,13 @@ public class FabisafioCliente implements ClientModInitializer {
 		KeyBindingHelper.registerKeyBinding(ABRIR);
 		KeyBindingHelper.registerKeyBinding(AvisoHud.OCULTAR);
 
-		CoreShaderRegistrationCallback.EVENT.register(ctx ->
-			ctx.register(Identifier.of("fabisafio", "ruleta_hd"), VertexFormats.POSITION_TEXTURE_COLOR, RuletaHud::shader));
+		CoreShaderRegistrationCallback.EVENT.register(ctx -> {
+			ctx.register(Identifier.of("fabisafio", "ruleta_hd"), VertexFormats.POSITION_TEXTURE_COLOR, RuletaHud::shader);
+			ctx.register(Identifier.of("fabisafio", "pilar_rueda"), VertexFormats.POSITION_TEXTURE_COLOR, PilarEfecto::shaderRueda);
+			ctx.register(Identifier.of("fabisafio", "pilar_cielo"), VertexFormats.POSITION, PilarEfecto::shaderCielo);
+		});
+		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
+		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 
 		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {
 			if (Opciones.ruletaHd) {

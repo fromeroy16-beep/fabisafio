@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,part=lower": {
+   "model": "fabisafio:block/pilar_misiones_inferior"
+  },
+  "facing=north,part=upper": {
+   "model": "fabisafio:block/pilar_misiones_superior"
+  },
+  "facing=east,part=lower": {
+   "model": "fabisafio:block/pilar_misiones_inferior",
+   "y": 90
+  },
+  "facing=east,part=upper": {
+   "model": "fabisafio:block/pilar_misiones_superior",
+   "y": 90
+  },
+  "facing=south,part=lower": {
+   "model": "fabisafio:block/pilar_misiones_inferior",
+   "y": 180
+  },
+  "facing=south,part=upper": {
+   "model": "fabisafio:block/pilar_misiones_superior",
+   "y": 180
+  },
+  "facing=west,part=lower": {
+   "model": "fabisafio:block/pilar_misiones_inferior",
+   "y": 270
+  },
+  "facing=west,part=upper": {
+   "model": "fabisafio:block/pilar_misiones_superior",
+   "y": 270
+  }
+ }
+}

@@ -1,4 +1,23 @@
 {
-  "ruleta": {"sounds": [{"name": "fabisafio:ruleta", "stream": true}]},
-  "notificacion_mensaje": {"sounds": ["fabisafio:aviso_campana"]}
+  "ruleta": {
+    "sounds": [
+      {
+        "name": "fabisafio:ruleta",
+        "stream": true
+      }
+    ]
+  },
+  "notificacion_mensaje": {
+    "sounds": [
+      "fabisafio:aviso_campana"
+    ]
+  },
+  "pilar_misiones.uso": {
+    "sounds": [
+      {
+        "name": "fabisafio:pilar_misiones/uso",
+        "preload": true
+      }
+    ]
+  }
 }

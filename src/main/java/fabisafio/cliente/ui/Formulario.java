@@ -396,7 +396,7 @@ public class Formulario extends Screen {
 			t = tiempo >= 0 ? TIEMPOS[tiempo] : tiempoOtro.getText().trim();
 		}
 		ClientPlayNetworking.send(new LanzarC2S(color.ordinal(), titulo.getText(), mensaje.getText(), paraTodos || para == null ? "" : para,
-			mini, castigo, sancion ? objetivo : "", t));
+			mini, castigo, sancion ? objetivo : "", t, "{}"));
 		TITULOS[color.ordinal()] = "";
 		MENSAJES[color.ordinal()] = "";
 		enviado = true;

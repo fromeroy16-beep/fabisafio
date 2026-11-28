@@ -3,6 +3,11 @@
   "minVersion": "0.8",
   "package": "fabisafio.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerListEntryMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "PlayerListEntryMixin",
+    "BackgroundRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

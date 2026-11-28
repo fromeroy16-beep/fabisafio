@@ -134,7 +134,7 @@ public class Selector extends Screen {
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 528, oy + 8, 100, 19)) {
-				ClientPlayNetworking.send(new LanzarC2S(-1, "", "", "", false, 0, "", ""));
+				ClientPlayNetworking.send(new LanzarC2S(-1, "", "", "", false, 0, "", "", ""));
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 440, oy + 8, 80, 19)) {

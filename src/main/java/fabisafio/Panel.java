@@ -1,0 +1,37 @@
+package fabisafio;
+
+import fabisafio.misiones.Misiones;
+import fabisafio.red.PanelS2C;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.advancement.AdvancementEntry;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+/** Responde al panel con los datos que vive en el servidor. */
+public final class Panel {
+	private Panel() {
+	}
+
+	public static void responder(ServerPlayerEntity p) {
+		if (!p.hasPermissionLevel(2)) {
+			return;
+		}
+		MinecraftServer s = p.getServer();
+		List<String> ids = new ArrayList<>();
+		List<String> titulos = new ArrayList<>();
+		List<AdvancementEntry> todos = new ArrayList<>(s.getAdvancementLoader().getAdvancements());
+		todos.sort(Comparator.comparing(a -> a.id().toString()));
+		for (AdvancementEntry a : todos) {
+			if (a.value().display().isEmpty() || a.id().getPath().startsWith("recipes/")) {
+				continue;
+			}
+			ids.add(a.id().toString());
+			titulos.add(Text.Serialization.toJsonString(Misiones.tituloLogro(a), s.getRegistryManager()));
+		}
+		ServerPlayNetworking.send(p, new PanelS2C(Misiones.get(s).pilaresTexto(), ids, titulos, List.of()));
+	}
+}

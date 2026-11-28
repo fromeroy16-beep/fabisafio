@@ -1,0 +1,47 @@
+package fabisafio.mixin;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import fabisafio.cliente.pilar.PilarEfecto;
+import net.minecraft.client.render.BackgroundRenderer;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.math.MathHelper;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Durante la animación del pilar el cielo se vuelve negro y la niebla se acerca. */
+@Mixin(BackgroundRenderer.class)
+public abstract class BackgroundRendererMixin {
+	@Shadow
+	private static float red;
+	@Shadow
+	private static float green;
+	@Shadow
+	private static float blue;
+
+	@Inject(method = "render", at = @At("TAIL"))
+	private static void fabisafio$color(Camera camara, float tickDelta, ClientWorld w, int vista, float oscuridad, CallbackInfo ci) {
+		float k = PilarEfecto.nivelNiebla(camara);
+		if (k > 0.0F) {
+			red = MathHelper.lerp(k, red, 0.0F);
+			green = MathHelper.lerp(k, green, 0.0F);
+			blue = MathHelper.lerp(k, blue, 0.01F);
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
+	}
+
+	@Inject(method = "applyFog", at = @At("TAIL"))
+	private static void fabisafio$niebla(Camera camara, BackgroundRenderer.FogType tipo, float lejos, boolean espesa, float tickDelta, CallbackInfo ci) {
+		if (tipo != BackgroundRenderer.FogType.FOG_TERRAIN) {
+			return;
+		}
+		float k = PilarEfecto.nivelNiebla(camara);
+		if (k > 0.0F) {
+			RenderSystem.setShaderFogStart(MathHelper.lerp(k, RenderSystem.getShaderFogStart(), Math.min(8.0F, lejos * 0.1F)));
+			RenderSystem.setShaderFogEnd(MathHelper.lerp(k, RenderSystem.getShaderFogEnd(), Math.max(48.0F, lejos * 0.6F)));
+		}
+	}
+}
