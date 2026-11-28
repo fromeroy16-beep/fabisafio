@@ -84,7 +84,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> Baile.parar());
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {
-			Baile.dibujar(ctx, tick.getTickDelta(false));
+			Baile.dibujar(ctx);
 			RuletaHud.dibujar(ctx);
 			RuletaSimple.dibujar(ctx);
 			AvisoHud.render(ctx);

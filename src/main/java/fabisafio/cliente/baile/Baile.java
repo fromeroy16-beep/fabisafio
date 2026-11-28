@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import fabisafio.cliente.Opciones;
 import fabisafio.red.BaileS2C;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -69,6 +70,11 @@ public final class Baile {
 	private static boolean cargado;
 	private static float[] tiempos;
 	private static int[] cuadros;
+	private static int[] colores;
+	private static int ultimoColor = -1;
+	private static long cambio;
+	/** Hasta cuándo dura el arcoíris rápido y cuántas vueltas de color por segundo (iguales al prototipo). */
+	private static final float ARCO_HASTA = 17.49797F, VUELTAS_POR_SEGUNDO = 6.1F;
 	private static float[][] estrellas;
 
 	private Baile() {
@@ -94,6 +100,9 @@ public final class Baile {
 	public static void empezar(BaileS2C p) {
 		cargar();
 		parar();
+		if (!Opciones.verChamis) {
+			return;
+		}
 		MinecraftClient mc = MinecraftClient.getInstance();
 		SkinTextures a = skin(mc, p.abre());
 		skinAbre = a.texture();
@@ -105,6 +114,7 @@ public final class Baile {
 			FINOS[i] = s.model() == SkinTextures.Model.SLIM;
 		}
 		inicio = System.nanoTime();
+		ultimoColor = -1;
 		sonando = new PositionedSoundInstance(MUSICA, SoundCategory.MASTER, 1.0F, 1.0F, Random.create(), false, 0,
 			SoundInstance.AttenuationType.NONE, 0.0, 0.0, 0.0, true);
 		mc.getSoundManager().play(sonando);
@@ -143,10 +153,12 @@ public final class Baile {
 			JsonArray c = j.getAsJsonArray("cuadros");
 			tiempos = new float[c.size()];
 			cuadros = new int[c.size()];
+			colores = new int[c.size()];
 			for (int i = 0; i < c.size(); i++) {
 				JsonArray e = c.get(i).getAsJsonArray();
 				tiempos[i] = e.get(0).getAsFloat();
 				cuadros[i] = e.get(1).getAsInt();
+				colores[i] = e.size() > 2 ? e.get(2).getAsInt() : 0;
 			}
 			JsonArray es = j.getAsJsonArray("estrellas");
 			estrellas = new float[es.size()][];
@@ -169,14 +181,24 @@ public final class Baile {
 		return Math.min(1.0F, Math.max(0.0F, x));
 	}
 
-	public static void dibujar(DrawContext ctx, float parcial) {
+	/** Después del HUD: los bailarines y las estrellas encima de todo. */
+	public static void dibujar(DrawContext ctx) {
 		if (inicio < 0L) {
 			return;
 		}
-		float t = (System.nanoTime() - inicio) / 1.0E9F;
+		long ahora = System.nanoTime();
+		float t = (ahora - inicio) / 1.0E9F;
 		if (t >= FIN) {
 			parar();
 			return;
+		}
+		int n = indice(t);
+		int col = n >= 0 && colores != null ? colores[n] : 0;
+		if (col != 0) {
+			if (ultimoColor < 0 || distancia(col, ultimoColor) > 0.35F) {
+				cambio = ahora;
+			}
+			ultimoColor = col;
 		}
 		ctx.draw();
 		if (shader != null) {
@@ -184,7 +206,17 @@ public final class Baile {
 		}
 		estrellas(ctx, t);
 		ctx.draw();
-		filtro(t, parcial);
+	}
+
+	private static float arco(float t) {
+		return Math.min(sal(t / 0.08F), sal((ARCO_HASTA - t) / 0.08F));
+	}
+
+	private static float distancia(int a, int b) {
+		float dr = ((a >> 16 & 0xFF) - (b >> 16 & 0xFF)) / 255.0F;
+		float dg = ((a >> 8 & 0xFF) - (b >> 8 & 0xFF)) / 255.0F;
+		float db = ((a & 0xFF) - (b & 0xFF)) / 255.0F;
+		return (float) Math.sqrt(dr * dr + dg * dg + db * db);
 	}
 
 	private static void bailarines(float t) {
@@ -205,7 +237,9 @@ public final class Baile {
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
 		shader.getUniformOrDefault("Proy").set(proy);
-		shader.getUniformOrDefault("Arco").set(0.35F);
+		shader.getUniformOrDefault("Pintura").set(0.35F);
+		shader.getUniformOrDefault("Arco").set(arco(t));
+		shader.getUniformOrDefault("Giro").set(t * VUELTAS_POR_SEGUNDO * 2.0F * PI);
 		RenderSystem.setShader(() -> shader);
 
 		if (t >= T_INI && t < T_F2 + 0.13F) {
@@ -247,6 +281,11 @@ public final class Baile {
 	}
 
 	private static int cuadro(float t) {
+		int i = indice(t);
+		return i < 0 ? -1 : cuadros[i];
+	}
+
+	private static int indice(float t) {
 		if (tiempos == null || tiempos.length == 0 || t < tiempos[0]) {
 			return -1;
 		}
@@ -259,7 +298,7 @@ public final class Baile {
 				hi = m - 1;
 			}
 		}
-		return cuadros[lo];
+		return lo;
 	}
 
 	private static void estrellas(DrawContext ctx, float t) {
@@ -295,14 +334,25 @@ public final class Baile {
 		RenderSystem.enableDepthTest();
 	}
 
-	/** Toda la pantalla cambia de tono despacio mientras dura el baile (modo "suaves" del visor). */
-	private static void filtro(float t, float parcial) {
-		float fuerza = Math.min(sal((t - T_INI) / 0.1F), sal((T_SALE - t) / 0.1F));
-		if (fuerza <= 0.0F || !FILTRO.preparar()) {
+	/** Antes del HUD: el mundo se deforma (zigzag, ondas, desenfoque, colores separados en cada golpe y arcoíris), igual que el prototipo. */
+	public static void filtro(float parcial) {
+		if (inicio < 0L) {
 			return;
 		}
-		FILTRO.fijar("Giro", (t * 0.35F % 1.0F) * 2.0F * PI);
-		FILTRO.fijar("Fuerza", fuerza);
-		FILTRO.pasar(parcial);
+		long ahora = System.nanoTime();
+		float t = (ahora - inicio) / 1.0E9F;
+		if (t >= FIN) {
+			return;
+		}
+		float fuerza = Math.min(sal((t - 0.6F) / 0.5F), sal((FIN - t) / 0.8F));
+		float arco = arco(t);
+		if ((fuerza > 0.0F || arco > 0.0F) && FILTRO.preparar()) {
+			float golpe = ultimoColor < 0 ? 0.0F : (float) Math.exp(-((ahora - cambio) / 1.0E9F) / 0.16F);
+			FILTRO.fijar("Arco", arco);
+			FILTRO.fijar("Tiempo", t);
+			FILTRO.fijar("Fuerza", fuerza);
+			FILTRO.fijar("Golpe", golpe);
+			FILTRO.pasar(parcial);
+		}
 	}
 }

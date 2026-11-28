@@ -30,8 +30,8 @@ public final class Anuncios {
 	private static Runnable alAnunciar;
 	/** Cosas que pasan más tarde (el mensaje y la misión después del baile). */
 	private static final List<Object[]> despues = new ArrayList<>();
-	/** Ticks que dura el baile Chamis (18 s). */
-	public static final int TICKS_BAILE = 362;
+	/** Ticks entre el baile Chamis y el mensaje (igual que el prototipo). */
+	public static final int TICKS_BAILE = 370;
 
 	private Anuncios() {
 	}

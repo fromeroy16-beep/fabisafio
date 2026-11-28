@@ -3,6 +3,7 @@ package fabisafio.cliente.ui;
 import fabisafio.Color;
 import fabisafio.cliente.FabisafioCliente;
 import fabisafio.cliente.Opciones;
+import fabisafio.cliente.baile.Baile;
 import fabisafio.cliente.ruleta.RuletaHud;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -10,7 +11,7 @@ import net.minecraft.text.Text;
 
 /** Tecla R para quien no es operador: solo cómo ver la ruleta. */
 public class PantallaOpciones extends Screen {
-	private static final int W = 220, H = 96;
+	private static final int W = 220, H = 140;
 	private final Screen padre;
 	private int ox, oy;
 
@@ -57,6 +58,9 @@ public class PantallaOpciones extends Screen {
 		int bw = (W - 34) / 2;
 		Ui.chip(c, mx, my, ox + 14, oy + 58, bw, 22, "HD", Opciones.ruletaHd, 0xF2B83A);
 		Ui.chip(c, mx, my, ox + 20 + bw, oy + 58, bw, 22, "Simple", !Opciones.ruletaHd, 0xF2B83A);
+		Ui.etiqueta(c, "MOMENTO CHAMIS", ox + 14, oy + 92);
+		Ui.chip(c, mx, my, ox + 14, oy + 102, bw, 22, "Ver", Opciones.verChamis, 0xF538E6);
+		Ui.chip(c, mx, my, ox + 20 + bw, oy + 102, bw, 22, "No ver", !Opciones.verChamis, 0xF538E6);
 		super.render(c, mx, my, d);
 	}
 
@@ -71,6 +75,19 @@ public class PantallaOpciones extends Screen {
 		if (b == 0 && Ui.sobre(mx, my, ox + 20 + bw, oy + 58, bw, 22)) {
 			Opciones.ruletaHd = false;
 			Opciones.guardar();
+			return true;
+		}
+		if (b == 0 && Ui.sobre(mx, my, ox + 14, oy + 102, bw, 22)) {
+			Opciones.verChamis = true;
+			Opciones.guardar();
+			return true;
+		}
+		if (b == 0 && Ui.sobre(mx, my, ox + 20 + bw, oy + 102, bw, 22)) {
+			Opciones.verChamis = false;
+			Opciones.guardar();
+			if (Baile.activo()) {
+				Baile.parar();
+			}
 			return true;
 		}
 		if (b == 0 && !Ui.sobre(mx, my, ox, oy, W, H)) {
