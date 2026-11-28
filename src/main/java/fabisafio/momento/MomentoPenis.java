@@ -58,7 +58,14 @@ public final class MomentoPenis {
 	private static long lunaEn = -1L;
 	private static String lunaQuien;
 
+	private static long inmuneHasta = -1L;
+
 	private MomentoPenis() {
+	}
+
+	/** Mientras se ve la cinemática nadie recibe daño (solo ese rato). */
+	public static boolean inmunes() {
+		return inmuneHasta >= 0L && tick < inmuneHasta;
 	}
 
 	public static boolean enMarcha() {
@@ -71,8 +78,9 @@ public final class MomentoPenis {
 
 	/** La parte tras la ruleta. Para un solo jugador no hay cielo ni momentos (como en el prototipo). */
 	public static Runnable secuencia(MinecraftServer server, String tit, String txt, String quien, List<ServerPlayerEntity> destino,
-		boolean animacion, boolean cielo, List<String> momentos, int contador) {
+		boolean animacion, boolean cielo, List<String> momentos, int contador, String cine) {
 		boolean todos = destino == null;
+		int ticksCine = Cinematicas.ticks(cine);
 		boolean conCielo = todos && cielo && !Momentos.sinCielo(momentos);
 		Runnable anuncio = () -> {
 			if (txt != null) {
@@ -92,11 +100,12 @@ public final class MomentoPenis {
 		};
 		return () -> {
 			if (animacion) {
-				enviar(server, destino, new PenisS2C("animacion", todos ? 1 : 0));
+				enviar(server, destino, new PenisS2C("animacion", todos ? 1 : 0, cine));
 				if (todos) {
 					musicaDesde = tick + TICKS_TEMA;
 				}
-				Anuncios.despues(TICKS_ANIMACION, trasAnimacion);
+				inmuneHasta = tick + ticksCine;
+				Anuncios.despues(ticksCine, trasAnimacion);
 			} else {
 				trasAnimacion.run();
 			}
@@ -185,12 +194,14 @@ public final class MomentoPenis {
 	public static void parar(MinecraftServer server) {
 		terminar(server);
 		lunaEn = -1L;
+		inmuneHasta = -1L;
 		todos(server, new PenisS2C("parar", 0));
 	}
 
 	public static void alApagar(MinecraftServer server) {
 		devolverRegeneracion(server);
 		desde = -1L;
+		inmuneHasta = -1L;
 		musicaDesde = -1L;
 		cieloDesde = -1L;
 		finContador = -1L;

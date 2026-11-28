@@ -59,5 +59,21 @@
         "stream": true
       }
     ]
+  },
+  "momento_penis.secuencia": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_penis/secuencia",
+        "stream": true
+      }
+    ]
+  },
+  "momento_penis.secuencia_sola": {
+    "sounds": [
+      {
+        "name": "fabisafio:momento_penis/secuencia_sola",
+        "stream": true
+      }
+    ]
   }
 }

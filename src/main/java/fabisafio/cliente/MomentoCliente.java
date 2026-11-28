@@ -21,6 +21,14 @@ public final class MomentoCliente {
 	private static final SoundEvent ENTRADA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.entrada"));
 	private static final SoundEvent TEMA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.tema"));
 	private static final SoundEvent TEMA_CIELO = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.tema_cielo"));
+	/** Ruleta + entrada + tema + tema del cielo pegados en una sola pista (no se nota ningún corte entre canciones). */
+	private static final SoundEvent SECUENCIA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.secuencia"));
+	/** Ruleta + entrada + el principio del tema apagándose (cuando el momento es solo para unos jugadores). */
+	private static final SoundEvent SECUENCIA_SOLA = SoundEvent.of(Identifier.of("fabisafio", "momento_penis.secuencia_sola"));
+	/** En la pista, la entrada (y la cinemática) empieza a los 14 s: cuando el servidor manda "animacion". */
+	private static final float SEC_ENTRADA = 14.0F;
+	/** Lo que dura la pista completa; después el tema del cielo sigue en bucle. */
+	private static final float SEC_DURA = 299.8F;
 	/** La entrada dura 15,25 s; ahí entra el tema. */
 	private static final float ENTRADA_DURA = 15.25F;
 	/** El tema dura 49,22 s; el del cielo entra 2 s antes con 3 s de fundido. */
@@ -33,6 +41,10 @@ public final class MomentoCliente {
 	private static final int TINTE = 0xD92828;
 
 	private static boolean activo;
+	private static SoundInstance secuencia;
+	private static long secuenciaDesde = -1L;
+	private static boolean secuenciaCompleta;
+	private static String cine = "";
 	private static long finDesde = -1L;
 	private static SoundInstance entrada;
 	private static long temaEn = -1L;
@@ -54,7 +66,7 @@ public final class MomentoCliente {
 
 	public static void recibir(PenisS2C p) {
 		switch (p.pieza()) {
-			case "animacion" -> animacion(p.valor() == 1);
+			case "animacion" -> animacion(p.valor() == 1, p.texto());
 			case "tema" -> tema();
 			case "musica" -> {
 				if (p.valor() < 49) {
@@ -104,9 +116,60 @@ public final class MomentoCliente {
 		return x * x * (3.0F - 2.0F * x);
 	}
 
-	private static void animacion(boolean conTema) {
+	/** Llega con la ruleta: la pista entera empieza ya, con la ruleta dentro. */
+	public static void secuencia(int tipo, String cinematica) {
+		if (tipo <= 0) {
+			return;
+		}
 		pararMusica();
+		secuenciaDesde = System.nanoTime();
+		secuenciaCompleta = tipo == 2;
+		cine = cinematica == null ? "" : cinematica;
+		secuencia = new SonidoMovil(secuenciaCompleta ? SECUENCIA : SECUENCIA_SOLA, false, MomentoCliente::volumenSecuencia);
+		sonidos().play(secuencia);
+		fabisafio.cliente.cine.Cine.precargar(cine);
+	}
+
+	private static boolean secuenciaSonando() {
+		return secuencia != null && secuenciaDesde >= 0L;
+	}
+
+	private static Float volumenSecuencia() {
+		if (secuencia == null) {
+			return null;
+		}
+		if (finDesde >= 0L && finDesde > secuenciaDesde) {
+			float f = seg(finDesde);
+			return f >= SALE ? null : 1.0F - suave(f / SALE);
+		}
+		return 1.0F;
+	}
+
+	public static void pararSecuencia() {
+		if (secuencia != null) {
+			sonidos().stop(secuencia);
+		}
+		secuencia = null;
+		secuenciaDesde = -1L;
+		fabisafio.cliente.cine.Cine.parar();
+	}
+
+	private static void animacion(boolean conTema, String cinematica) {
+		String c = cinematica == null || cinematica.isEmpty() ? cine : cinematica;
 		long ahora = System.nanoTime();
+		float dura = fabisafio.momento.Cinematicas.ticks(c) / 20.0F;
+		if (secuenciaSonando()) {
+			// la música ya va sonando en la pista: la cinemática se engancha a ella, no al paquete
+			fabisafio.cliente.cine.Cine.empezar(c, secuenciaDesde + (long) (SEC_ENTRADA * 1.0E9F));
+			temblorDesde = ahora;
+			temblorHasta = ahora + (long) ((dura + 1.0F) * 1.0E9F);
+			tinteDesde = -1L;
+			return;
+		}
+		pararMusica();
+		if (!c.isEmpty()) {
+			fabisafio.cliente.cine.Cine.empezar(c, ahora);
+		}
 		entrada = new SonidoMovil(ENTRADA, false, () -> entrada != null ? 1.0F : null);
 		sonidos().play(entrada);
 		temaEn = conTema ? ahora + (long) (ENTRADA_DURA * 1.0E9F) : -1L;
@@ -116,7 +179,7 @@ public final class MomentoCliente {
 	}
 
 	private static void tema() {
-		if (tema != null && sonidos().isPlaying(tema)) {
+		if (tema != null && sonidos().isPlaying(tema) || secuenciaSonando()) {
 			return;
 		}
 		temaEn = -1L;
@@ -137,7 +200,7 @@ public final class MomentoCliente {
 	}
 
 	private static void empezarTemaCielo() {
-		if (temaCielo != null) {
+		if (temaCielo != null || secuenciaSonando()) {
 			return;
 		}
 		temaCieloDesde = System.nanoTime();
@@ -162,6 +225,19 @@ public final class MomentoCliente {
 	}
 
 	public static void tick() {
+		if (secuencia != null) {
+			float s = seg(secuenciaDesde);
+			if (secuenciaCompleta && activo && finDesde < 0L && temaCielo == null && s >= SEC_DURA - 0.02F) {
+				// la pista se acaba justo al final del tema del cielo: sigue en bucle como en el prototipo
+				temaCieloDesde = System.nanoTime() - (long) (CIELO_FUNDE * 1.0E9F);
+				temaCielo = new SonidoMovil(TEMA_CIELO, true, MomentoCliente::volumenTemaCielo);
+				sonidos().play(temaCielo);
+			}
+			if (s > 1.0F && !sonidos().isPlaying(secuencia)) {
+				secuencia = null;
+				secuenciaDesde = -1L;
+			}
+		}
 		if (temaEn >= 0L && System.nanoTime() >= temaEn) {
 			tema();
 		}
@@ -173,12 +249,14 @@ public final class MomentoCliente {
 			tema = null;
 			temaDesde = -1L;
 			temaCielo = null;
+			secuencia = null;
+			secuenciaDesde = -1L;
 		}
 		CieloRojo.tick();
 	}
 
 	private static void pararMusica() {
-		for (SoundInstance s : new SoundInstance[] {entrada, tema, temaCielo}) {
+		for (SoundInstance s : new SoundInstance[] {entrada, tema, temaCielo, secuencia}) {
 			if (s != null) {
 				sonidos().stop(s);
 			}
@@ -186,12 +264,15 @@ public final class MomentoCliente {
 		entrada = null;
 		tema = null;
 		temaCielo = null;
+		secuencia = null;
+		secuenciaDesde = -1L;
 		temaDesde = -1L;
 		temaEn = -1L;
 	}
 
 	public static void parar() {
 		pararMusica();
+		fabisafio.cliente.cine.Cine.parar();
 		temblorDesde = -1L;
 		temblorHasta = -1L;
 	}
@@ -243,10 +324,16 @@ public final class MomentoCliente {
 
 	private static boolean musicaMomento() {
 		SoundManager sm = sonidos();
-		return entrada != null && sm.isPlaying(entrada) || tema != null && finDesde < 0L && sm.isPlaying(tema) || temaEn >= 0L;
+		return entrada != null && sm.isPlaying(entrada) || tema != null && finDesde < 0L && sm.isPlaying(tema) || temaEn >= 0L
+			|| secuencia != null && finDesde < secuenciaDesde && sm.isPlaying(secuencia);
 	}
 
 	public static void tinte(DrawContext ctx) {
+		if (fabisafio.cliente.cine.Cine.enPantalla()) {
+			// durante la cinemática no hay tinte; entra suave al acabar
+			tinteDesde = -1L;
+			return;
+		}
 		long ahora = System.nanoTime();
 		boolean efecto = fuerzaTemblor() > 0.0F;
 		if (tinteDesde < 0L) {

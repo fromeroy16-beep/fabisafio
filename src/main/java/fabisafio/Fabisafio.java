@@ -83,6 +83,8 @@ public class Fabisafio implements ModInitializer {
 			Misiones.limpiar();
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(fabisafio.momento.MomentoPenis::alApagar);
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+			(e, fuente, cuanto) -> !(e instanceof ServerPlayerEntity) || !fabisafio.momento.MomentoPenis.inmunes());
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			Anuncios.tick(s);
 			fabisafio.momento.MomentoPenis.tick(s);
@@ -218,6 +220,8 @@ public class Fabisafio implements ModInitializer {
 		}
 
 		Runnable accion = null;
+		int secuencia = 0;
+		String cineElegida = "";
 		JsonObject datos = Misiones.json(m.datos());
 		if (color == Color.ROSA) {
 			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
@@ -314,8 +318,11 @@ public class Fabisafio implements ModInitializer {
 			}
 			boolean animacion = !datos.has("animacion") || datos.get("animacion").getAsBoolean();
 			boolean cielo = !datos.has("cielo") || datos.get("cielo").getAsBoolean();
+			String cine = animacion ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
 			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,
-				destino == null ? momentos : List.of(), contador);
+				destino == null ? momentos : List.of(), contador, cine);
+			secuencia = animacion ? (destino == null ? 2 : 1) : 0;
+			cineElegida = cine;
 			texto = null;
 		}
 		if (color == Color.MORADO) {
@@ -337,6 +344,6 @@ public class Fabisafio implements ModInitializer {
 			accion = () -> Sanciones.programar(obj, tipo, segs, quien);
 		}
 
-		Anuncios.lanzar(server, color, quien, titulo, texto, m.mini(), destino, accion);
+		Anuncios.lanzar(server, color, quien, titulo, texto, m.mini(), destino, accion, secuencia, cineElegida);
 	}
 }

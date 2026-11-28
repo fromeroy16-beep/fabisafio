@@ -52,12 +52,15 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "pilar_cielo"), VertexFormats.POSITION, PilarEfecto::shaderCielo);
 			ctx.register(Identifier.of("fabisafio", "baile_skin"), VertexFormats.POSITION_TEXTURE_COLOR, Baile::shader);
 			ctx.register(Identifier.of("fabisafio", "cielo_penis"), VertexFormats.POSITION, CieloRojo::shader);
+			ctx.register(Identifier.of("fabisafio", "cine_3d"), VertexFormats.POSITION_TEXTURE_COLOR_NORMAL, fabisafio.cliente.cine.Cine::shader3d);
+			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
 		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 
 		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {
+			MomentoCliente.secuencia(p.secuencia(), p.cine());
 			if (Opciones.ruletaHd) {
 				RuletaHud.empezar(p);
 			} else {
@@ -75,6 +78,7 @@ public class FabisafioCliente implements ClientModInitializer {
 				case 2 -> {
 					RuletaHud.parar();
 					RuletaSimple.parar();
+					MomentoCliente.pararSecuencia();
 					Baile.parar();
 					AvisoHud.quitar();
 				}
@@ -96,6 +100,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		});
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {
+			fabisafio.cliente.cine.Cine.dibujar(ctx);
 			MomentoCliente.tinte(ctx);
 			Baile.dibujar(ctx);
 			RuletaHud.dibujar(ctx);

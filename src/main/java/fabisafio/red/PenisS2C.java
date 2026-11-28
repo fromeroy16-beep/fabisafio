@@ -7,7 +7,7 @@ import net.minecraft.util.Identifier;
 
 /**
  * Momento Peñis al cliente. pieza:
- * animacion (1 = con tema después, 0 = sin tema), tema, activo (1/0), musica (segundos de música ya sonados, al entrar),
+ * animacion (1 = con tema después, 0 = sin tema; texto = la cinemática), tema, activo (1/0), musica (segundos de música ya sonados, al entrar),
  * cielo (segundos desde que empezó; -1 = se va), contador (segundos; -1 = quitar), momentos (texto = ids en efecto), parar.
  */
 public record PenisS2C(String pieza, int valor, String texto) implements CustomPayload {

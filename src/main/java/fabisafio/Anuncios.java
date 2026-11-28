@@ -92,8 +92,14 @@ public final class Anuncios {
 
 	public static void lanzar(MinecraftServer server, Color c, String quienLanza, String tit, String txt, boolean mini, List<ServerPlayerEntity> destino,
 		Runnable accion) {
+		lanzar(server, c, quienLanza, tit, txt, mini, destino, accion, 0, "");
+	}
+
+	public static void lanzar(MinecraftServer server, Color c, String quienLanza, String tit, String txt, boolean mini, List<ServerPlayerEntity> destino,
+		Runnable accion, int secuencia, String cine) {
 		ThreadLocalRandom rnd = ThreadLocalRandom.current();
-		RuletaS2C p = new RuletaS2C(c.ordinal(), rnd.nextFloat() * 360.0F, 0, (rnd.nextFloat() * 2.0F - 1.0F) * 15.0F, quienLanza, mini);
+		RuletaS2C p = new RuletaS2C(c.ordinal(), rnd.nextFloat() * 360.0F, 0, (rnd.nextFloat() * 2.0F - 1.0F) * 15.0F, quienLanza, mini,
+			secuencia, cine == null ? "" : cine);
 		color = c;
 		titulo = tit;
 		texto = txt;
