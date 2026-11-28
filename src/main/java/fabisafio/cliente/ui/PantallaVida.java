@@ -22,7 +22,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-/** Vida y daño por mob: hostiles y jefes de vanilla y los mobs nuevos (como la página del panel anterior). */
+/** Vida, daño y velocidad por mob: hostiles y jefes de vanilla y los mobs nuevos (como la página del panel anterior). */
 public class PantallaVida extends Screen {
 	private static final int W = 640, H = 360;
 	private static final String[] HOSTILES = {"blaze", "bogged", "breeze", "cave_spider", "creeper", "drowned", "elder_guardian", "enderman",
@@ -36,7 +36,7 @@ public class PantallaVida extends Screen {
 	private static final String[] PESTANAS = {"Hostiles", "Jefes", "Nuevos"};
 	private static int pestana;
 
-	private record Fila(String id, String nombre, double vidaVanilla, double danoVanilla, boolean conDano) {
+	private record Fila(String id, String nombre, double vidaVanilla, double danoVanilla, double velVanilla, boolean conDano) {
 	}
 
 	private final List<List<Fila>> grupos = new ArrayList<>();
@@ -72,8 +72,9 @@ public class PantallaVida extends Screen {
 			}
 			EntityType<?> t = Registries.ENTITY_TYPE.get(i);
 			double vida = base(t, EntityAttributes.GENERIC_MAX_HEALTH), dano = base(t, EntityAttributes.GENERIC_ATTACK_DAMAGE);
+			double vel = base(t, EntityAttributes.GENERIC_MOVEMENT_SPEED);
 			boolean conDano = dano >= 0 && !(vanilla && SIN_DANO.contains(s));
-			l.add(new Fila(i.toString(), t.getName().getString(), vida, dano, conDano));
+			l.add(new Fila(i.toString(), t.getName().getString(), vida, dano, vel, conDano));
 		}
 		return l;
 	}
@@ -146,7 +147,13 @@ public class PantallaVida extends Screen {
 
 		// filas en dos columnas
 		List<Fila> filas = grupos.get(pestana);
-		int top = y0 + 72, bottom = y0 + H - 8, cw = (W - 24 - 8) / 2, rh = 26;
+		int top = y0 + 82, bottom = y0 + H - 8, cw = (W - 24 - 8) / 2, rh = 26;
+		for (int k = 0; k < 2; k++) {
+			int hx = x0 + 12 + k * (cw + 8) + cw - 168;
+			Ui.txc(c, "Vida", hx + 22, y0 + 74, Ui.GRIS, Ui.CHICA);
+			Ui.txc(c, "Daño", hx + 70, y0 + 74, Ui.GRIS, Ui.CHICA);
+			Ui.txc(c, "Velocidad", hx + 118, y0 + 74, Ui.GRIS, Ui.CHICA);
+		}
 		alto = ((filas.size() + 1) / 2) * (rh + 4);
 		scroll = Math.max(0, Math.min(scroll, Math.max(0, alto - (bottom - top))));
 		c.enableScissor(x0, top, x0 + W, bottom);
@@ -160,13 +167,12 @@ public class PantallaVida extends Screen {
 			Ui.rrb(c, fx, fy, cw, rh, 6, Ui.CARTA, Ui.LINEA);
 			Ui.tx(c, f.nombre, fx + 10, fy + rh / 2, Ui.TXT, Ui.SEMI);
 			boolean visible = fy >= top && fy + rh <= bottom;
-			int bx = fx + cw - 196;
-			Ui.tx(c, "Vida", bx, fy + rh / 2, Ui.GRIS, Ui.CHICA);
-			caja(c, mx, my, bx + 26, fy + 4, f, 0, propio, visible);
+			int bx = fx + cw - 168;
+			caja(c, mx, my, bx, fy + 4, f, 0, propio, visible);
 			if (f.conDano) {
-				Ui.tx(c, "Daño", bx + 82, fy + rh / 2, Ui.GRIS, Ui.CHICA);
-				caja(c, mx, my, bx + 110, fy + 4, f, 1, propio, visible);
+				caja(c, mx, my, bx + 48, fy + 4, f, 1, propio, visible);
 			}
+			caja(c, mx, my, bx + 96, fy + 4, f, 2, propio, visible);
 			if (propio != null) {
 				int rx = fx + cw - 24;
 				boolean h = Ui.sobre(mx, my, rx, fy + 4, 18, 18);
@@ -188,20 +194,24 @@ public class PantallaVida extends Screen {
 
 	private void caja(DrawContext c, int mx, int my, int x, int y, Fila f, int campo, double[] propio, boolean visible) {
 		boolean ed = f.id.equals(editId) && editCampo == campo;
-		boolean mio = propio != null && propio[campo] >= 0;
-		double v = mio ? propio[campo] : campo == 0 ? f.vidaVanilla : f.danoVanilla;
-		boolean hov = Ui.sobre(mx, my, x, y, 46, 18);
-		Ui.rrb(c, x, y, 46, 18, 6, 0xFF0E0D0F, ed ? Ui.BLANCO : hov ? 0xFF5A5558 : Ui.LINEA);
-		String s = ed ? buffer + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : " ") : numero(v);
-		Ui.txc(c, s, x + 23, y + 9, ed || mio ? Ui.ORO : Ui.TENUE, Ui.SEMI);
+		boolean mio = propio != null && propio.length > campo && propio[campo] >= 0;
+		double v = mio ? propio[campo] : campo == 0 ? f.vidaVanilla : campo == 1 ? f.danoVanilla : f.velVanilla;
+		boolean hov = Ui.sobre(mx, my, x, y, 44, 18);
+		Ui.rrb(c, x, y, 44, 18, 6, 0xFF0E0D0F, ed ? Ui.BLANCO : hov ? 0xFF5A5558 : Ui.LINEA);
+		String s = ed ? buffer + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : " ") : campo == 2 ? numeroFino(v) : numero(v);
+		Ui.txc(c, s, x + 22, y + 9, ed || mio ? Ui.ORO : Ui.TENUE, Ui.SEMI);
 		if (visible) {
-			zona(x, y, 46, 18, () -> {
+			zona(x, y, 44, 18, () -> {
 				confirmar();
 				editId = f.id;
 				editCampo = campo;
 				buffer = "";
 			});
 		}
+	}
+
+	private static String numeroFino(double v) {
+		return v < 0 ? "–" : String.format(Locale.ROOT, "%.2f", v);
 	}
 
 	private static String numero(double v) {

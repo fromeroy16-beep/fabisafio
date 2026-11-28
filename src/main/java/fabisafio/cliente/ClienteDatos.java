@@ -13,7 +13,7 @@ public final class ClienteDatos {
 	public static List<Text> titulos = List.of();
 	public static List<String> activos = List.of();
 	public static List<String> mobs = List.of();
-	/** id → {vida, daño}, -1 = vanilla. */
+	/** id → {vida, daño, velocidad}, -1 = vanilla. */
 	public static java.util.Map<String, double[]> vida = java.util.Map.of();
 
 	private ClienteDatos() {
@@ -27,9 +27,9 @@ public final class ClienteDatos {
 		java.util.Map<String, double[]> v = new java.util.HashMap<>();
 		for (String l : p.vida()) {
 			String[] x = l.split(" ");
-			if (x.length == 3) {
+			if (x.length == 4) {
 				try {
-					v.put(x[0], new double[] {Double.parseDouble(x[1]), Double.parseDouble(x[2])});
+					v.put(x[0], new double[] {Double.parseDouble(x[1]), Double.parseDouble(x[2]), Double.parseDouble(x[3])});
 				} catch (NumberFormatException ignorado) {
 					// línea rara
 				}

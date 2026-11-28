@@ -23,9 +23,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.PersistentState;
 
-/** Vida y daño por mob (como mobstats de fabisafio-mobs), guardado con el mundo. -1 = vanilla. */
+/** Vida, daño y velocidad por mob (como mobstats de fabisafio-mobs), guardado con el mundo. -1 = vanilla. */
 public final class MobsVida extends PersistentState {
-	public static final double MAX_VIDA = 1024.0, MAX_DANO = 2048.0;
+	public static final double MAX_VIDA = 1024.0, MAX_DANO = 2048.0, MIN_VEL = 0.01, MAX_VEL = 2.0;
 	private static final PersistentState.Type<MobsVida> TIPO = new PersistentState.Type<>(MobsVida::new, MobsVida::leer, null);
 	private static volatile Map<String, double[]> datos = Map.of();
 
@@ -51,10 +51,10 @@ public final class MobsVida extends PersistentState {
 		datos = Map.of();
 	}
 
-	/** "id vida daño" por cada mob con valores propios (para el panel). */
+	/** "id vida daño velocidad" por cada mob con valores propios (para el panel). */
 	public static List<String> texto() {
 		List<String> l = new ArrayList<>();
-		datos.forEach((k, v) -> l.add(k + " " + v[0] + " " + v[1]));
+		datos.forEach((k, v) -> l.add(k + " " + v[0] + " " + v[1] + " " + v[2]));
 		return l;
 	}
 
@@ -71,9 +71,10 @@ public final class MobsVida extends PersistentState {
 			}
 			if (campo == -1) {
 				m.mapa.remove(id);
-			} else if (campo == 0 || campo == 1) {
-				double v = campo == 0 ? Math.max(1.0, Math.min(MAX_VIDA, valor)) : Math.max(0.0, Math.min(MAX_DANO, valor));
-				double[] d = m.mapa.computeIfAbsent(id, k -> new double[] {-1.0, -1.0});
+			} else if (campo >= 0 && campo <= 2) {
+				double v = campo == 0 ? Math.max(1.0, Math.min(MAX_VIDA, valor))
+					: campo == 1 ? Math.max(0.0, Math.min(MAX_DANO, valor)) : Math.max(MIN_VEL, Math.min(MAX_VEL, valor));
+				double[] d = m.mapa.computeIfAbsent(id, k -> new double[] {-1.0, -1.0, -1.0});
 				d[campo] = v;
 			} else {
 				return;
@@ -106,9 +107,10 @@ public final class MobsVida extends PersistentState {
 		if (d == null && !forzar) {
 			return;
 		}
-		double[] v = d != null ? d : new double[] {-1.0, -1.0};
+		double[] v = d != null ? d : new double[] {-1.0, -1.0, -1.0};
 		poner(le, EntityAttributes.GENERIC_MAX_HEALTH, v[0]);
 		poner(le, EntityAttributes.GENERIC_ATTACK_DAMAGE, v[1]);
+		poner(le, EntityAttributes.GENERIC_MOVEMENT_SPEED, v[2]);
 		if (curar || le.getHealth() > le.getMaxHealth()) {
 			le.setHealth(le.getMaxHealth());
 		}
@@ -139,7 +141,7 @@ public final class MobsVida extends PersistentState {
 		NbtCompound c = nbt.getCompound("Mobs");
 		for (String k : c.getKeys()) {
 			NbtCompound x = c.getCompound(k);
-			m.mapa.put(k, new double[] {x.getDouble("Vida"), x.getDouble("Dano")});
+			m.mapa.put(k, new double[] {x.getDouble("Vida"), x.getDouble("Dano"), x.contains("Velocidad") ? x.getDouble("Velocidad") : -1.0});
 		}
 		return m;
 	}
@@ -151,6 +153,7 @@ public final class MobsVida extends PersistentState {
 			NbtCompound x = new NbtCompound();
 			x.putDouble("Vida", v[0]);
 			x.putDouble("Dano", v[1]);
+			x.putDouble("Velocidad", v[2]);
 			c.put(k, x);
 		});
 		nbt.put("Mobs", c);
