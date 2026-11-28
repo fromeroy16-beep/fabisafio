@@ -222,10 +222,11 @@ public final class Baile {
 	private static void bailarines(float t) {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		float aspecto = (float) mc.getWindow().getFramebufferWidth() / Math.max(1, mc.getWindow().getFramebufferHeight());
-		// cámara del visor (fov 26°); si la pantalla es más angosta que 16:9 se abre para que quepan los de los lados
+		// cámara del visor (fov 26°): en pantallas anchas encuadra el ancho 16:9 como el prototipo (recorta arriba/abajo);
+		// si es más angosta se abre para que quepan los de los lados
 		float tan = (float) Math.tan(Math.toRadians(13.0));
 		float dist = (H / 2) / tan;
-		float tanY = aspecto >= W / H ? tan : tan * (W / H) / aspecto;
+		float tanY = tan * (W / H) / aspecto;
 		Matrix4f proy = new Matrix4f().perspective(2.0F * (float) Math.atan(tanY), aspecto, 0.1F, 400.0F).translate(0, 0, -dist);
 		float b = (t - FASE) / BEAT;
 

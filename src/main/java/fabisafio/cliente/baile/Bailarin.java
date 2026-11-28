@@ -4,7 +4,7 @@ import net.minecraft.client.render.BufferBuilder;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Arma el muñeco (sin piernas, brazos con codo) con las UV de la skin, ya transformado al espacio de la escena. */
+/** Arma el muñeco (piernas quietas que quedan fuera de pantalla, brazos con codo) con las UV de la skin, ya transformado al espacio de la escena. */
 final class Bailarin {
 	private static final Vector3f SOL = new Vector3f(-3, 5, 10).normalize();
 	private final Vector3f n = new Vector3f();
@@ -14,6 +14,9 @@ final class Bailarin {
 	void dibujar(BufferBuilder bb, Matrix4f pivote, Pose p, boolean fino) {
 		b = bb;
 		Matrix4f raiz = new Matrix4f(pivote).translate(0, p.raizY, 0).rotateXYZ(0, p.raizRy, p.raizRz).scale(1, p.raizSy, 1);
+		// piernas: siguen el cuerpo más allá del borde para que nunca se vea el corte de la cintura
+		parte(new Matrix4f(raiz).translate(-2, 6, 0), 4, 12, 4, 0, 16, 0, 32, 0.25F, 0, 12);
+		parte(new Matrix4f(raiz).translate(2, 6, 0), 4, 12, 4, 16, 48, 0, 48, 0.25F, 0, 12);
 		Matrix4f torso = new Matrix4f(raiz).translate(0, 12, 0).rotateXYZ(p.torsoX, p.torsoY, p.torsoZ);
 		parte(new Matrix4f(torso).translate(0, 6, 0), 8, 12, 4, 16, 16, 16, 32, 0.25F, 0, 12);
 		Matrix4f cabeza = new Matrix4f(torso).translate(0, 12, 0).rotateXYZ(p.cabX, p.cabY, p.cabZ).translate(0, 4, 0);
