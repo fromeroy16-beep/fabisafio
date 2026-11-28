@@ -1,0 +1,90 @@
+package fabisafio.cliente;
+
+import fabisafio.Color;
+import fabisafio.Mensajes;
+import fabisafio.cliente.ruleta.Pintor;
+import fabisafio.cliente.ruleta.RuletaHud;
+import fabisafio.cliente.ui.PantallaOpciones;
+import fabisafio.cliente.ui.Selector;
+import fabisafio.red.AvisoS2C;
+import fabisafio.red.RuletaS2C;
+import fabisafio.red.SkinS2C;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+public class FabisafioCliente implements ClientModInitializer {
+	public static final KeyBinding ABRIR = new KeyBinding("key.fabisafio.ruleta", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.fabisafio");
+	private static final SoundEvent CAMPANA = SoundEvent.of(Identifier.of("fabisafio", "notificacion_mensaje"));
+
+	@Override
+	public void onInitializeClient() {
+		Opciones.cargar();
+		KeyBindingHelper.registerKeyBinding(ABRIR);
+		KeyBindingHelper.registerKeyBinding(AvisoHud.OCULTAR);
+
+		CoreShaderRegistrationCallback.EVENT.register(ctx ->
+			ctx.register(Identifier.of("fabisafio", "ruleta_hd"), VertexFormats.POSITION_TEXTURE_COLOR, RuletaHud::shader));
+
+		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {
+			if (Opciones.ruletaHd) {
+				RuletaHud.empezar(p);
+			} else {
+				RuletaSimple.empezar(p);
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(AvisoS2C.ID, (p, ctx) -> {
+			switch (p.tipo()) {
+				case 0 -> {
+					Color c = Color.byIndex(p.color());
+					AvisoHud.poner(Mensajes.tituloAviso(c, p.titulo()), Mensajes.cuerpoAviso(c, p.texto(), p.quien()), c.titulo);
+					ctx.client().getSoundManager().play(PositionedSoundInstance.master(CAMPANA, 1.0F, 1.0F));
+				}
+				case 1 -> AvisoHud.quitar();
+				case 2 -> {
+					RuletaHud.parar();
+					RuletaSimple.parar();
+					AvisoHud.quitar();
+				}
+				default -> {
+				}
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(SkinS2C.ID, (p, ctx) -> SkinsCliente.recibir(p));
+		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> Pintor.precargar());
+
+		HudRenderCallback.EVENT.register((ctx, tick) -> {
+			RuletaHud.dibujar(ctx);
+			RuletaSimple.dibujar(ctx);
+			AvisoHud.render(ctx);
+		});
+
+		ClientTickEvents.END_CLIENT_TICK.register(c -> {
+			Pintor.subirPendientes();
+			while (AvisoHud.OCULTAR.wasPressed()) {
+				AvisoHud.alternar();
+			}
+			while (ABRIR.wasPressed()) {
+				if (c.currentScreen == null && c.player != null) {
+					c.setScreen(c.player.hasPermissionLevel(2) ? new Selector() : new PantallaOpciones(null));
+				}
+			}
+		});
+	}
+
+	public static MinecraftClient mc() {
+		return MinecraftClient.getInstance();
+	}
+}

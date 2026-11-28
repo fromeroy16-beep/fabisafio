@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio",
+  "version": "${version}",
+  "name": "Fabisafío",
+  "description": "Ruleta, anuncios, misiones y momentos del servidor Fabisafío.",
+  "authors": ["R0m3roUndPanzer"],
+  "contributors": ["DarkPlayer y colaboradores (DEDsafio 4 Ruleta Fan Project)", "Eufonia Studios"],
+  "license": "CC-BY-NC-SA-4.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fabisafio.Fabisafio"],
+    "client": ["fabisafio.cliente.FabisafioCliente"]
+  },
+  "mixins": [
+    {"config": "fabisafio.mixins.json", "environment": "client"}
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,133 @@
+package fabisafio;
+
+import com.mojang.brigadier.CommandDispatcher;
+import fabisafio.red.AvisoS2C;
+import fabisafio.red.LanzarC2S;
+import fabisafio.red.RuletaS2C;
+import fabisafio.red.SkinS2C;
+import java.util.List;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Fabisafio implements ModInitializer {
+	public static final String MOD_ID = "fabisafio";
+	public static final Logger LOG = LoggerFactory.getLogger("fabisafio");
+
+	@Override
+	public void onInitialize() {
+		PayloadTypeRegistry.playS2C().register(RuletaS2C.ID, RuletaS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(AvisoS2C.ID, AvisoS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(SkinS2C.ID, SkinS2C.CODEC);
+		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
+		ServerLifecycleEvents.SERVER_STARTED.register(s -> Skins.recargar());
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> Sanciones.limpiar());
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			Anuncios.tick(s);
+			Sanciones.tick(s);
+		});
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Skins.enviar(handler.player));
+		CommandRegistrationCallback.EVENT.register((d, reg, env) -> comandos(d));
+	}
+
+	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
+		d.register(CommandManager.literal("fabisafio")
+			.requires(s -> s.hasPermissionLevel(2))
+			.then(CommandManager.literal("skins").executes(c -> {
+				int n = Skins.recargar();
+				Skins.enviarATodos(c.getSource().getServer());
+				c.getSource().sendFeedback(() -> Text.literal("Skins: " + n), false);
+				return n;
+			}))
+			.then(CommandManager.literal("parar").executes(c -> {
+				Anuncios.parar(c.getSource().getServer());
+				return 1;
+			})));
+	}
+
+	private static String limpio(String s) {
+		if (s == null) {
+			return null;
+		}
+		String r = s.replace("\r", "").trim();
+		return r.isEmpty() ? null : r;
+	}
+
+	private static void error(ServerPlayerEntity p, String t) {
+		p.sendMessage(Text.literal(t).formatted(Formatting.RED));
+	}
+
+	static void lanzar(ServerPlayerEntity jugador, LanzarC2S m) {
+		if (jugador == null || m == null) {
+			return;
+		}
+		MinecraftServer server = jugador.getServer();
+		if (server == null || !jugador.hasPermissionLevel(2)) {
+			return;
+		}
+		if (m.color() == -1) {
+			Anuncios.parar(server);
+			return;
+		}
+		if (m.color() < 0 || m.color() >= Color.VALUES.length) {
+			return;
+		}
+		if (Anuncios.ocupado()) {
+			error(jugador, "Ya hay una ruleta girando.");
+			return;
+		}
+		Color color = Color.byIndex(m.color());
+		String titulo = limpio(m.titulo());
+		String texto = limpio(m.mensaje());
+		String quien = jugador.getGameProfile().getName();
+
+		List<ServerPlayerEntity> destino = null;
+		boolean paraTodos = color == Color.ROSA || color == Color.CIAN || color == Color.NARANJA || color == Color.AMARILLO
+			|| color == Color.MORADO;
+		String para = limpio(m.para());
+		if (!paraTodos && para != null) {
+			ServerPlayerEntity elegido = server.getPlayerManager().getPlayer(para);
+			if (elegido == null) {
+				error(jugador, para + " no está conectado.");
+				return;
+			}
+			destino = List.of(elegido);
+		}
+
+		Runnable accion = null;
+		if (color == Color.MORADO) {
+			ServerPlayerEntity obj = limpio(m.objetivo()) == null ? null : server.getPlayerManager().getPlayer(m.objetivo().trim());
+			if (obj == null) {
+				error(jugador, "Elige un jugador conectado.");
+				return;
+			}
+			if (Sanciones.protegido(server, obj)) {
+				error(jugador, obj.getGameProfile().getName() + " es operador.");
+				return;
+			}
+			int tipo = m.sancion() == Sanciones.BAN ? Sanciones.BAN : Sanciones.EXPULSAR;
+			long segs = Sanciones.leerTiempo(m.tiempo());
+			if (tipo == Sanciones.BAN && segs <= 0L) {
+				error(jugador, "Tiempo de ban no válido.");
+				return;
+			}
+			accion = () -> Sanciones.programar(obj, tipo, segs, quien);
+		}
+
+		Anuncios.lanzar(server, color, quien, titulo, texto, m.mini(), destino, accion);
+	}
+}

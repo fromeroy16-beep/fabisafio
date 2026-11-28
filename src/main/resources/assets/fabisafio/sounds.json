@@ -1,0 +1,4 @@
+{
+  "ruleta": {"sounds": [{"name": "fabisafio:ruleta", "stream": true}]},
+  "notificacion_mensaje": {"sounds": ["fabisafio:aviso_campana"]}
+}
