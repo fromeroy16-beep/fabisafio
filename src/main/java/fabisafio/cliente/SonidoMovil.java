@@ -17,7 +17,9 @@ final class SonidoMovil extends MovingSoundInstance {
 		this.repeat = repetir;
 		this.relative = true;
 		this.attenuationType = SoundInstance.AttenuationType.NONE;
-		aplicar();
+		// al construirlo, la variable que lo guarda todavía es null: no se puede dar por terminado aquí
+		Float v = volumen.get();
+		this.volume = v == null ? 1.0F : Math.max(1.0E-4F, v);
 	}
 
 	@Override
