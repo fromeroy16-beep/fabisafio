@@ -73,10 +73,12 @@ final class Pose {
 		cabY = -0.5F * yawP + 0.1F * (float) Math.sin(PI2 * (f - 0.1F));
 		cabZ = 1.3F * tarde(CAB_Z, f, 0.08F);
 
-		inercia = 0.25F * tarde(ROLL, f, 0.1F) / 0.24F;
-		hX = -2.5F + 0.55F * a - 0.1F * rebote;
-		hY = 0.12F * yawP;
-		hZ = 0.35F + 0.1F * a;
-		codoX = -0.25F - 1.35F * a + 0.3F * rebote;
+		// brazos arriba que se mecen adelante y atrás (juntos): en el golpe pegan hacia adelante y vuelven suave hacia atrás
+		float v = f < 0.45F ? (float) Math.pow(f / 0.45F, 0.7) : (float) Math.pow(1 - (f - 0.45F) / 0.55F, 1.6);
+		inercia = 0.0F;
+		hX = -2.55F + 0.55F - 2 * 0.55F * v - 0.1F * rebote;
+		hY = 0.06F * yawP;
+		hZ = 0.35F;
+		codoX = -0.2F - 0.9F * (1 - v) + 0.25F * rebote;
 	}
 }

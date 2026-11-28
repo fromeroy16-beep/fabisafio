@@ -6,7 +6,9 @@
 //    siempre hacia delante, y la imagen un poco más saturada. Se gira el tono sin cambiar el brillo (espacio YIQ).
 //  - Líneas: cada fila de la pantalla se corre a un lado en zigzag (dientes de sierra de ~1/68 del alto de la pantalla),
 //    por eso los bordes verticales se ven dentados como en el video.
-//  - Además: ondas suaves, zoom que late, desenfoque radial y colores separados en cada golpe de la música.
+//  - Además: ondas suaves y desenfoque con colores separados en cada golpe de la música.
+//  - Fabisafío: toda la distorsión va SOLO hacia los lados (sin ondas verticales, sin zoom ni giro, desenfoque horizontal),
+//    para que la pantalla no parezca temblar ni moverse en todas direcciones.
 // Golpe (0..1) sube en cada golpe; Fuerza (0..1) es la entrada y salida; Arco (0..1) enciende el arcoíris y las líneas.
 
 uniform sampler2D DiffuseSampler;
@@ -43,32 +45,22 @@ vec3 girarTono(vec3 c, float ang) {
 
 void main() {
     float t = Tiempo;
-    vec2 base = texCoord;
+    vec2 uv = texCoord;
     // líneas en zigzag: cada fila se corre a un lado, en dientes de sierra que bajan despacio
-    float fila = base.y * FILAS + t * 1.5;
+    float fila = uv.y * FILAS + t * 1.5;
     float diente = abs(fract(fila) - 0.5) * 2.0 - 0.5;       // -0.5..0.5, en triángulo
-    base.x += diente * ZIGZAG * 2.0 * Arco;
-
-    vec2 c = base - 0.5;
-    float r = length(c);
-    // ondas que doblan la imagen (más fuertes hacia los bordes)
-    vec2 onda = vec2(sin(base.y * 9.0 + t * 3.3) + 0.5 * sin(base.y * 23.0 - t * 5.1),
-                     sin(base.x * 8.0 - t * 2.7) + 0.5 * sin(base.x * 19.0 + t * 4.4));
-    vec2 uv = base + onda * (0.003 + 0.007 * r + 0.010 * Golpe) * Fuerza;
-    // zoom que late y un pequeño giro
-    float zoom = 1.0 - (0.02 + 0.05 * Golpe) * Fuerza;
-    float ang = (0.012 * sin(t * 1.7) + 0.02 * Golpe * sin(t * 13.0)) * Fuerza;
-    vec2 q = uv - 0.5;
-    q = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * q * zoom;
-    uv = q + 0.5;
-    // desenfoque radial + separación de colores (sobre todo en los golpes)
+    uv.x += diente * ZIGZAG * 2.0 * Arco;
+    // ondas solo hacia los lados (más fuertes hacia los bordes de arriba y abajo)
+    float borde = abs(uv.y - 0.5);
+    float onda = sin(uv.y * 9.0 + t * 3.3) + 0.5 * sin(uv.y * 23.0 - t * 5.1);
+    uv.x += onda * (0.003 + 0.007 * borde + 0.010 * Golpe) * Fuerza;
+    // desenfoque horizontal + colores separados hacia los lados (sobre todo en los golpes)
     vec3 suma = vec3(0.0);
-    float largo = (0.01 + 0.06 * Golpe) * Fuerza;
+    float largo = (0.004 + 0.02 * Golpe) * Fuerza;
+    float sep = (0.002 + 0.008 * Golpe) * Fuerza;
     for (float k = 0.0; k < 8.0; k += 1.0) {
-        float s = 1.0 - largo * (k / 8.0);
-        vec2 p = 0.5 + (uv - 0.5) * s;
-        vec2 sep = (uv - 0.5) * (0.004 + 0.016 * Golpe) * Fuerza;
-        suma += vec3(muestra(p + sep).r, muestra(p).g, muestra(p - sep).b);
+        vec2 p = uv + vec2(largo * (k / 7.0 - 0.5), 0.0);
+        suma += vec3(muestra(p + vec2(sep, 0.0)).r, muestra(p).g, muestra(p - vec2(sep, 0.0)).b);
     }
     vec3 col = suma / 8.0;
 
