@@ -44,6 +44,7 @@ public final class MomentoCliente {
 	private static SoundInstance secuencia;
 	private static long secuenciaDesde = -1L;
 	private static boolean secuenciaCompleta;
+	private static boolean avisoCorte;
 	private static String cine = "";
 	private static long finDesde = -1L;
 	private static SoundInstance entrada;
@@ -124,6 +125,7 @@ public final class MomentoCliente {
 		pararMusica();
 		secuenciaDesde = System.nanoTime();
 		secuenciaCompleta = tipo == 2;
+		avisoCorte = false;
 		cine = cinematica == null ? "" : cinematica;
 		secuencia = new SonidoMovil(secuenciaCompleta ? SECUENCIA : SECUENCIA_SOLA, false, MomentoCliente::volumenSecuencia);
 		sonidos().play(secuencia);
@@ -233,12 +235,13 @@ public final class MomentoCliente {
 				temaCielo = new SonidoMovil(TEMA_CIELO, true, MomentoCliente::volumenTemaCielo);
 				sonidos().play(temaCielo);
 			}
-			if (s > 1.0F && !sonidos().isPlaying(secuencia)) {
-				if (s < (secuenciaCompleta ? SEC_DURA : 78.4F) - 1.0F && finDesde < secuenciaDesde) {
-					fabisafio.Fabisafio.LOG.warn("[momento] la pista se cortó sola a los {} s", s);
-				}
+			// la pista se suelta por tiempo, nunca por "no está sonando": eso a veces falla y cortaba la música
+			if (s > (secuenciaCompleta ? SEC_DURA : 78.4F) + 1.0F) {
 				secuencia = null;
 				secuenciaDesde = -1L;
+			} else if (s > 2.0F && !avisoCorte && !sonidos().isPlaying(secuencia) && finDesde < secuenciaDesde) {
+				avisoCorte = true;
+				fabisafio.Fabisafio.LOG.warn("[momento] la pista dejó de sonar a los {} s", s);
 			}
 		}
 		if (temaEn >= 0L && System.nanoTime() >= temaEn) {

@@ -45,11 +45,12 @@ void main() {
         fragColor = vec4(c.rgb, c.a * tinte.a * m);
     } else if (modo == 4) {
         fragColor = vec4(tinte.rgb, tinte.a * m);
+    } else {
+        // 5: brillo en mezcla "pantalla" (solo suma luz, nunca oscurece)
+        vec4 t = texture(Sampler0, uv);
+        fragColor = vec4(t.rgb * t.a * tinte.a * m, 1.0);
     }
     if ((modo == 3 || modo == 4) && Modo.w > 0.0) {
         fragColor = vec4(fragColor.rgb * fragColor.a * Modo.w, 1.0);
-    } else {
-        vec3 c = texture(Sampler0, uv).rgb;
-        fragColor = vec4(c * tinte.a * m, 1.0);
     }
 }

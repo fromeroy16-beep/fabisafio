@@ -40,8 +40,12 @@ public final class Cine {
 	private static final int WRAP_S = 10242;
 	private static final int WRAP_T = 10243;
 	private static final int[] WRAP = {10497, 33071, 33648};
-	/** Solo Peña y Peñis (sin escenario) encima del juego: el Minecraft se ve alrededor y detrás de ellos. */
-	private static final float OPACIDAD = 1.0F;
+	/** La escena entera (con su escenario) va translúcida encima del juego: el Minecraft se ve a través y alrededor. */
+	private static final float OPACIDAD = 0.6F;
+	/** Ancho del recuadro de la escena respecto a la pantalla (solo el centro). */
+	private static final float ANCHO_PANTALLA = 0.5F;
+	/** Alto máximo del recuadro respecto a la pantalla. */
+	private static final float ALTO_MAX = 0.6F;
 
 	private static ShaderProgram sh3d;
 	private static ShaderProgram shCapa;
@@ -145,10 +149,31 @@ public final class Cine {
 			}
 			gpu = new Gpu(d);
 		}
+		if (!dibujarSeguro(t)) {
+			parar();
+		}
+	}
+
+	/** Solo para la prueba automática (CI): dibuja la cinemática {@code d} en el segundo {@code t}. */
+	static boolean probar(DatosCine d, double t) {
+		if (sh3d == null || shCapa == null) {
+			return false;
+		}
+		if (gpu == null || gpu.d != d) {
+			if (gpu != null) {
+				gpu.cerrar();
+			}
+			gpu = new Gpu(d);
+		}
+		return dibujarSeguro(t);
+	}
+
+	private static boolean dibujarSeguro(double t) {
 		try {
 			gpu.dibujar(t);
+			return true;
 		} catch (RuntimeException e) {
-			fabisafio.Fabisafio.LOG.error("[cine] error dibujando {}", idDatos, e);
+			fabisafio.Fabisafio.LOG.error("[cine] error dibujando {} en {} s", idDatos, t, e);
 			// dejar el juego como estaba: su framebuffer y el estado de dibujo
 			MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
 			GL11.glFrontFace(GL11.GL_CCW);
@@ -160,7 +185,7 @@ public final class Cine {
 			RenderSystem.enableDepthTest();
 			RenderSystem.depthFunc(515);
 			RenderSystem.enableCull();
-			parar();
+			return false;
 		}
 	}
 
@@ -495,15 +520,19 @@ public final class Cine {
 			float esc = lerp(c.escala(), c2.escala(), a);
 			float capaOp = lerp(c.capaOp(), c2.capaOp(), a);
 			float lienzoOp = lerp(c.lienzoOp(), c2.lienzoOp(), a);
-			float bw = Math.max(sw, shh * 16.0F / 9.0F);
+			float bw = sw * ANCHO_PANTALLA;
 			float bh = bw * 9.0F / 16.0F;
+			if (bh > shh * ALTO_MAX) {
+				bh = shh * ALTO_MAX;
+				bw = bh * 16.0F / 9.0F;
+			}
 			float rw = bw * esc;
 			float rh = bh * esc;
 			float rx = (sw - rw) * 0.5F;
 			float ry = (shh - rh) * 0.5F;
-			boolean todo = (d.flags & DatosCine.MASCARA_TODO) != 0;
-			float mascTodo = todo ? 1.0F : 0.0F;
-			float masc3d = todo || c.juego() ? 1.0F : 0.0F;
+			// el recuadro entero se desvanece hacia los bordes
+			float mascTodo = 1.0F;
+			float masc3d = 1.0F;
 
 			// la escena 3D va primero, a su framebuffer
 			boolean hay3d = c.render() != null && lienzoOp * capaOp > 0.001F;
