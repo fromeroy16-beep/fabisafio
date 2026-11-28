@@ -7,6 +7,8 @@ public final class Cinematicas {
 	public static final String[] IDS = {"espejo", "cambio", "detras", "sombra", "tele", "reloj", "marioneta", "tablero", "foto", "reflejo"};
 	public static final String[] NOMBRES = {"El espejo", "El cambio", "Detrás de ti", "La sombra", "La tele", "El reloj", "La marioneta",
 		"El tablero", "La foto", "El reflejo"};
+	public static final String[] CORTOS = {"Espejo", "Cambio", "Detrás", "Sombra", "Tele", "Reloj", "Marioneta", "Tablero", "Foto",
+		"Reflejo"};
 	/** Lo que dura cada una, en segundos. */
 	private static final float[] DURA = {19.7F, 20.7F, 19.7F, 19.7F, 24.1F, 21.9F, 21.3F, 21.3F, 21.3F, 21.3F};
 	private static int ultima = -1;

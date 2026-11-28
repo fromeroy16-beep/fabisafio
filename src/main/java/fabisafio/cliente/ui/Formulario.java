@@ -601,14 +601,23 @@ public class Formulario extends Screen {
 	}
 
 	private int tarjetaQueSaleRojo(DrawContext c, int mx, int my, int y) {
-		int fin = carta(c, y, e.conAnimacion ? 74 : 46);
+		boolean escoger = e.conAnimacion && e.cine >= 0;
+		int fin = carta(c, y, !e.conAnimacion ? 46 : escoger ? 116 : 72);
 		if (e.conAnimacion) {
-			String[] nombres = fabisafio.momento.Cinematicas.NOMBRES;
-			int n = nombres.length;
-			pastilla(c, mx, my, ox + 286, y + 48, 22, 18, "‹", false, () -> e.cine = (e.cine + 1 + n) % (n + 1) - 1);
-			campo(c, mx, my, ox + 312, y + 48, 150, 18, false);
-			Ui.txc(c, e.cine < 0 ? "Al azar" : nombres[e.cine], ox + 387, y + 57, e.cine < 0 ? Ui.GRIS : Ui.TXT, Ui.MEDIO);
-			pastilla(c, mx, my, ox + 466, y + 48, 22, 18, "›", false, () -> e.cine = (e.cine + 2) % (n + 1) - 1);
+			Ui.etiqueta(c, "CINEMÁTICA", ox + 286, y + 54);
+			pastilla(c, mx, my, ox + 380, y + 45, 72, 17, "Al azar", !escoger, () -> e.cine = -1);
+			pastilla(c, mx, my, ox + 456, y + 45, 72, 17, "Escoger", escoger, () -> {
+				if (e.cine < 0) {
+					e.cine = 0;
+				}
+			});
+			if (escoger) {
+				String[] nombres = fabisafio.momento.Cinematicas.CORTOS;
+				for (int i = 0; i < nombres.length; i++) {
+					int k = i;
+					pastilla(c, mx, my, ox + 286 + (i % 5) * 66, y + 70 + (i / 5) * 21, 62, 17, nombres[i], e.cine == i, () -> e.cine = k);
+				}
+			}
 		}
 		Ui.etiqueta(c, "QUÉ SALE", ox + 286, y + 13);
 		interruptor(c, mx, my, ox + 286, y + 25, "Mensaje", e.conMensaje, v -> e.conMensaje = v);
