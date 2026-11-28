@@ -108,6 +108,14 @@ public class Selector extends Screen {
 		Ui.tx(c, col.nombre, cx + 44, cy + 33, Ui.argb(col.rgb), Ui.H2);
 		Ui.boton(c, mx, my, cx + 12, cy + ch - 38, cw - 24, 24, "Preparar  ›", col.rgb, true);
 
+		// arreglos a mano: cambios y mobs, y terminar el Momento Peñis
+		boolean hovAj = Ui.sobre(mx, my, cx, cy + ch + 8, cw, 21);
+		Ui.rrb(c, cx, cy + ch + 8, cw, 21, 9, hovAj ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
+		Ui.txc(c, "Cambios y mobs", cx + cw / 2, cy + ch + 19, Ui.TXT, Ui.SEMI);
+		boolean hovFin = Ui.sobre(mx, my, cx, cy + ch + 34, cw, 21);
+		Ui.rrb(c, cx, cy + ch + 34, cw, 21, 9, hovFin ? 0xFF5E1A23 : 0xFF4A141B, 0xFF9E2B38);
+		Ui.txc(c, "Terminar Momento Peñis", cx + cw / 2, cy + ch + 45, 0xFFFFC4CA, Ui.SEMI);
+
 		// atajos 1-8
 		for (int i = 0; i < 8; i++) {
 			Color k = Color.byIndex(i);
@@ -137,6 +145,14 @@ public class Selector extends Screen {
 			}
 			if (Ui.sobre(mx, my, ox + 452 + 12, oy + 64 + 150 - 38, 152, 24)) {
 				abrir();
+				return true;
+			}
+			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 8, 176, 21) && client != null) {
+				client.setScreen(new PantallaAjustes());
+				return true;
+			}
+			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 34, 176, 21)) {
+				ClientPlayNetworking.send(new LanzarC2S(-2, "", "", "", false, 0, "", "", ""));
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 528, oy + 8, 100, 19)) {

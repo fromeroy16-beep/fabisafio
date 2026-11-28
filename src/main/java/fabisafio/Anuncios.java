@@ -110,6 +110,11 @@ public final class Anuncios {
 		enviar(server, p);
 	}
 
+	/** La última ruleta lanzada fue la roja y todavía queda algo de ella por pasar. */
+	public static boolean esRojo() {
+		return color == Color.ROJO && ocupado();
+	}
+
 	public static void parar(MinecraftServer server) {
 		en = -1L;
 		alAnunciar = null;

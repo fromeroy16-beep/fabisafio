@@ -273,6 +273,14 @@ public final class MomentoCliente {
 	public static void parar() {
 		pararMusica();
 		fabisafio.cliente.cine.Cine.parar();
+		// terminar a mano: todo se corta de inmediato (cielo, tinte, lluvia, contador)
+		CieloRojo.limpiar();
+		LluviaRoja.poner(false);
+		tinteDesde = -1L;
+		tinteApaga = -1L;
+		contadorFin = -1L;
+		contadorSale = false;
+		contador.cero();
 		temblorDesde = -1L;
 		temblorHasta = -1L;
 	}

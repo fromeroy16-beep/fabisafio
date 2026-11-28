@@ -7,7 +7,8 @@ import net.minecraft.util.Identifier;
 
 /**
  * Pedido del panel para lanzar un color.
- * color: -1 = detener la ruleta. mini: tamaño mini. para: "" = todos.
+ * color: -1 = detener la ruleta, -2 = terminar el Momento Peñis, -3 = encender/apagar un cambio (titulo = id, mini = encender;
+ * "*" = apagar todos), -4 = lo mismo con un mob nuevo. mini: tamaño mini. para: "" = todos.
  * sancion: 0 = expulsar, 1 = ban (solo morado). objetivo: jugador sancionado. tiempo: duración del ban (30m, 1h, 1d...).
  * datos: JSON con lo propio de cada color (misiones, momentos, mobs, cambios).
  */

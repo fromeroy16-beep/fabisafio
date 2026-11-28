@@ -194,6 +194,40 @@ public class Fabisafio implements ModInitializer {
 			fabisafio.momento.MomentoPenis.parar(server);
 			return;
 		}
+		if (m.color() == -2) {
+			// terminar el Momento Peñis: música, cielo, cinemática y momentos (y la ruleta roja si va girando)
+			if (Anuncios.esRojo()) {
+				Anuncios.parar(server);
+			}
+			fabisafio.momento.MomentoPenis.parar(server);
+			return;
+		}
+		if (m.color() == -3 || m.color() == -4) {
+			// encender o apagar a mano un cambio (-3) o un mob nuevo (-4); "*" = apagar todos
+			String id = m.titulo() == null ? "" : m.titulo().trim();
+			boolean todos = id.equals("*");
+			if (m.color() == -3) {
+				if (todos) {
+					Cambios.quitar(server, null);
+				} else if (fabisafio.cambios.Catalogo.de(id) != null) {
+					if (m.mini()) {
+						Cambios.activar(server, List.of(id));
+					} else {
+						Cambios.quitar(server, id);
+					}
+				}
+			} else if (todos) {
+				MobsNuevos.apagar(server, null);
+			} else if (MobsNuevos.esNuevo(id)) {
+				if (m.mini()) {
+					MobsNuevos.encender(server, List.of(id));
+				} else {
+					MobsNuevos.apagar(server, id);
+				}
+			}
+			Panel.responder(jugador);
+			return;
+		}
 		if (m.color() < 0 || m.color() >= Color.VALUES.length) {
 			return;
 		}
