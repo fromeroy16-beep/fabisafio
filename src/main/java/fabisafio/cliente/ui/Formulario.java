@@ -3,11 +3,14 @@ package fabisafio.cliente.ui;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fabisafio.Color;
+import fabisafio.cambios.Catalogo;
 import fabisafio.cliente.ClienteDatos;
 import fabisafio.cliente.ruleta.RuletaHud;
 import fabisafio.red.LanzarC2S;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -88,6 +91,9 @@ public class Formulario extends Screen {
 		final Num objetoN = new Num(16, 1, 99999);
 		String logro;
 		final List<Premio> premios = new ArrayList<>(List.of(new Premio(Items.GOLDEN_APPLE, 3), new Premio(Items.DIAMOND, 16)));
+		// naranja
+		int pestana;
+		final Set<String> elegidos = new LinkedHashSet<>();
 	}
 
 	private static final Estado[] ESTADOS = new Estado[8];
@@ -264,6 +270,10 @@ public class Formulario extends Screen {
 				y = tarjetaMision(c, mx, my, y);
 				tarjetaPremios(c, mx, my, y);
 			}
+			case NARANJA -> {
+				y = tarjetaPara(c, mx, my, y);
+				tarjetaCambios(c, mx, my, y);
+			}
 			default -> tarjetaPara(c, mx, my, y);
 		}
 		boolean ok = listo();
@@ -352,6 +362,79 @@ public class Formulario extends Screen {
 			segmentado(c, mx, my, ox + 460, y + 24, 154, 20, new String[]{"Mini", "Normal"}, e.mini ? 0 : 1, i -> e.mini = i == 0);
 		}
 		return fin;
+	}
+
+	private static final int NARANJA_SEL = 0xFF442408, NARANJA_OSC = 0xFF2E1200, ACTIVO_FONDO = 0xFF161416, ACTIVO_BORDE = 0xFF2A2729;
+
+	private void tarjetaCambios(DrawContext c, int mx, int my, int y) {
+		int x2 = ox + 274, w2 = 352;
+		carta(c, y, 200);
+		int col = Ui.argb(color.rgb);
+		Ui.etiqueta(c, "ACTIVAR CAMBIOS", x2 + 12, y + 13);
+		e.elegidos.removeIf(ClienteDatos.activos::contains);
+		if (!e.elegidos.isEmpty()) {
+			int n = e.elegidos.size();
+			Ui.txd(c, n + (n == 1 ? " elegido" : " elegidos"), x2 + w2 - 12, y + 13, col, Ui.CHICA);
+		}
+		// pestañas
+		Ui.rrb(c, x2 + 12, y + 20, w2 - 24, 20, 7, Ui.CARTA2, Ui.LINEA);
+		int tw = (w2 - 28) / 4;
+		for (int i = 0; i < Catalogo.PESTANAS.length; i++) {
+			int tx = x2 + 14 + i * tw;
+			boolean on = e.pestana == i;
+			if (on) {
+				Ui.rr(c, tx, y + 22, tw, 16, 5, col);
+			} else if (Ui.sobre(mx, my, tx, y + 22, tw, 16)) {
+				Ui.rr(c, tx, y + 22, tw, 16, 5, 0xFF2A272C);
+			}
+			String t = Catalogo.PESTANAS[i];
+			Ui.txc(c, t, tx + tw / 2 - 6, y + 30, on ? NARANJA_OSC : Ui.GRIS, on ? Ui.SEMI : Ui.MEDIO);
+			Ui.tx(c, String.valueOf(Catalogo.cuantos(i)), tx + tw / 2 + 4 + Math.round(t.length() * 2.6F), y + 30, on ? NARANJA_OSC : Ui.TENUE, Ui.CHICA);
+			int k = i;
+			zona(tx, y + 22, tw, 16, () -> e.pestana = k);
+		}
+		// casillas
+		int cw = (w2 - 24 - 6) / 2;
+		int i = 0;
+		for (Catalogo.Cambio cam : Catalogo.LISTA) {
+			if (cam.pestana() != e.pestana) {
+				continue;
+			}
+			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + (i / 2) * 21;
+			i++;
+			boolean activo = ClienteDatos.activos.contains(cam.id());
+			boolean elegido = e.elegidos.contains(cam.id());
+			boolean hov = !activo && Ui.sobre(mx, my, cx, cy, cw, 18);
+			int fondo = elegido ? NARANJA_SEL : activo ? ACTIVO_FONDO : hov ? 0xFF2A272C : Ui.CARTA2;
+			Ui.rrb(c, cx, cy, cw, 18, 5, fondo, elegido ? col : activo ? ACTIVO_BORDE : Ui.LINEA);
+			int bx = cx + 5, by = cy + 4;
+			if (activo) {
+				Ui.rr(c, bx, by, 10, 10, 3, 0xFF2E6B3A);
+				palomita(c, bx, by, 0xFFA8E6B4);
+			} else if (elegido) {
+				Ui.rr(c, bx, by, 10, 10, 3, col);
+				palomita(c, bx, by, NARANJA_OSC);
+			} else {
+				Ui.rrb(c, bx, by, 10, 10, 3, fondo, 0xFF5A5558);
+			}
+			Ui.tx(c, cam.nombre(), cx + 20, cy + 9, elegido ? Ui.BLANCO : activo ? Ui.TENUE : Ui.TXT, elegido ? Ui.SEMI : Ui.MEDIO);
+			if (!activo) {
+				String id = cam.id();
+				zona(cx, cy, cw, 18, () -> {
+					if (!e.elegidos.remove(id)) {
+						e.elegidos.add(id);
+					}
+				});
+			}
+		}
+	}
+
+	/** ✓ dentro de una casilla de 10×10. */
+	private static void palomita(DrawContext c, int x, int y, int col) {
+		int[][] p = {{2, 5}, {3, 6}, {4, 7}, {5, 6}, {6, 5}, {7, 4}, {8, 3}};
+		for (int[] q : p) {
+			c.fill(x + q[0], y + q[1], x + q[0] + 1, y + q[1] + 2, col);
+		}
 	}
 
 	private int tarjetaJugador(DrawContext c, int mx, int my, int y) {
@@ -916,6 +999,10 @@ public class Formulario extends Screen {
 				pr.add(a);
 			}
 			j.add("premios", pr);
+		} else if (color == Color.NARANJA) {
+			JsonArray cs = new JsonArray();
+			e.elegidos.forEach(cs::add);
+			j.add("cambios", cs);
 		}
 		return j.toString();
 	}
@@ -935,6 +1022,7 @@ public class Formulario extends Screen {
 			color == Color.MORADO ? e.castigo : 0, color == Color.MORADO ? e.objetivo : "", t, datos()));
 		e.titulo = "";
 		e.mensaje = "";
+		e.elegidos.clear();
 		titulo.setText("");
 		mensaje.setText("");
 		if (client != null) {

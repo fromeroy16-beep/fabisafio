@@ -4,7 +4,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
 import com.google.gson.JsonObject;
+import fabisafio.cambios.Cambios;
+import fabisafio.cambios.Catalogo;
+import fabisafio.cambios.Efectos;
 import fabisafio.misiones.Misiones;
+import com.google.gson.JsonElement;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
 import fabisafio.pilar.Pilar;
 import fabisafio.red.LanzarC2S;
 import fabisafio.red.PanelC2S;
@@ -42,11 +48,16 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
 		Pilar.registrar();
+		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
-		ServerLifecycleEvents.SERVER_STARTED.register(s -> Skins.recargar());
+		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
+			Skins.recargar();
+			Cambios.cargar(s);
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			Cambios.limpiar();
 			Sanciones.limpiar();
 			Misiones.limpiar();
 		});
@@ -54,6 +65,10 @@ public class Fabisafio implements ModInitializer {
 			Anuncios.tick(s);
 			Sanciones.tick(s);
 			Misiones.tick(s);
+			Cambios.tick(s);
+			for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
+				Efectos.tickJugador(p);
+			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Skins.enviar(handler.player));
 		CommandRegistrationCallback.EVENT.register((d, reg, env) -> comandos(d));
@@ -72,11 +87,31 @@ public class Fabisafio implements ModInitializer {
 				Anuncios.parar(c.getSource().getServer());
 				return 1;
 			}))
+			.then(CommandManager.literal("cambio")
+				.then(CommandManager.literal("lista").executes(c -> {
+					List<String> a = Cambios.activos();
+					c.getSource().sendFeedback(() -> Text.literal(a.isEmpty() ? "Sin cambios activos." : String.join(", ", a)), false);
+					return a.size();
+				}))
+				.then(CommandManager.literal("quitar")
+					.then(CommandManager.literal("todos").executes(c -> quitarCambio(c.getSource(), null)))
+					.then(CommandManager.argument("id", StringArgumentType.word())
+						.suggests((c, b) -> {
+							Cambios.activos().forEach(b::suggest);
+							return b.buildFuture();
+						})
+						.executes(c -> quitarCambio(c.getSource(), StringArgumentType.getString(c, "id"))))))
 			.then(CommandManager.literal("mision")
 				.then(CommandManager.literal("quitar")
 					.executes(c -> quitarMision(c.getSource(), "todas"))
 					.then(CommandManager.literal("mini").executes(c -> quitarMision(c.getSource(), "mini")))
 					.then(CommandManager.literal("dia").executes(c -> quitarMision(c.getSource(), "dia"))))));
+	}
+
+	private static int quitarCambio(ServerCommandSource src, String id) {
+		boolean ok = Cambios.quitar(src.getServer(), id);
+		src.sendFeedback(() -> Text.literal(ok ? "Cambio quitado." : "Ese cambio no estaba activo."), false);
+		return ok ? 1 : 0;
 	}
 
 	private static int quitarMision(ServerCommandSource src, String cual) {
@@ -172,6 +207,18 @@ public class Fabisafio implements ModInitializer {
 				return;
 			}
 			accion = () -> Misiones.get(server).empezarDia(datos);
+		}
+		if (color == Color.NARANJA && datos.has("cambios")) {
+			List<String> ids = new ArrayList<>();
+			for (JsonElement el : datos.getAsJsonArray("cambios")) {
+				String id = el.getAsString();
+				if (Catalogo.de(id) != null && !Cambios.activo(id)) {
+					ids.add(id);
+				}
+			}
+			if (!ids.isEmpty()) {
+				accion = () -> Cambios.activar(server, ids);
+			}
 		}
 		if (color == Color.MORADO) {
 			ServerPlayerEntity obj = limpio(m.objetivo()) == null ? null : server.getPlayerManager().getPlayer(m.objetivo().trim());
