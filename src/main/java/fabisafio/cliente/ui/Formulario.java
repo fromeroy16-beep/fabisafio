@@ -1,11 +1,16 @@
 package fabisafio.cliente.ui;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import fabisafio.Color;
+import fabisafio.cliente.ClienteDatos;
 import fabisafio.cliente.ruleta.RuletaHud;
 import fabisafio.red.LanzarC2S;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
@@ -13,54 +18,131 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.EditBoxWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-/** Formulario de un color: anuncio + opciones propias del color. */
+/** Formulario de un color, igual a los diseños: anuncio a la izquierda, tarjetas a la derecha y LANZAR abajo. */
 public class Formulario extends Screen {
 	private static final int W = Selector.W, H = Selector.H;
-	private static final int MAX_TITULO = 48, MAX_MENSAJE = 400;
+	private static final int MAX_TITULO = 48, MAX_MENSAJE = 1000;
 	private static final String[] TIEMPOS = {"15m", "30m", "1h", "6h", "1d"};
-	private static final String[] TIEMPOS_TXT = {"15 min", "30 min", "1 h", "6 h", "1 día"};
-	private static final int FILA = 18;
+	private static final String[] TIEMPOS_TXT = {"15 m", "30 m", "1 h", "6 h", "1 día"};
+	private static final String[] MATERIALES = {"cuero", "cota", "hierro", "oro", "diamante", "netherita"};
+	private static final String[] MATERIALES_TXT = {"Cuero", "Cota", "Hierro", "Oro", "Diamante", "Netherita"};
+	private static final int[] MATERIALES_W = {34, 30, 36, 28, 50, 52};
+	private static final String[] TIPOS_TXT = {"Presentar objeto", "Armadura completa", "Logro"};
+	private static final String[] TIPOS = {"objeto", "armadura", "logro"};
+	private static final int MAX_PREMIOS = 4;
+
+	/** Un número con − y +. */
+	static final class Num {
+		int v;
+		final int min, max;
+
+		Num(int v, int min, int max) {
+			this.v = v;
+			this.min = min;
+			this.max = max;
+		}
+
+		void sumar(int d) {
+			v = Math.max(min, Math.min(max, v + d));
+		}
+	}
+
+	static final class Premio {
+		Item item;
+		final Num n;
+
+		Premio(Item item, int n) {
+			this.item = item;
+			this.n = new Num(n, 1, 64 * 36);
+		}
+	}
+
+	/** Lo que se va llenando; se guarda por color mientras el juego esté abierto. */
+	static final class Estado {
+		String titulo = "";
+		String mensaje = "";
+		String para;
+		boolean mini;
+		// morado
+		String objetivo;
+		int castigo = 1;
+		int tiempo = 2;
+		String tiempoOtro = "";
+		// rosa
+		boolean conMensaje = true, conBaile = true, conMision = true;
+		Item entregar = Items.DIAMOND;
+		final Num entregarN = new Num(16, 1, 99999);
+		Item premioMini = Items.TOTEM_OF_UNDYING;
+		final Num premioMiniN = new Num(1, 1, 64 * 36);
+		// cian
+		int tipo = 1;
+		int material = 4;
+		Item objeto = Items.DIAMOND;
+		final Num objetoN = new Num(16, 1, 99999);
+		String logro;
+		final List<Premio> premios = new ArrayList<>(List.of(new Premio(Items.GOLDEN_APPLE, 3), new Premio(Items.DIAMOND, 16)));
+	}
+
+	private static final Estado[] ESTADOS = new Estado[8];
+
+	private record Zona(int x, int y, int w, int h, Runnable accion) {
+	}
+
+	private record Opcion(String id, Text nombre, ItemStack icono, PlayerListEntry cabeza) {
+	}
 
 	private final Color color;
 	private final boolean paraTodos;
-	private final boolean sancion;
+	private final Estado e;
 	private int ox, oy;
 	private TextFieldWidget titulo;
 	private EditBoxWidget mensaje;
 	private TextFieldWidget tiempoOtro;
-	private boolean mini;
-	private String para; // null = todos
-	private String objetivo;
-	private int castigo; // 0 expulsar, 1 ban
-	private int tiempo = 2;
-	private int scroll;
+	private TextFieldWidget buscar;
+	private final List<Zona> zonas = new ArrayList<>();
+	private final List<Zona> zonasPopup = new ArrayList<>();
 	private List<PlayerListEntry> jugadores = new ArrayList<>();
 
-	// recordados mientras el juego esté abierto
-	private static final String[] TITULOS = new String[8];
-	private static final String[] MENSAJES = new String[8];
+	// desplegable abierto
+	private String popup;
+	private int popX, popY, popW;
+	private boolean popBuscar;
+	private List<Opcion> todas = List.of();
+	private List<Opcion> filtradas = List.of();
+	private Consumer<String> alElegir;
+	private int popScroll;
+	private int popFilas;
+
+	// número que se está escribiendo
+	private Num editando;
+	private String buffer = "";
 
 	public Formulario(Color color) {
 		super(Text.literal(color.nombre));
 		this.color = color;
-		this.sancion = color == Color.MORADO;
-		this.paraTodos = color == Color.ROSA || color == Color.CIAN || color == Color.NARANJA || color == Color.AMARILLO || sancion;
+		this.paraTodos = color == Color.ROSA || color == Color.CIAN || color == Color.NARANJA || color == Color.AMARILLO || color == Color.MORADO;
+		if (ESTADOS[color.ordinal()] == null) {
+			ESTADOS[color.ordinal()] = new Estado();
+		}
+		this.e = ESTADOS[color.ordinal()];
 	}
 
-	// zonas
-	private int lx() { return ox + 12; }
-	private int ly() { return oy + 46; }
-	private int lw() { return 400; }
-	private int lh() { return H - 58; }
-	private int rx() { return ox + 424; }
-	private int ry() { return oy + 46; }
-	private int rw() { return W - 436; }
-	private int rh() { return H - 58; }
-	private int listaY() { return ry() + 24; }
-	private int filasLista() { return sancion ? 6 : 10; }
+	private static final class Caja extends EditBoxWidget {
+		Caja(net.minecraft.client.font.TextRenderer tr, int x, int y, int w, int h) {
+			super(tr, x, y, w, h, Text.empty(), Text.empty());
+		}
+
+		@Override
+		protected void drawBox(DrawContext c) {
+		}
+	}
 
 	@Override
 	protected void init() {
@@ -70,49 +152,57 @@ public class Formulario extends Screen {
 		jugadores = new ArrayList<>();
 		if (client != null && client.getNetworkHandler() != null) {
 			jugadores.addAll(client.getNetworkHandler().getPlayerList());
-			jugadores.sort(Comparator.comparing(e -> e.getProfile().getName().toLowerCase()));
+			jugadores.sort(Comparator.comparing(p -> p.getProfile().getName().toLowerCase(Locale.ROOT)));
 		}
+		guardarCampos();
 
-		String t0 = titulo != null ? titulo.getText() : (TITULOS[color.ordinal()] != null ? TITULOS[color.ordinal()] : "");
-		String m0 = mensaje != null ? mensaje.getText() : (MENSAJES[color.ordinal()] != null ? MENSAJES[color.ordinal()] : "");
-		String o0 = tiempoOtro != null ? tiempoOtro.getText() : "";
-
-		titulo = new TextFieldWidget(textRenderer, lx() + 16, ly() + 30, lw() - 32, 18, Text.empty());
+		titulo = new TextFieldWidget(textRenderer, ox + 32, oy + 86, 216, 12, Text.empty());
 		titulo.setMaxLength(MAX_TITULO);
 		titulo.setDrawsBackground(false);
-		titulo.setPlaceholder(Text.literal(color.encabezado).withColor(Ui.TENUE));
-		titulo.setText(t0);
-		titulo.setX(lx() + 22);
-		titulo.setY(ly() + 35);
-		titulo.setWidth(lw() - 44);
+		titulo.setPlaceholder(Text.literal(color.nombre).withColor(Ui.TENUE));
+		titulo.setText(e.titulo);
+		titulo.setChangedListener(s -> e.titulo = s);
 		addDrawableChild(titulo);
 
-		mensaje = new EditBoxWidget(textRenderer, lx() + 16, ly() + 82, lw() - 32, 170, Text.empty(), Text.empty());
+		mensaje = new Caja(textRenderer, ox + 28, oy + 108, 222, 212);
 		mensaje.setMaxLength(MAX_MENSAJE);
-		mensaje.setText(m0);
+		mensaje.setText(e.mensaje);
+		mensaje.setChangeListener(s -> e.mensaje = s);
 		addDrawableChild(mensaje);
 
-		if (sancion) {
-			int ty = tiempoY();
-			tiempoOtro = new TextFieldWidget(textRenderer, rx() + 64, ty + 30, rw() - 80, 12, Text.empty());
-			tiempoOtro.setMaxLength(12);
+		if (color == Color.MORADO) {
+			tiempoOtro = new TextFieldWidget(textRenderer, ox + 588, oy + 182, 26, 10, Text.empty());
+			tiempoOtro.setMaxLength(8);
 			tiempoOtro.setDrawsBackground(false);
-			tiempoOtro.setPlaceholder(Text.literal("2d 3h").withColor(Ui.TENUE));
-			tiempoOtro.setText(o0);
+			tiempoOtro.setText(e.tiempoOtro);
 			tiempoOtro.setChangedListener(s -> {
+				e.tiempoOtro = s;
 				if (!s.isBlank()) {
-					tiempo = -1;
-				} else if (tiempo < 0) {
-					tiempo = 2;
+					e.tiempo = -1;
+				} else if (e.tiempo < 0) {
+					e.tiempo = 2;
 				}
 			});
 			addDrawableChild(tiempoOtro);
 		}
+
+		buscar = new TextFieldWidget(textRenderer, 0, 0, 100, 12, Text.empty());
+		buscar.setDrawsBackground(false);
+		buscar.setMaxLength(40);
+		buscar.setChangedListener(s -> filtrar());
+		buscar.visible = false;
+		addSelectableChild(buscar);
+		popup = null;
 		setInitialFocus(titulo);
 	}
 
-	private int tiempoY() {
-		return listaY() + filasLista() * FILA + 6 + 44;
+	private void guardarCampos() {
+		if (titulo != null) {
+			e.titulo = titulo.getText();
+		}
+		if (mensaje != null) {
+			e.mensaje = mensaje.getText();
+		}
 	}
 
 	@Override
@@ -122,22 +212,8 @@ public class Formulario extends Screen {
 
 	@Override
 	public void removed() {
-		guardar();
+		guardarCampos();
 		Ui.restaurarEscala();
-	}
-
-	private boolean enviado;
-
-	private void guardar() {
-		if (enviado) {
-			return;
-		}
-		if (titulo != null) {
-			TITULOS[color.ordinal()] = titulo.getText();
-		}
-		if (mensaje != null) {
-			MENSAJES[color.ordinal()] = mensaje.getText();
-		}
 	}
 
 	@Override
@@ -151,235 +227,624 @@ public class Formulario extends Screen {
 	public void renderBackground(DrawContext c, int mx, int my, float d) {
 	}
 
-	private boolean listo() {
-		if (mensaje.getText().isBlank()) {
-			return false;
-		}
-		if (sancion) {
-			if (objetivo == null) {
-				return false;
-			}
-			if (castigo == 1 && tiempo < 0 && (tiempoOtro == null || tiempoOtro.getText().isBlank())) {
-				return false;
-			}
-		}
-		return true;
+	private void zona(int x, int y, int w, int h, Runnable r) {
+		zonas.add(new Zona(x, y, w, h, r));
 	}
+
+	// ================= dibujo =================
 
 	@Override
 	public void render(DrawContext c, int mx, int my, float d) {
-		c.fill(0, 0, width, height, 0xE00C0B0D);
+		zonas.clear();
+		zonasPopup.clear();
 		int col = color.rgb;
-		// cabecera
-		c.fill(ox, oy, ox + W, oy + 34, 0xFF131113);
-		c.fill(ox, oy + 34, ox + W, oy + 35, Ui.LINEA);
-		c.fill(ox, oy + 33, ox + W, oy + 35, Ui.argb(col));
-		boolean hovVolver = Ui.sobre(mx, my, ox + 10, oy + 8, 26, 19);
-		Ui.rrb(c, ox + 10, oy + 8, 26, 19, 9, hovVolver ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
-		Ui.txc(c, "‹", ox + 23, oy + 18, Ui.TXT, Ui.H2);
-		RuletaHud.icono(c, ox + 44, oy + 6, 22, color);
-		Ui.tx(c, color.encabezado, ox + 72, oy + 14, Ui.argb(col), Ui.CABECERA);
-		Ui.tx(c, color.nombre, ox + 72, oy + 26, Ui.GRIS, Ui.CHICA);
-
-		// izquierda: anuncio
-		Ui.carta(c, lx(), ly(), lw(), lh());
-		Ui.etiqueta(c, "TÍTULO", lx() + 16, ly() + 18);
-		Ui.rrb(c, lx() + 16, ly() + 28, lw() - 32, 20, 6, 0xFF100F11, titulo.isFocused() ? Ui.argb(col) : Ui.LINEA);
-		Ui.etiqueta(c, "MENSAJE", lx() + 16, ly() + 68);
-		int n = mensaje.getText().length();
-		Ui.txd(c, n + "/" + MAX_MENSAJE, lx() + lw() - 16, ly() + 68, n >= MAX_MENSAJE ? 0xFFE0606C : Ui.TENUE, Ui.CHICA);
-		Ui.etiqueta(c, "TAMAÑO", lx() + 16, ly() + 266);
-		Ui.chip(c, mx, my, lx() + 16, ly() + 274, 90, 20, "Grande", !mini, col);
-		Ui.chip(c, mx, my, lx() + 112, ly() + 274, 90, 20, "Mini", mini, col);
-
-		// derecha
-		Ui.carta(c, rx(), ry(), rw(), rh());
-		if (sancion) {
-			derechaSancion(c, mx, my);
-		} else {
-			derechaPara(c, mx, my);
+		c.fill(0, 0, width, height, 0xF00E0D0F);
+		// brillo bajo el botón
+		for (int i = 0; i < 10; i++) {
+			int r = 70 - i * 6;
+			Ui.rr(c, ox + 511 - r, oy + 338 - r / 2, r * 2, r, r / 2, (Math.max(0, 6 - i / 2) << 24) | col);
 		}
-		Ui.boton(c, mx, my, rx() + 12, ry() + rh() - 36, rw() - 24, 24, "LANZAR", col, listo());
-		super.render(c, mx, my, d);
-	}
-
-	private void derechaPara(DrawContext c, int mx, int my) {
-		Ui.etiqueta(c, "PARA QUIÉN", rx() + 12, ry() + 14);
-		if (paraTodos) {
-			Ui.rrb(c, rx() + 12, listaY(), rw() - 24, 22, 6, Ui.CARTA2, Ui.LINEA);
-			Ui.tx(c, "Todos", rx() + 22, listaY() + 11, Ui.TXT, Ui.SEMI);
-			Ui.candado(c, rx() + rw() - 24, listaY() + 10, Ui.GRIS);
-			return;
-		}
-		int total = jugadores.size() + 1;
-		lista(c, mx, my, total, i -> {
-			if (i == 0) {
-				return new String[]{"Todos", null};
+		cabecera(c, mx, my);
+		izquierda(c);
+		int y = oy + 56;
+		switch (color) {
+			case MORADO -> {
+				y = tarjetaJugador(c, mx, my, y);
+				tarjetaCastigo(c, mx, my, y);
 			}
-			return new String[]{jugadores.get(i - 1).getProfile().getName(), ""};
-		}, i -> i == 0 ? para == null : jugadores.get(i - 1).getProfile().getName().equals(para));
-	}
-
-	private void derechaSancion(DrawContext c, int mx, int my) {
-		Ui.etiqueta(c, "JUGADOR", rx() + 12, ry() + 14);
-		lista(c, mx, my, jugadores.size(), i -> new String[]{jugadores.get(i).getProfile().getName(), ""},
-			i -> jugadores.get(i).getProfile().getName().equals(objetivo));
-		int y = listaY() + filasLista() * FILA + 6;
-		Ui.etiqueta(c, "CASTIGO", rx() + 12, y + 8);
-		int bw = (rw() - 30) / 2;
-		Ui.chip(c, mx, my, rx() + 12, y + 16, bw, 20, "Expulsar", castigo == 0, color.rgb);
-		Ui.chip(c, mx, my, rx() + 18 + bw, y + 16, bw, 20, "Ban", castigo == 1, color.rgb);
-		int ty = tiempoY();
-		boolean ban = castigo == 1;
-		if (tiempoOtro != null) {
-			tiempoOtro.visible = ban;
-		}
-		if (!ban) {
-			return;
-		}
-		Ui.etiqueta(c, "TIEMPO", rx() + 12, ty + 2);
-		int cw = (rw() - 24 - 4 * 3) / 5;
-		for (int i = 0; i < 5; i++) {
-			Ui.chip(c, mx, my, rx() + 12 + i * (cw + 3), ty + 8, cw, 18, TIEMPOS_TXT[i], tiempo == i, color.rgb);
-		}
-		boolean otro = tiempo < 0;
-		Ui.rrb(c, rx() + 12, ty + 30 - 4, rw() - 24, 18, 5, 0xFF100F11, otro || tiempoOtro.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
-		Ui.tx(c, "Otro", rx() + 20, ty + 35, otro ? Ui.TXT : Ui.GRIS, Ui.MEDIO);
-	}
-
-	private interface Fila {
-		String[] de(int i);
-	}
-
-	private interface Elegida {
-		boolean es(int i);
-	}
-
-	private void lista(DrawContext c, int mx, int my, int total, Fila fila, Elegida elegida) {
-		int filas = filasLista();
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, total - filas)));
-		int x = rx() + 12, w = rw() - 24, y0 = listaY();
-		Ui.rrb(c, x, y0, w, filas * FILA + 2, 6, 0xFF100F11, Ui.LINEA);
-		for (int k = 0; k < filas && scroll + k < total; k++) {
-			int i = scroll + k;
-			int y = y0 + 1 + k * FILA;
-			String[] f = fila.de(i);
-			boolean sel = elegida.es(i);
-			boolean hov = Ui.sobre(mx, my, x + 1, y, w - 2, FILA);
-			if (sel) {
-				c.fill(x + 2, y, x + w - 2, y + FILA, Ui.mezcla(0xFF100F11, color.rgb, 0.3F));
-				c.fill(x + 2, y + 2, x + 4, y + FILA - 2, Ui.argb(color.rgb));
-			} else if (hov) {
-				c.fill(x + 2, y, x + w - 2, y + FILA, 0xFF221F23);
-			}
-			int tx = x + 10;
-			if (f[1] != null) {
-				PlayerListEntry e = buscar(f[0]);
-				if (e != null) {
-					PlayerSkinDrawer.draw(c, e.getSkinTextures(), x + 9, y + 3, 12);
+			case ROSA -> {
+				y = tarjetaPara(c, mx, my, y);
+				y = tarjetaQueSale(c, mx, my, y);
+				if (e.conMision) {
+					tarjetaMini(c, mx, my, y);
 				}
-				tx = x + 27;
 			}
-			Ui.tx(c, f[0], tx, y + FILA / 2, sel ? Ui.BLANCO : Ui.TXT, sel ? Ui.SEMI : Ui.MEDIO);
+			case CIAN -> {
+				y = tarjetaPara(c, mx, my, y);
+				y = tarjetaMision(c, mx, my, y);
+				tarjetaPremios(c, mx, my, y);
+			}
+			default -> tarjetaPara(c, mx, my, y);
 		}
-		if (total > filas) {
-			int alto = filas * FILA;
-			int barra = Math.max(10, alto * filas / total);
-			int pos = (alto - barra) * scroll / Math.max(1, total - filas);
-			c.fill(x + w - 4, y0 + 1 + pos, x + w - 2, y0 + 1 + pos + barra, 0xFF4A4548);
+		boolean ok = listo();
+		Ui.rr(c, ox + 396, oy + 326, 230, 24, 10, ok ? Ui.argb(col) : 0xFF3A3638);
+		if (ok && Ui.sobre(mx, my, ox + 396, oy + 326, 230, 24)) {
+			Ui.rr(c, ox + 396, oy + 326, 230, 24, 10, 0x22FFFFFF);
+		}
+		Ui.txc(c, "LANZAR " + color.nombre.toUpperCase(Locale.ROOT), ox + 511, oy + 338, ok ? Ui.sobreColor(col) : Ui.GRIS, Ui.H2);
+		zona(ox + 396, oy + 326, 230, 24, this::lanzar);
+
+		if (tiempoOtro != null) {
+			tiempoOtro.visible = e.castigo == 1;
+		}
+		super.render(c, mx, my, d);
+		if (popup != null) {
+			dibujarPopup(c, mx, my);
 		}
 	}
 
-	private PlayerListEntry buscar(String nombre) {
-		for (PlayerListEntry e : jugadores) {
-			if (e.getProfile().getName().equals(nombre)) {
-				return e;
-			}
+	private void cabecera(DrawContext c, int mx, int my) {
+		int col = color.rgb;
+		int bandas = 40;
+		for (int i = 0; i < bandas; i++) {
+			int x0 = ox + W * i / bandas, x1 = ox + W * (i + 1) / bandas;
+			float k = (float) i / (bandas - 1);
+			int fondo = Ui.mezcla(Ui.mezcla(0xFF0E0D0F, col, 0.42F), 0xFF141215, (float) Math.pow(k, 0.8));
+			c.fill(x0, oy, x1, oy + 46, fondo);
 		}
-		return null;
+		RuletaHud.icono(c, ox + 15, oy + 10, 26, color);
+		Ui.tx(c, color.nombre.toUpperCase(Locale.ROOT), ox + 50, oy + 17, Ui.BLANCO, Ui.CABECERA);
+		Ui.tx(c, "Ruleta " + color.id, ox + 50, oy + 31, Ui.mezcla(0xFFFFFFFF, col, 0.25F), Ui.CHICA);
+		boolean hov = Ui.sobre(mx, my, ox + 599, oy + 11, 27, 24);
+		Ui.rrb(c, ox + 599, oy + 11, 27, 24, 7, hov ? 0xFF1C1A1E : 0xFF050506, Ui.mezcla(0xFF050506, col, 0.6F));
+		// flecha ←
+		int ax = ox + 612, ay = oy + 23;
+		c.fill(ax - 4, ay, ax + 5, ay + 1, Ui.BLANCO);
+		for (int i = 0; i < 4; i++) {
+			c.fill(ax - 4 + i, ay - i, ax - 3 + i, ay - i + 1, Ui.BLANCO);
+			c.fill(ax - 4 + i, ay + i, ax - 3 + i, ay + i + 1, Ui.BLANCO);
+		}
+		zona(ox + 599, oy + 11, 27, 24, this::close);
 	}
 
-	private int filaEn(double mx, double my) {
-		int x = rx() + 12, w = rw() - 24, y0 = listaY();
-		if (!Ui.sobre(mx, my, x, y0 + 1, w, filasLista() * FILA)) {
-			return -1;
+	private void izquierda(DrawContext c) {
+		int x = ox + 14, y = oy + 56;
+		Ui.rrb(c, x, y, 250, 290, 12, Ui.CARTA, Ui.LINEA);
+		Ui.etiqueta(c, "ANUNCIO", x + 12, y + 13);
+		Ui.rrb(c, x + 12, y + 24, 226, 20, 7, 0xFF0E0D0F, titulo != null && titulo.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
+		Ui.rrb(c, x + 12, y + 50, 226, 226, 7, 0xFF0E0D0F, mensaje != null && mensaje.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
+		String n = e.mensaje.length() + " / " + MAX_MENSAJE;
+		Ui.txd(c, n, x + 232, y + 269, e.mensaje.length() >= MAX_MENSAJE ? 0xFFE0606C : Ui.TENUE, Ui.CHICA);
+		zona(x + 12, y + 24, 226, 20, () -> enfocar(titulo));
+		zona(x + 12, y + 50, 226, 226, () -> enfocar(mensaje));
+	}
+
+	private void enfocar(net.minecraft.client.gui.Element w) {
+		setFocused(w);
+	}
+
+	private int carta(DrawContext c, int y, int h) {
+		Ui.rrb(c, ox + 274, y, 352, h, 12, Ui.CARTA, Ui.LINEA);
+		return y + h + 9;
+	}
+
+	private int tarjetaPara(DrawContext c, int mx, int my, int y) {
+		int fin = carta(c, y, 54);
+		int x = ox + 286;
+		Ui.etiqueta(c, "PARA QUIÉN", x, y + 13);
+		if (paraTodos) {
+			campo(c, mx, my, x, y + 24, 160, 20, false);
+			Ui.tx(c, "Todos los jugadores", x + 8, y + 34, Ui.GRIS, Ui.MEDIO);
+			Ui.candado(c, x + 149, y + 34, Ui.GRIS);
+		} else {
+			campo(c, mx, my, x, y + 24, 160, 20, true);
+			if (e.para == null) {
+				Ui.tx(c, "Todos los jugadores", x + 8, y + 34, Ui.TXT, Ui.MEDIO);
+			} else {
+				cabeza(c, e.para, x + 6, y + 28, 12);
+				Ui.tx(c, e.para, x + 22, y + 34, Ui.TXT, Ui.MEDIO);
+			}
+			flechita(c, x + 150, y + 34);
+			zona(x, y + 24, 160, 20, () -> abrirJugadores("para", x, y + 46, 160, true, s -> e.para = s.isEmpty() ? null : s));
 		}
-		return scroll + (int) ((my - y0 - 1) / FILA);
+		if (color != Color.MORADO) {
+			Ui.etiqueta(c, "TAMAÑO", ox + 460, y + 13);
+			segmentado(c, mx, my, ox + 460, y + 24, 154, 20, new String[]{"Mini", "Normal"}, e.mini ? 0 : 1, i -> e.mini = i == 0);
+		}
+		return fin;
+	}
+
+	private int tarjetaJugador(DrawContext c, int mx, int my, int y) {
+		int fin = carta(c, y, 54);
+		int x = ox + 286;
+		Ui.etiqueta(c, "JUGADOR", x, y + 13);
+		campo(c, mx, my, x, y + 24, 328, 20, true);
+		if (e.objetivo != null) {
+			cabeza(c, e.objetivo, x + 6, y + 28, 12);
+			Ui.tx(c, e.objetivo, x + 24, y + 34, Ui.TXT, Ui.MEDIO);
+		}
+		flechita(c, x + 318, y + 34);
+		zona(x, y + 24, 328, 20, () -> abrirJugadores("objetivo", x, y + 46, 328, false, s -> e.objetivo = s));
+		return fin;
+	}
+
+	private void tarjetaCastigo(DrawContext c, int mx, int my, int y) {
+		int h = e.castigo == 1 ? 89 : 54;
+		carta(c, y, h);
+		int x = ox + 286;
+		Ui.etiqueta(c, "CASTIGO", x, y + 13);
+		segmentado(c, mx, my, x, y + 24, 328, 22, new String[]{"Expulsar", "Ban"}, e.castigo, i -> e.castigo = i);
+		if (e.castigo != 1) {
+			return;
+		}
+		Ui.tx(c, "Tiempo", x, y + 68, Ui.GRIS, Ui.MEDIO);
+		for (int i = 0; i < 5; i++) {
+			int bx = ox + 356 + i * 46;
+			int k = i;
+			pastilla(c, mx, my, bx, y + 58, 42, 20, TIEMPOS_TXT[i], e.tiempo == i, () -> {
+				e.tiempo = k;
+				e.tiempoOtro = "";
+				if (tiempoOtro != null) {
+					tiempoOtro.setText("");
+				}
+				e.tiempo = k;
+			});
+		}
+		boolean otro = e.tiempo < 0;
+		Ui.rrb(c, ox + 586, y + 58, 28, 20, 7, 0xFF0E0D0F, otro || (tiempoOtro != null && tiempoOtro.isFocused()) ? Ui.argb(color.rgb) : Ui.LINEA);
+		if (tiempoOtro != null) {
+			tiempoOtro.setX(ox + 590);
+			tiempoOtro.setY(y + 64);
+			tiempoOtro.setWidth(22);
+			TextFieldWidget tf = tiempoOtro;
+			zona(ox + 586, y + 58, 28, 20, () -> enfocar(tf));
+		}
+	}
+
+	private int tarjetaQueSale(DrawContext c, int mx, int my, int y) {
+		int fin = carta(c, y, 46);
+		Ui.etiqueta(c, "QUÉ SALE", ox + 286, y + 13);
+		interruptor(c, mx, my, ox + 286, y + 25, "Mensaje", e.conMensaje, v -> e.conMensaje = v);
+		interruptor(c, mx, my, ox + 384, y + 25, "Baile Chamis", e.conBaile, v -> e.conBaile = v);
+		interruptor(c, mx, my, ox + 500, y + 25, "Mini misión", e.conMision, v -> e.conMision = v);
+		return fin;
+	}
+
+	private void tarjetaMini(DrawContext c, int mx, int my, int y) {
+		carta(c, y, 122);
+		Ui.etiqueta(c, "MINI MISIÓN", ox + 286, y + 13);
+		Ui.tx(c, "Entregar", ox + 286, y + 38, Ui.GRIS, Ui.MEDIO);
+		selectorItem(c, mx, my, ox + 356, y + 25, 150, 26, e.entregar, it -> e.entregar = it);
+		numero(c, mx, my, ox + 516, y + 25, 26, e.entregarN, false);
+		Ui.tx(c, "Recompensa", ox + 286, y + 72, Ui.GRIS, Ui.MEDIO);
+		selectorItem(c, mx, my, ox + 356, y + 59, 150, 26, e.premioMini, it -> e.premioMini = it);
+		numero(c, mx, my, ox + 516, y + 59, 26, e.premioMiniN, false);
+		boolean hov = Ui.sobre(mx, my, ox + 356, y + 94, 84, 18);
+		Ui.rrb(c, ox + 356, y + 94, 84, 18, 6, hov ? 0xFF2C282D : 0xFF201E22, Ui.LINEA);
+		Ui.txc(c, "De mi mano", ox + 398, y + 103, Ui.GRIS, Ui.SEMI);
+		zona(ox + 356, y + 94, 84, 18, this::deMiMano);
+		Ui.rrb(c, ox + 446, y + 94, 168, 18, 6, Ui.mezcla(0xFF161418, color.rgb, 0.12F), Ui.mezcla(0xFF161418, color.rgb, 0.55F));
+		String mesa = ClienteDatos.pilares.isEmpty() ? "Sin mesa de misiones" : "Mesa de misiones · " + ClienteDatos.pilares.get(0);
+		Ui.txc(c, recortar(mesa, Ui.SEMI, 160), ox + 530, y + 103, Ui.mezcla(0xFFFFFFFF, color.rgb, 0.2F), Ui.SEMI);
+	}
+
+	private void deMiMano() {
+		if (client == null || client.player == null) {
+			return;
+		}
+		ItemStack s = client.player.getMainHandStack();
+		if (!s.isEmpty()) {
+			e.premioMini = s.getItem();
+			e.premioMiniN.v = s.getCount();
+		}
+	}
+
+	private int tarjetaMision(DrawContext c, int mx, int my, int y) {
+		int fin = carta(c, y, 80);
+		Ui.etiqueta(c, "MISIÓN", ox + 286, y + 13);
+		segmentado(c, mx, my, ox + 286, y + 22, 328, 21, TIPOS_TXT, e.tipo, i -> e.tipo = i);
+		int ry = y + 50;
+		switch (e.tipo) {
+			case 0 -> {
+				Ui.tx(c, "Objeto", ox + 286, ry + 12, Ui.GRIS, Ui.MEDIO);
+				selectorItem(c, mx, my, ox + 356, ry, 150, 24, e.objeto, it -> e.objeto = it);
+				numero(c, mx, my, ox + 516, ry, 24, e.objetoN, false);
+			}
+			case 1 -> {
+				Ui.tx(c, "Material", ox + 286, ry + 12, Ui.GRIS, Ui.MEDIO);
+				int bx = ox + 356;
+				for (int i = 0; i < MATERIALES.length; i++) {
+					int k = i;
+					pastilla(c, mx, my, bx, ry + 2, MATERIALES_W[i], 20, MATERIALES_TXT[i], e.material == i, () -> e.material = k);
+					bx += MATERIALES_W[i] + 4;
+				}
+			}
+			default -> {
+				Ui.tx(c, "Logro", ox + 286, ry + 12, Ui.GRIS, Ui.MEDIO);
+				campo(c, mx, my, ox + 356, ry, 258, 24, true);
+				Text t = e.logro == null ? Text.empty() : ClienteDatos.tituloLogro(e.logro);
+				Ui.tx(c, recortar(t.getString(), Ui.MEDIO, 230), ox + 364, ry + 12, Ui.TXT, Ui.MEDIO);
+				flechita(c, ox + 604, ry + 12);
+				zona(ox + 356, ry, 258, 24, () -> abrirLogros(ox + 356, ry + 26, 258));
+			}
+		}
+		return fin;
+	}
+
+	private void tarjetaPremios(DrawContext c, int mx, int my, int y) {
+		int filas = e.premios.size();
+		boolean anadir = filas < MAX_PREMIOS;
+		int h = 26 + filas * 30 + (anadir ? 22 : 0);
+		carta(c, y, h);
+		Ui.etiqueta(c, "RECOMPENSA", ox + 286, y + 13);
+		for (int i = 0; i < filas; i++) {
+			Premio p = e.premios.get(i);
+			int ry = y + 22 + i * 30;
+			selectorItem(c, mx, my, ox + 286, ry, 200, 24, p.item, it -> p.item = it);
+			numero(c, mx, my, ox + 492, ry, 24, p.n, filas > 1);
+			if (filas > 1) {
+				zona(ox + 592, ry, 22, 24, () -> e.premios.remove(p));
+			}
+		}
+		if (anadir) {
+			int ay = y + 22 + filas * 30;
+			boolean hov = Ui.sobre(mx, my, ox + 286, ay, 328, 16);
+			Ui.rrb(c, ox + 286, ay, 328, 16, 6, hov ? 0xFF2C282D : 0xFF201E22, Ui.LINEA);
+			Ui.txc(c, "+", ox + 450, ay + 8, Ui.GRIS, Ui.H2);
+			zona(ox + 286, ay, 328, 16, () -> e.premios.add(new Premio(Items.DIAMOND, 1)));
+		}
+	}
+
+	// ================= piezas =================
+
+	private void campo(DrawContext c, int mx, int my, int x, int y, int w, int h, boolean activo) {
+		boolean hov = activo && Ui.sobre(mx, my, x, y, w, h);
+		Ui.rrb(c, x, y, w, h, 7, hov ? 0xFF151317 : 0xFF0E0D0F, Ui.LINEA);
+	}
+
+	private void flechita(DrawContext c, int x, int cy) {
+		for (int i = 0; i < 3; i++) {
+			c.fill(x - 2 + i, cy - 1 + i, x + 3 - i, cy + i, Ui.GRIS);
+		}
+	}
+
+	private void cabeza(DrawContext c, String nombre, int x, int y, int lado) {
+		for (PlayerListEntry p : jugadores) {
+			if (p.getProfile().getName().equals(nombre)) {
+				PlayerSkinDrawer.draw(c, p.getSkinTextures(), x, y, lado);
+				return;
+			}
+		}
+	}
+
+	private void segmentado(DrawContext c, int mx, int my, int x, int y, int w, int h, String[] op, int sel, java.util.function.IntConsumer al) {
+		Ui.rrb(c, x, y, w, h, 7, 0xFF201E22, Ui.LINEA);
+		int n = op.length;
+		for (int i = 0; i < n; i++) {
+			int x0 = x + 2 + (w - 4) * i / n, x1 = x + 2 + (w - 4) * (i + 1) / n;
+			boolean on = i == sel;
+			boolean hov = Ui.sobre(mx, my, x0, y, x1 - x0, h);
+			if (on) {
+				Ui.rr(c, x0, y + 2, x1 - x0, h - 4, 6, Ui.argb(color.rgb));
+			} else if (hov) {
+				Ui.rr(c, x0, y + 2, x1 - x0, h - 4, 6, 0xFF2A272C);
+			}
+			Ui.txc(c, op[i], (x0 + x1) / 2, y + h / 2, on ? Ui.sobreColor(color.rgb) : Ui.GRIS, on ? Ui.SEMI : Ui.MEDIO);
+			int k = i;
+			zona(x0, y, x1 - x0, h, () -> al.accept(k));
+		}
+	}
+
+	private void pastilla(DrawContext c, int mx, int my, int x, int y, int w, int h, String s, boolean on, Runnable r) {
+		boolean hov = Ui.sobre(mx, my, x, y, w, h);
+		if (on && color == Color.MORADO) {
+			Ui.rr(c, x, y, w, h, 7, Ui.argb(color.rgb));
+		} else if (on) {
+			Ui.rrb(c, x, y, w, h, 7, Ui.mezcla(0xFF0E0D0F, color.rgb, 0.3F), Ui.argb(color.rgb));
+		} else {
+			Ui.rrb(c, x, y, w, h, 7, hov ? 0xFF2A272C : 0xFF201E22, Ui.LINEA);
+		}
+		Ui.txc(c, s, x + w / 2, y + h / 2, on ? Ui.BLANCO : Ui.GRIS, on ? Ui.SEMI : Ui.MEDIO);
+		zona(x, y, w, h, r);
+	}
+
+	private void interruptor(DrawContext c, int mx, int my, int x, int y, String s, boolean on, Consumer<Boolean> al) {
+		Ui.rr(c, x, y, 24, 13, 6, on ? Ui.argb(color.rgb) : 0xFF3A3638);
+		Ui.rr(c, on ? x + 12 : x + 2, y + 2, 9, 9, 4, Ui.BLANCO);
+		Ui.tx(c, s, x + 30, y + 7, Ui.TXT, Ui.MEDIO);
+		zona(x, y - 2, 30 + Ui.ancho(s, Ui.MEDIO), 17, () -> al.accept(!on));
+	}
+
+	private void selectorItem(DrawContext c, int mx, int my, int x, int y, int w, int h, Item it, Consumer<Item> al) {
+		campo(c, mx, my, x, y, w, h, true);
+		int lado = h - 6;
+		Ui.rr(c, x + 3, y + 3, lado, lado, 5, 0xFF2A272C);
+		c.getMatrices().push();
+		float k = (lado - 2) / 16.0F;
+		c.getMatrices().translate(x + 4, y + 4, 0);
+		c.getMatrices().scale(k, k, 1.0F);
+		c.drawItem(new ItemStack(it), 0, 0);
+		c.getMatrices().pop();
+		Ui.tx(c, recortar(it.getName().getString(), Ui.MEDIO, w - lado - 22), x + lado + 10, y + h / 2, Ui.TXT, Ui.MEDIO);
+		flechita(c, x + w - 10, y + h / 2);
+		zona(x, y, w, h, () -> abrirItems(x, y + h + 2, Math.max(w, 200), id -> al.accept(Registries.ITEM.get(net.minecraft.util.Identifier.of(id)))));
+	}
+
+	/** − [n] + (y × si se puede quitar la fila). */
+	private void numero(DrawContext c, int mx, int my, int x, int y, int h, Num n, boolean conQuitar) {
+		boton(c, mx, my, x, y, 22, h, "–", () -> n.sumar(-paso()));
+		boolean ed = editando == n;
+		Ui.rrb(c, x + 26, y, 44, h, 7, 0xFF0E0D0F, ed ? Ui.BLANCO : Ui.mezcla(0xFF0E0D0F, color.rgb, 0.7F));
+		String v = ed ? buffer + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : " ") : String.valueOf(n.v);
+		Ui.txc(c, v, x + 48, y + h / 2, Ui.argb(color.rgb), Ui.SEMI);
+		zona(x + 26, y, 44, h, () -> {
+			confirmarNumero();
+			editando = n;
+			buffer = "";
+		});
+		boton(c, mx, my, x + 74, y, 22, h, "+", () -> n.sumar(paso()));
+		if (conQuitar) {
+			boton(c, mx, my, x + 100, y, 22, h, "×", null);
+		}
+	}
+
+	private static int paso() {
+		return Screen.hasShiftDown() ? 10 : 1;
+	}
+
+	private void boton(DrawContext c, int mx, int my, int x, int y, int w, int h, String s, Runnable r) {
+		boolean hov = Ui.sobre(mx, my, x, y, w, h);
+		Ui.rrb(c, x, y, w, h, 7, hov ? 0xFF2C282D : 0xFF201E22, Ui.LINEA);
+		Ui.txc(c, s, x + w / 2, y + h / 2, Ui.TXT, Ui.SEMI);
+		if (r != null) {
+			zona(x, y, w, h, r);
+		}
+	}
+
+	private static String recortar(String s, net.minecraft.util.Identifier f, int max) {
+		if (Ui.ancho(s, f) <= max) {
+			return s;
+		}
+		while (s.length() > 1 && Ui.ancho(s + "…", f) > max) {
+			s = s.substring(0, s.length() - 1);
+		}
+		return s + "…";
+	}
+
+	// ================= desplegables =================
+
+	private void abrirJugadores(String id, int x, int y, int w, boolean conTodos, Consumer<String> al) {
+		List<Opcion> l = new ArrayList<>();
+		if (conTodos) {
+			l.add(new Opcion("", Text.literal("Todos los jugadores"), null, null));
+		}
+		for (PlayerListEntry p : jugadores) {
+			l.add(new Opcion(p.getProfile().getName(), Text.literal(p.getProfile().getName()), null, p));
+		}
+		abrir(id, x, y, w, false, l, al);
+	}
+
+	private static List<Opcion> ITEMS;
+
+	private void abrirItems(int x, int y, int w, Consumer<String> al) {
+		if (ITEMS == null) {
+			List<Opcion> l = new ArrayList<>();
+			for (Item it : Registries.ITEM) {
+				if (it != Items.AIR) {
+					l.add(new Opcion(Registries.ITEM.getId(it).toString(), it.getName(), new ItemStack(it), null));
+				}
+			}
+			ITEMS = l;
+		}
+		abrir("item", x, y, w, true, ITEMS, al);
+	}
+
+	private void abrirLogros(int x, int y, int w) {
+		List<Opcion> l = new ArrayList<>();
+		for (int i = 0; i < ClienteDatos.logros.size(); i++) {
+			l.add(new Opcion(ClienteDatos.logros.get(i), ClienteDatos.tituloLogro(ClienteDatos.logros.get(i)), null, null));
+		}
+		abrir("logro", x, y, w, true, l, s -> e.logro = s);
+	}
+
+	private void abrir(String id, int x, int y, int w, boolean conBuscar, List<Opcion> opciones, Consumer<String> al) {
+		confirmarNumero();
+		popup = id;
+		popX = x;
+		popW = w;
+		popBuscar = conBuscar;
+		todas = opciones;
+		alElegir = al;
+		popScroll = 0;
+		popFilas = Math.min(8, Math.max(1, opciones.size()));
+		int alto = (popBuscar ? 22 : 0) + popFilas * 16 + 4;
+		popY = y + alto > oy + H - 4 ? Math.max(oy + 4, y - alto - 28) : y;
+		buscar.setText("");
+		buscar.visible = popBuscar;
+		if (popBuscar) {
+			buscar.setX(popX + 8);
+			buscar.setY(popY + 7);
+			buscar.setWidth(popW - 16);
+			setFocused(buscar);
+			buscar.setFocused(true);
+		}
+		filtrar();
+	}
+
+	private void cerrarPopup() {
+		popup = null;
+		buscar.visible = false;
+		buscar.setFocused(false);
+		if (getFocused() == buscar) {
+			setFocused(null);
+		}
+	}
+
+	private void filtrar() {
+		String q = buscar == null ? "" : buscar.getText().trim().toLowerCase(Locale.ROOT);
+		if (q.isEmpty()) {
+			filtradas = todas;
+		} else {
+			List<Opcion> l = new ArrayList<>();
+			for (Opcion o : todas) {
+				if (o.nombre().getString().toLowerCase(Locale.ROOT).contains(q) || o.id().toLowerCase(Locale.ROOT).contains(q)) {
+					l.add(o);
+				}
+			}
+			filtradas = l;
+		}
+		popScroll = 0;
+	}
+
+	private void dibujarPopup(DrawContext c, int mx, int my) {
+		c.getMatrices().push();
+		c.getMatrices().translate(0, 0, 300);
+		int cab = popBuscar ? 22 : 0;
+		int alto = cab + popFilas * 16 + 4;
+		Ui.rrb(c, popX, popY, popW, alto, 7, 0xFF151317, Ui.mezcla(0xFF151317, color.rgb, 0.6F));
+		if (popBuscar) {
+			Ui.rrb(c, popX + 4, popY + 3, popW - 8, 16, 5, 0xFF0E0D0F, Ui.LINEA);
+			if (buscar.getText().isEmpty()) {
+				Ui.tx(c, "…", popX + 9, popY + 11, Ui.TENUE, Ui.MEDIO);
+			}
+		}
+		int max = Math.max(0, filtradas.size() - popFilas);
+		popScroll = Math.max(0, Math.min(popScroll, max));
+		for (int k = 0; k < popFilas && popScroll + k < filtradas.size(); k++) {
+			Opcion o = filtradas.get(popScroll + k);
+			int y = popY + cab + 2 + k * 16;
+			boolean hov = Ui.sobre(mx, my, popX + 2, y, popW - 4, 16);
+			if (hov) {
+				c.fill(popX + 3, y, popX + popW - 3, y + 16, Ui.mezcla(0xFF151317, color.rgb, 0.25F));
+			}
+			int tx = popX + 8;
+			if (o.icono() != null) {
+				c.getMatrices().push();
+				c.getMatrices().translate(popX + 6, y + 2, 0);
+				c.getMatrices().scale(0.75F, 0.75F, 1.0F);
+				c.drawItem(o.icono(), 0, 0);
+				c.getMatrices().pop();
+				tx = popX + 22;
+			} else if (o.cabeza() != null) {
+				PlayerSkinDrawer.draw(c, o.cabeza().getSkinTextures(), popX + 6, y + 2, 12);
+				tx = popX + 22;
+			}
+			Ui.tx(c, recortar(o.nombre().getString(), Ui.MEDIO, popW - (tx - popX) - 8), tx, y + 8, Ui.TXT, Ui.MEDIO);
+			zonasPopup.add(new Zona(popX + 2, y, popW - 4, 16, () -> {
+				alElegir.accept(o.id());
+				cerrarPopup();
+			}));
+		}
+		if (filtradas.size() > popFilas) {
+			int altoL = popFilas * 16;
+			int barra = Math.max(8, altoL * popFilas / filtradas.size());
+			int pos = (altoL - barra) * popScroll / Math.max(1, max);
+			c.fill(popX + popW - 5, popY + cab + 2 + pos, popX + popW - 3, popY + cab + 2 + pos + barra, 0xFF5A5558);
+		}
+		if (popBuscar) {
+			buscar.render(c, mx, my, 0);
+		}
+		c.getMatrices().pop();
+	}
+
+	// ================= entrada =================
+
+	@Override
+	public boolean mouseClicked(double mx, double my, int b) {
+		if (popup != null) {
+			int alto = (popBuscar ? 22 : 0) + popFilas * 16 + 4;
+			if (Ui.sobre(mx, my, popX, popY, popW, alto)) {
+				if (b == 0) {
+					for (Zona z : zonasPopup) {
+						if (Ui.sobre(mx, my, z.x, z.y, z.w, z.h)) {
+							z.accion.run();
+							return true;
+						}
+					}
+				}
+				if (popBuscar && Ui.sobre(mx, my, popX, popY, popW, 22)) {
+					setFocused(buscar);
+					buscar.setFocused(true);
+				}
+				return true;
+			}
+			cerrarPopup();
+			return true;
+		}
+		confirmarNumero();
+		if (b == 0) {
+			for (int i = zonas.size() - 1; i >= 0; i--) {
+				Zona z = zonas.get(i);
+				if (Ui.sobre(mx, my, z.x, z.y, z.w, z.h)) {
+					z.accion.run();
+					// los cuadros de texto también reciben el clic (para poner el cursor)
+					if (editando == null && (titulo.isMouseOver(mx, my) || mensaje.isMouseOver(mx, my)
+						|| (tiempoOtro != null && tiempoOtro.visible && tiempoOtro.isMouseOver(mx, my)))) {
+						return super.mouseClicked(mx, my, b);
+					}
+					if (editando != null) {
+						setFocused(null);
+					}
+					return true;
+				}
+			}
+		}
+		return super.mouseClicked(mx, my, b);
+	}
+
+	private void confirmarNumero() {
+		if (editando != null && !buffer.isEmpty()) {
+			try {
+				editando.v = Math.max(editando.min, Math.min(editando.max, Integer.parseInt(buffer)));
+			} catch (NumberFormatException ignored) {
+			}
+		}
+		editando = null;
+		buffer = "";
 	}
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double h, double v) {
-		if (Ui.sobre(mx, my, rx(), listaY(), rw(), filasLista() * FILA + 2)) {
-			scroll -= (int) Math.signum(v);
+		if (popup != null) {
+			popScroll -= (int) Math.signum(v) * 2;
 			return true;
 		}
 		return super.mouseScrolled(mx, my, h, v);
 	}
 
 	@Override
-	public boolean mouseClicked(double mx, double my, int b) {
-		if (b == 0) {
-			if (Ui.sobre(mx, my, ox + 10, oy + 8, 26, 19)) {
-				close();
-				return true;
+	public boolean charTyped(char ch, int mods) {
+		if (editando != null) {
+			if (Character.isDigit(ch) && buffer.length() < 5) {
+				buffer += ch;
 			}
-			if (Ui.sobre(mx, my, lx() + 16, ly() + 274, 90, 20)) {
-				mini = false;
-				return true;
-			}
-			if (Ui.sobre(mx, my, lx() + 112, ly() + 274, 90, 20)) {
-				mini = true;
-				return true;
-			}
-			int f = filaEn(mx, my);
-			if (f >= 0) {
-				if (sancion) {
-					if (f < jugadores.size()) {
-						objetivo = jugadores.get(f).getProfile().getName();
-					}
-				} else if (!paraTodos) {
-					if (f == 0) {
-						para = null;
-					} else if (f - 1 < jugadores.size()) {
-						para = jugadores.get(f - 1).getProfile().getName();
-					}
-				}
-				return true;
-			}
-			if (sancion) {
-				int y = listaY() + filasLista() * FILA + 6;
-				int bw = (rw() - 30) / 2;
-				if (Ui.sobre(mx, my, rx() + 12, y + 16, bw, 20)) {
-					castigo = 0;
-					return true;
-				}
-				if (Ui.sobre(mx, my, rx() + 18 + bw, y + 16, bw, 20)) {
-					castigo = 1;
-					return true;
-				}
-				if (castigo == 1) {
-					int ty = tiempoY();
-					int cw = (rw() - 24 - 4 * 3) / 5;
-					for (int i = 0; i < 5; i++) {
-						if (Ui.sobre(mx, my, rx() + 12 + i * (cw + 3), ty + 8, cw, 18)) {
-							tiempo = i;
-							tiempoOtro.setText("");
-							tiempo = i;
-							return true;
-						}
-					}
-				}
-			}
-			if (Ui.sobre(mx, my, rx() + 12, ry() + rh() - 36, rw() - 24, 24)) {
-				lanzar();
-				return true;
-			}
+			return true;
 		}
-		return super.mouseClicked(mx, my, b);
+		return super.charTyped(ch, mods);
 	}
 
 	@Override
 	public boolean keyPressed(int key, int scan, int mods) {
+		if (editando != null) {
+			if (key == GLFW.GLFW_KEY_BACKSPACE && !buffer.isEmpty()) {
+				buffer = buffer.substring(0, buffer.length() - 1);
+			} else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_TAB) {
+				confirmarNumero();
+			} else if (key == GLFW.GLFW_KEY_ESCAPE) {
+				editando = null;
+				buffer = "";
+			}
+			return true;
+		}
+		if (popup != null && key == GLFW.GLFW_KEY_ESCAPE) {
+			cerrarPopup();
+			return true;
+		}
+		if (popup != null && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && !filtradas.isEmpty()) {
+			alElegir.accept(filtradas.get(popScroll).id());
+			cerrarPopup();
+			return true;
+		}
 		if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
 			lanzar();
 			return true;
@@ -387,19 +852,88 @@ public class Formulario extends Screen {
 		return super.keyPressed(key, scan, mods);
 	}
 
+	// ================= lanzar =================
+
+	private boolean listo() {
+		if (color != Color.ROSA || e.conMensaje) {
+			if (e.mensaje.isBlank()) {
+				return false;
+			}
+		}
+		switch (color) {
+			case MORADO -> {
+				if (e.objetivo == null) {
+					return false;
+				}
+				if (e.castigo == 1 && e.tiempo < 0 && e.tiempoOtro.isBlank()) {
+					return false;
+				}
+			}
+			case CIAN -> {
+				if (e.tipo == 2 && e.logro == null) {
+					return false;
+				}
+				if (e.premios.isEmpty()) {
+					return false;
+				}
+			}
+			default -> {
+			}
+		}
+		return true;
+	}
+
+	private String datos() {
+		JsonObject j = new JsonObject();
+		if (color == Color.ROSA) {
+			j.addProperty("mensaje", e.conMensaje);
+			j.addProperty("baile", e.conBaile);
+			j.addProperty("mision", e.conMision);
+			j.addProperty("entregar", Registries.ITEM.getId(e.entregar).toString());
+			j.addProperty("cantidad", e.entregarN.v);
+			JsonArray pr = new JsonArray();
+			JsonArray uno = new JsonArray();
+			uno.add(Registries.ITEM.getId(e.premioMini).toString());
+			uno.add(e.premioMiniN.v);
+			pr.add(uno);
+			j.add("premios", pr);
+		} else if (color == Color.CIAN) {
+			j.addProperty("tipo", TIPOS[e.tipo]);
+			j.addProperty("item", Registries.ITEM.getId(e.objeto).toString());
+			j.addProperty("cantidad", e.objetoN.v);
+			j.addProperty("material", MATERIALES[e.material]);
+			if (e.logro != null) {
+				j.addProperty("logro", e.logro);
+			}
+			JsonArray pr = new JsonArray();
+			for (Premio p : e.premios) {
+				JsonArray a = new JsonArray();
+				a.add(Registries.ITEM.getId(p.item).toString());
+				a.add(p.n.v);
+				pr.add(a);
+			}
+			j.add("premios", pr);
+		}
+		return j.toString();
+	}
+
 	private void lanzar() {
+		confirmarNumero();
+		guardarCampos();
 		if (!listo()) {
 			return;
 		}
 		String t = "";
-		if (castigo == 1) {
-			t = tiempo >= 0 ? TIEMPOS[tiempo] : tiempoOtro.getText().trim();
+		if (color == Color.MORADO && e.castigo == 1) {
+			t = e.tiempo >= 0 ? TIEMPOS[e.tiempo] : e.tiempoOtro.trim();
 		}
-		ClientPlayNetworking.send(new LanzarC2S(color.ordinal(), titulo.getText(), mensaje.getText(), paraTodos || para == null ? "" : para,
-			mini, castigo, sancion ? objetivo : "", t, "{}"));
-		TITULOS[color.ordinal()] = "";
-		MENSAJES[color.ordinal()] = "";
-		enviado = true;
+		boolean todos = paraTodos || e.para == null;
+		ClientPlayNetworking.send(new LanzarC2S(color.ordinal(), e.titulo, e.mensaje, todos ? "" : e.para, e.mini,
+			color == Color.MORADO ? e.castigo : 0, color == Color.MORADO ? e.objetivo : "", t, datos()));
+		e.titulo = "";
+		e.mensaje = "";
+		titulo = null;
+		mensaje = null;
 		if (client != null) {
 			client.setScreen(null);
 		}

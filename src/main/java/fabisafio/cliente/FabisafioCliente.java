@@ -12,6 +12,7 @@ import fabisafio.cliente.ruleta.RuletaHud;
 import fabisafio.cliente.ui.PantallaOpciones;
 import fabisafio.cliente.ui.Selector;
 import fabisafio.red.AvisoS2C;
+import fabisafio.red.PanelS2C;
 import fabisafio.red.RuletaS2C;
 import fabisafio.red.SkinS2C;
 import net.fabricmc.api.ClientModInitializer;
@@ -73,6 +74,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(SkinS2C.ID, (p, ctx) -> SkinsCliente.recibir(p));
+		ClientPlayNetworking.registerGlobalReceiver(PanelS2C.ID, (p, ctx) -> ClienteDatos.recibir(p));
 		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> Pintor.precargar());
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {

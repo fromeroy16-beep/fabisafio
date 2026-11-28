@@ -26,6 +26,9 @@ public class Selector extends Screen {
 
 	@Override
 	protected void init() {
+		if (ClientPlayNetworking.canSend(fabisafio.red.PanelC2S.ID)) {
+			ClientPlayNetworking.send(new fabisafio.red.PanelC2S());
+		}
 		Ui.ajustarEscala(this, W, H);
 		ox = (width - W) / 2;
 		oy = (height - H) / 2;

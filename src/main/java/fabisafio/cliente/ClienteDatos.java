@@ -1,0 +1,41 @@
+package fabisafio.cliente;
+
+import fabisafio.red.PanelS2C;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
+
+/** Lo último que mandó el servidor para el panel. */
+public final class ClienteDatos {
+	public static List<String> pilares = List.of();
+	public static List<String> logros = List.of();
+	public static List<Text> titulos = List.of();
+	public static List<String> activos = List.of();
+
+	private ClienteDatos() {
+	}
+
+	public static void recibir(PanelS2C p) {
+		pilares = p.pilares();
+		logros = p.logros();
+		activos = p.activos();
+		List<Text> t = new ArrayList<>();
+		MinecraftClient mc = MinecraftClient.getInstance();
+		for (String j : p.titulos()) {
+			Text x;
+			try {
+				x = mc.world != null ? Text.Serialization.fromJson(j, mc.world.getRegistryManager()) : Text.literal(j);
+			} catch (Exception e) {
+				x = Text.literal("?");
+			}
+			t.add(x == null ? Text.literal("?") : x);
+		}
+		titulos = t;
+	}
+
+	public static Text tituloLogro(String id) {
+		int i = logros.indexOf(id);
+		return i >= 0 && i < titulos.size() ? titulos.get(i) : Text.literal(id == null ? "" : id);
+	}
+}
