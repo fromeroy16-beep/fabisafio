@@ -135,6 +135,8 @@ public final class Cine {
 			parar();
 			return;
 		}
+		// lo que el HUD tenga pendiente se dibuja antes, para que quede debajo de la cinemática
+		ctx.draw();
 		if (gpu == null || gpu.d != d) {
 			if (gpu != null) {
 				gpu.cerrar();
