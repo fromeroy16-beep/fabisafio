@@ -5,6 +5,8 @@ import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
 import fabisafio.red.CambiosS2C;
 import fabisafio.cambios.Ojos;
+import fabisafio.mobs.MobsNuevos;
+import net.minecraft.command.argument.IdentifierArgumentType;
 import com.google.gson.JsonObject;
 import fabisafio.cambios.Cambios;
 import fabisafio.cambios.Catalogo;
@@ -59,9 +61,11 @@ public class Fabisafio implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			Skins.recargar();
 			Cambios.cargar(s);
+			MobsNuevos.cargar(s);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			Cambios.limpiar();
+			MobsNuevos.limpiar();
 			Sanciones.limpiar();
 			Misiones.limpiar();
 		});
@@ -105,11 +109,31 @@ public class Fabisafio implements ModInitializer {
 							return b.buildFuture();
 						})
 						.executes(c -> quitarCambio(c.getSource(), StringArgumentType.getString(c, "id"))))))
+			.then(CommandManager.literal("mob")
+				.then(CommandManager.literal("lista").executes(c -> {
+					List<String> a = MobsNuevos.encendidos();
+					c.getSource().sendFeedback(() -> Text.literal(a.isEmpty() ? "Sin mobs nuevos encendidos." : String.join(", ", a)), false);
+					return a.size();
+				}))
+				.then(CommandManager.literal("apagar")
+					.then(CommandManager.literal("todos").executes(c -> apagarMob(c.getSource(), null)))
+					.then(CommandManager.argument("id", IdentifierArgumentType.identifier())
+						.suggests((c, b) -> {
+							MobsNuevos.encendidos().forEach(b::suggest);
+							return b.buildFuture();
+						})
+						.executes(c -> apagarMob(c.getSource(), IdentifierArgumentType.getIdentifier(c, "id").toString())))))
 			.then(CommandManager.literal("mision")
 				.then(CommandManager.literal("quitar")
 					.executes(c -> quitarMision(c.getSource(), "todas"))
 					.then(CommandManager.literal("mini").executes(c -> quitarMision(c.getSource(), "mini")))
 					.then(CommandManager.literal("dia").executes(c -> quitarMision(c.getSource(), "dia"))))));
+	}
+
+	private static int apagarMob(ServerCommandSource src, String id) {
+		boolean ok = MobsNuevos.apagar(src.getServer(), id);
+		src.sendFeedback(() -> Text.literal(ok ? "Mob apagado." : "Ese mob no estaba encendido."), false);
+		return ok ? 1 : 0;
 	}
 
 	private static int quitarCambio(ServerCommandSource src, String id) {
@@ -222,6 +246,18 @@ public class Fabisafio implements ModInitializer {
 			}
 			if (!ids.isEmpty()) {
 				accion = () -> Cambios.activar(server, ids);
+			}
+		}
+		if (color == Color.AMARILLO && datos.has("mobs")) {
+			List<String> ids = new ArrayList<>();
+			for (JsonElement el : datos.getAsJsonArray("mobs")) {
+				String id = el.getAsString();
+				if (MobsNuevos.esNuevo(id) && !MobsNuevos.encendido(id)) {
+					ids.add(id);
+				}
+			}
+			if (!ids.isEmpty()) {
+				accion = () -> MobsNuevos.encender(server, ids);
 			}
 		}
 		if (color == Color.MORADO) {

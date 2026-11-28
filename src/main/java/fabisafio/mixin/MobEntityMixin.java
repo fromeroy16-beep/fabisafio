@@ -1,0 +1,24 @@
+package fabisafio.mixin;
+
+import fabisafio.mobs.MobsNuevos;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Ruleta amarilla: los mobs nuevos apagados no llegan a existir (igual que fabisafio-mobs). */
+@Mixin(MobEntity.class)
+public abstract class MobEntityMixin {
+	@Inject(method = "initialize", at = @At("TAIL"))
+	private void fabisafio$mobNuevo(ServerWorldAccess w, LocalDifficulty dif, SpawnReason motivo, EntityData datos, CallbackInfoReturnable<EntityData> cir) {
+		MobEntity m = (MobEntity) (Object) this;
+		if (MobsNuevos.bloquea(m.getType(), motivo)) {
+			m.discard();
+		}
+	}
+}

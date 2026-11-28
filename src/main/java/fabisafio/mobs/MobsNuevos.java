@@ -1,0 +1,159 @@
+package fabisafio.mobs;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.metadata.CustomValue;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.PersistentState;
+
+/**
+ * Ruleta amarilla: aparición de los mobs nuevos (los que declaran los mods Fabisafio en "fabisafio_mobs.apagados_por_defecto").
+ * Nacen apagados; los mobs de vanilla siempre aparecen normal.
+ */
+public final class MobsNuevos extends PersistentState {
+	/** Un mod de mobs nuevos y sus mobs (pestaña del panel). */
+	public record Grupo(String nombre, List<String> ids) {
+	}
+
+	private static final PersistentState.Type<MobsNuevos> TIPO = new PersistentState.Type<>(MobsNuevos::new, MobsNuevos::leer, null);
+	/** Igual que el mod fabisafio-mobs: lo que no deja aparecer mientras están apagados. */
+	private static final Set<SpawnReason> BLOQUEADOS = Set.of(SpawnReason.NATURAL, SpawnReason.CHUNK_GENERATION, SpawnReason.STRUCTURE,
+		SpawnReason.SPAWNER, SpawnReason.TRIAL_SPAWNER, SpawnReason.PATROL, SpawnReason.REINFORCEMENT, SpawnReason.EVENT, SpawnReason.JOCKEY,
+		SpawnReason.TRIGGERED);
+	private static List<Grupo> grupos;
+	private static Set<String> todos;
+	private static volatile Set<String> encendidos = Set.of();
+
+	private final Set<String> lista = new LinkedHashSet<>();
+
+	/** Los mobs nuevos de los mods instalados (igual en cliente y servidor). */
+	public static synchronized List<Grupo> grupos() {
+		if (grupos == null) {
+			List<Grupo> g = new ArrayList<>();
+			Set<String> t = new LinkedHashSet<>();
+			for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+				try {
+					CustomValue cv = mod.getMetadata().getCustomValue("fabisafio_mobs");
+					if (cv == null || cv.getType() != CustomValue.CvType.OBJECT) {
+						continue;
+					}
+					CustomValue l = cv.getAsObject().get("apagados_por_defecto");
+					if (l == null || l.getType() != CustomValue.CvType.ARRAY) {
+						continue;
+					}
+					List<String> ids = new ArrayList<>();
+					for (CustomValue v : l.getAsArray()) {
+						if (v.getType() == CustomValue.CvType.STRING && t.add(v.getAsString().trim())) {
+							ids.add(v.getAsString().trim());
+						}
+					}
+					if (!ids.isEmpty()) {
+						g.add(new Grupo(nombre(mod.getMetadata().getName()), List.copyOf(ids)));
+					}
+				} catch (Exception ignorado) {
+					// metadata rara: se ignora ese mod
+				}
+			}
+			g.sort((a, b) -> a.nombre().compareToIgnoreCase(b.nombre()));
+			grupos = List.copyOf(g);
+			todos = Set.copyOf(t);
+		}
+		return grupos;
+	}
+
+	/** "Fabisafio: creepers" → "Creepers". */
+	private static String nombre(String n) {
+		int i = n.lastIndexOf(':');
+		String s = (i >= 0 ? n.substring(i + 1) : n).trim();
+		return s.isEmpty() ? n : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
+	}
+
+	public static boolean esNuevo(String id) {
+		grupos();
+		return todos.contains(id);
+	}
+
+	public static boolean encendido(String id) {
+		return encendidos.contains(id);
+	}
+
+	public static List<String> encendidos() {
+		return List.copyOf(encendidos);
+	}
+
+	/** MobEntity.initialize: true si este mob nuevo no debe llegar a existir. */
+	public static boolean bloquea(EntityType<?> tipo, SpawnReason motivo) {
+		if (!BLOQUEADOS.contains(motivo)) {
+			return false;
+		}
+		String id = Registries.ENTITY_TYPE.getId(tipo).toString();
+		return esNuevo(id) && !encendidos.contains(id);
+	}
+
+	private static MobsNuevos get(MinecraftServer server) {
+		return server.getOverworld().getPersistentStateManager().getOrCreate(TIPO, "fabisafio_mobs_nuevos");
+	}
+
+	public static void cargar(MinecraftServer server) {
+		encendidos = Set.copyOf(get(server).lista);
+	}
+
+	public static void limpiar() {
+		encendidos = Set.of();
+	}
+
+	public static void encender(MinecraftServer server, List<String> ids) {
+		MobsNuevos m = get(server);
+		for (String id : ids) {
+			if (esNuevo(id)) {
+				m.lista.add(id);
+			}
+		}
+		encendidos = Set.copyOf(m.lista);
+		m.markDirty();
+	}
+
+	/** id null = todos. */
+	public static boolean apagar(MinecraftServer server, String id) {
+		MobsNuevos m = get(server);
+		boolean ok = id == null ? !m.lista.isEmpty() : m.lista.remove(id);
+		if (id == null) {
+			m.lista.clear();
+		}
+		encendidos = Set.copyOf(m.lista);
+		m.markDirty();
+		return ok;
+	}
+
+	private static MobsNuevos leer(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
+		MobsNuevos m = new MobsNuevos();
+		NbtList a = nbt.getList("Encendidos", NbtElement.STRING_TYPE);
+		for (int i = 0; i < a.size(); i++) {
+			m.lista.add(a.getString(i));
+		}
+		return m;
+	}
+
+	@Override
+	public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
+		NbtList a = new NbtList();
+		for (String s : lista) {
+			a.add(NbtString.of(s));
+		}
+		nbt.put("Encendidos", a);
+		return nbt;
+	}
+}

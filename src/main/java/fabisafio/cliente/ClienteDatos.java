@@ -12,6 +12,7 @@ public final class ClienteDatos {
 	public static List<String> logros = List.of();
 	public static List<Text> titulos = List.of();
 	public static List<String> activos = List.of();
+	public static List<String> mobs = List.of();
 
 	private ClienteDatos() {
 	}
@@ -20,6 +21,7 @@ public final class ClienteDatos {
 		pilares = p.pilares();
 		logros = p.logros();
 		activos = p.activos();
+		mobs = p.mobs();
 		List<Text> t = new ArrayList<>();
 		MinecraftClient mc = MinecraftClient.getInstance();
 		for (String j : p.titulos()) {

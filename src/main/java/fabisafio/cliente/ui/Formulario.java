@@ -1,5 +1,7 @@
 package fabisafio.cliente.ui;
 
+import fabisafio.mobs.MobsNuevos;
+import net.minecraft.util.Identifier;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fabisafio.Color;
@@ -274,6 +276,10 @@ public class Formulario extends Screen {
 				y = tarjetaPara(c, mx, my, y);
 				tarjetaCambios(c, mx, my, y);
 			}
+			case AMARILLO -> {
+				y = tarjetaPara(c, mx, my, y);
+				tarjetaMobs(c, mx, my, y);
+			}
 			default -> tarjetaPara(c, mx, my, y);
 		}
 		boolean ok = listo();
@@ -427,6 +433,78 @@ public class Formulario extends Screen {
 				});
 			}
 		}
+	}
+
+	private static final int AMARILLO_SEL = 0xFF3E3606, AMARILLO_OSC = 0xFF2B2500;
+
+	/** Amarillo: mobs nuevos de los mods Fabisafio (una pestaña por mod). Los encendidos salen con ✓ verde. */
+	private void tarjetaMobs(DrawContext c, int mx, int my, int y) {
+		int x2 = ox + 274, w2 = 352;
+		List<MobsNuevos.Grupo> grupos = MobsNuevos.grupos();
+		carta(c, y, 200);
+		int col = Ui.argb(color.rgb);
+		Ui.etiqueta(c, "ENCENDER MOBS NUEVOS", x2 + 12, y + 13);
+		e.elegidos.removeIf(ClienteDatos.mobs::contains);
+		if (!e.elegidos.isEmpty()) {
+			int n = e.elegidos.size();
+			Ui.txd(c, n + (n == 1 ? " elegido" : " elegidos"), x2 + w2 - 12, y + 13, col, Ui.CHICA);
+		}
+		if (grupos.isEmpty()) {
+			return;
+		}
+		if (e.pestana >= grupos.size()) {
+			e.pestana = 0;
+		}
+		Ui.rrb(c, x2 + 12, y + 20, w2 - 24, 20, 7, Ui.CARTA2, Ui.LINEA);
+		int tw = (w2 - 28) / grupos.size();
+		for (int i = 0; i < grupos.size(); i++) {
+			int tx = x2 + 14 + i * tw;
+			boolean on = e.pestana == i;
+			if (on) {
+				Ui.rr(c, tx, y + 22, tw, 16, 5, col);
+			} else if (Ui.sobre(mx, my, tx, y + 22, tw, 16)) {
+				Ui.rr(c, tx, y + 22, tw, 16, 5, 0xFF2A272C);
+			}
+			String t = grupos.get(i).nombre();
+			Ui.txc(c, t, tx + tw / 2 - 6, y + 30, on ? AMARILLO_OSC : Ui.GRIS, on ? Ui.SEMI : Ui.MEDIO);
+			Ui.tx(c, String.valueOf(grupos.get(i).ids().size()), tx + tw / 2 + 4 + Math.round(t.length() * 2.6F), y + 30, on ? AMARILLO_OSC : Ui.TENUE, Ui.CHICA);
+			int k = i;
+			zona(tx, y + 22, tw, 16, () -> e.pestana = k);
+		}
+		int cw = (w2 - 24 - 6) / 2;
+		int i = 0;
+		for (String id : grupos.get(e.pestana).ids()) {
+			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + (i / 2) * 21;
+			i++;
+			boolean activo = ClienteDatos.mobs.contains(id);
+			boolean elegido = e.elegidos.contains(id);
+			boolean hov = !activo && Ui.sobre(mx, my, cx, cy, cw, 18);
+			int fondo = elegido ? AMARILLO_SEL : activo ? ACTIVO_FONDO : hov ? 0xFF2A272C : Ui.CARTA2;
+			Ui.rrb(c, cx, cy, cw, 18, 5, fondo, elegido ? col : activo ? ACTIVO_BORDE : Ui.LINEA);
+			int bx = cx + 5, by = cy + 4;
+			if (activo) {
+				Ui.rr(c, bx, by, 10, 10, 3, 0xFF2E6B3A);
+				palomita(c, bx, by, 0xFFA8E6B4);
+			} else if (elegido) {
+				Ui.rr(c, bx, by, 10, 10, 3, col);
+				palomita(c, bx, by, AMARILLO_OSC);
+			} else {
+				Ui.rrb(c, bx, by, 10, 10, 3, fondo, 0xFF5A5558);
+			}
+			Ui.tx(c, nombreMob(id), cx + 20, cy + 9, elegido ? Ui.BLANCO : activo ? Ui.TENUE : Ui.TXT, elegido ? Ui.SEMI : Ui.MEDIO);
+			if (!activo) {
+				zona(cx, cy, cw, 18, () -> {
+					if (!e.elegidos.remove(id)) {
+						e.elegidos.add(id);
+					}
+				});
+			}
+		}
+	}
+
+	private static String nombreMob(String id) {
+		Identifier i = Identifier.tryParse(id);
+		return i != null && Registries.ENTITY_TYPE.containsId(i) ? Registries.ENTITY_TYPE.get(i).getName().getString() : id;
 	}
 
 	/** ✓ dentro de una casilla de 10×10. */
@@ -1003,6 +1081,10 @@ public class Formulario extends Screen {
 			JsonArray cs = new JsonArray();
 			e.elegidos.forEach(cs::add);
 			j.add("cambios", cs);
+		} else if (color == Color.AMARILLO) {
+			JsonArray ms = new JsonArray();
+			e.elegidos.forEach(ms::add);
+			j.add("mobs", ms);
 		}
 		return j.toString();
 	}

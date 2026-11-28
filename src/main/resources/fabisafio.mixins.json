@@ -17,6 +17,7 @@
     "ZombieEntityMixin",
     "ServerWorldMixin",
     "CarvedPumpkinBlockMixin",
-    "DoorBlockMixin"
+    "DoorBlockMixin",
+    "MobEntityMixin"
   ]
 }
