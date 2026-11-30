@@ -35,6 +35,9 @@ public final class Corazones {
 		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
 	public static final Item ABSORCION = new CorazonAbsorcionItem(new Item.Settings()
 		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
+	/** Se apila hasta 16, para que no lleven stacks enteros. */
+	public static final Item ECUADOR = new CorazonEcuadorItem(new Item.Settings().maxCount(16)
+		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
 
 	private Corazones() {
 	}
@@ -42,7 +45,8 @@ public final class Corazones {
 	public static void registrar() {
 		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "corazon_rojo"), ROJO);
 		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "corazon_absorcion"), ABSORCION);
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(e -> e.addAfter(Items.ENCHANTED_GOLDEN_APPLE, ROJO, ABSORCION));
+		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "corazon_ecuador"), ECUADOR);
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(e -> e.addAfter(Items.ENCHANTED_GOLDEN_APPLE, ROJO, ABSORCION, ECUADOR));
 		// con la muerte normal de Minecraft (sin el mod de ángeles) también se quitan al reaparecer
 		ServerPlayerEvents.AFTER_RESPAWN.register((viejo, nuevo, vivo) -> {
 			if (!vivo) {
