@@ -72,6 +72,14 @@ public class Fabisafio implements ModInitializer {
 		MobsVida.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
+		// los datos de cambios y mobs se cargan apenas existe el Overworld, antes de que se carguen los mobs guardados en el mundo
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register((s, w) -> {
+			if (w.getRegistryKey() == net.minecraft.world.World.OVERWORLD) {
+				Cambios.cargar(s);
+				MobsNuevos.cargar(s);
+				MobsVida.cargar(s);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			Skins.recargar();
 			Cambios.cargar(s);

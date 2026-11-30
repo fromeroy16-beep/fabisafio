@@ -66,13 +66,18 @@ public final class Efectos {
 	static final String TAG_NORMAL = "fabisafio_zombie_normal";
 	static final String TAG_INTELIGENTE = "fabisafio_zombie_inteligente";
 	static final String TAG_FUERTE = "fabisafio_endermite_fuerte";
+	static final String TAG_ELECTRICO = "fabisafio_creeper_electrico";
+	static final String TAG_ESPADA = "fabisafio_zombie_espada";
+	static final String TAG_PICO = "fabisafio_zombie_pico";
 	private static final Identifier VELOCIDAD_INTELIGENTE = Identifier.of("fabisafio", "zombie_inteligente");
+	private static final Identifier ATAQUE_FUERTE = Identifier.of("fabisafio", "endermite_fuerte");
 	/** Cada cuánto se intenta hacer aparecer algo cerca de cada jugador (5 s). */
 	private static final int INTERVALO = 100;
 	private static final float PROB_PERLA = 0.8F;
 	private static final int TICKS_PERLA = 30;
 	private static final float PROB_BLOQUE_CREEPER = 0.02F;
-	private static final double ATAQUE_ENDERMITE = 8.0;
+	/** Endermite: 2 de daño en vanilla, 8 con el cambio (se suma a lo que diga el panel). */
+	private static final double ATAQUE_ENDERMITE_EXTRA = 6.0;
 	private static final float DANO_ENDERMAN = 100.0F;
 	private static final int CAPA_INTELIGENTES = 40;
 	private static final float DUREZA_ZOMBIE = 5.0F;
@@ -129,6 +134,67 @@ public final class Efectos {
 		}
 	}
 
+	/** Al quitar un cambio, a los mobs que ya existen se les quita lo que les había dado. */
+	static void alQuitar(MinecraftServer server) {
+		for (ServerWorld w : server.getWorlds()) {
+			List<Entity> todas = new ArrayList<>();
+			w.iterateEntities().forEach(todas::add);
+			todas.forEach(Efectos::revertir);
+		}
+	}
+
+	/** Lo que un mob tiene de cambios que ya no están activos (guardado en el mundo o recién desactivado). */
+	private static void revertir(Entity e) {
+		if (e instanceof SpiderEntity a) {
+			potenciarArana(a);
+		} else if (e instanceof CreeperEntity c && !Cambios.activo("creepers-electricos") && c.getCommandTags().contains(TAG_ELECTRICO)) {
+			NbtCompound n = new NbtCompound();
+			c.writeCustomDataToNbt(n);
+			n.putBoolean("powered", false);
+			c.readCustomDataFromNbt(n);
+			c.removeCommandTag(TAG_ELECTRICO);
+		} else if (e instanceof EndermiteEntity m && !Cambios.activo("endermites-fuertes") && m.getCommandTags().contains(TAG_FUERTE)) {
+			EntityAttributeInstance a = m.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+			if (a != null) {
+				a.removeModifier(ATAQUE_FUERTE);
+			}
+			m.removeCommandTag(TAG_FUERTE);
+			fabisafio.mobs.MobsVida.reaplicar(m);
+		} else if (e instanceof ZombieEntity z) {
+			// los de antes no tienen marca: si el zombi no recogió nada (no es persistente), la espada o el pico son del cambio
+			boolean deAntes = !z.isPersistent();
+			if (!Cambios.activo("zombies-mejorados") && (z.getCommandTags().contains(TAG_ESPADA) || deAntes && espadaDelCambio(z))) {
+				if (z.getEquippedStack(EquipmentSlot.MAINHAND).isOf(Items.IRON_SWORD)) {
+					z.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+				}
+				z.removeCommandTag(TAG_ESPADA);
+			}
+			if (!Cambios.activo("zombies-pico-diamante") && (z.getCommandTags().contains(TAG_PICO) || deAntes)) {
+				for (EquipmentSlot mano : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+					if (z.getEquippedStack(mano).isOf(Items.DIAMOND_PICKAXE)) {
+						z.equipStack(mano, ItemStack.EMPTY);
+					}
+				}
+				z.removeCommandTag(TAG_PICO);
+			}
+			if (!Cambios.activo("zombies-inteligentes")) {
+				EntityAttributeInstance vel = z.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+				if (vel != null && vel.getModifier(VELOCIDAD_INTELIGENTE) != null) {
+					vel.removeModifier(VELOCIDAD_INTELIGENTE);
+				}
+			}
+		}
+	}
+
+	private static boolean espadaDelCambio(ZombieEntity z) {
+		ItemStack m = z.getEquippedStack(EquipmentSlot.MAINHAND);
+		if (!m.isOf(Items.IRON_SWORD)) {
+			return false;
+		}
+		RegistryEntry<Enchantment> filo = z.getWorld().getRegistryManager().getWrapperOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+		return EnchantmentHelper.getLevel(filo, m) >= 5;
+	}
+
 	// ---------- al aparecer ----------
 
 	private static void alCargar(Entity entidad, ServerWorld w) {
@@ -137,6 +203,7 @@ public final class Efectos {
 		if (entidad instanceof MobEntity && nuevo) {
 			entidad.addCommandTag(TAG_VISTO);
 		}
+		revertir(entidad);
 		if (entidad instanceof CreeperEntity c) {
 			if (Cambios.activo("creepers-electricos")) {
 				electrificar(c);
@@ -158,6 +225,7 @@ public final class Efectos {
 				EquipmentSlot mano = Cambios.activo("zombies-mejorados") ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
 				if (!z.getEquippedStack(mano).isOf(Items.DIAMOND_PICKAXE)) {
 					z.equipStack(mano, new ItemStack(Items.DIAMOND_PICKAXE));
+					z.addCommandTag(TAG_PICO);
 				}
 			}
 		}
@@ -173,32 +241,36 @@ public final class Efectos {
 			c.writeCustomDataToNbt(n);
 			n.putBoolean("powered", true);
 			c.readCustomDataFromNbt(n);
+			c.addCommandTag(TAG_ELECTRICO);
 		}
 	}
 
 	private static void endermite(EndermiteEntity m) {
 		EntityAttributeInstance a = m.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-		if (a != null && a.getBaseValue() < ATAQUE_ENDERMITE) {
-			a.setBaseValue(ATAQUE_ENDERMITE);
+		if (a != null && a.getModifier(ATAQUE_FUERTE) == null) {
+			// antes se cambiaba el daño base (y pisaba lo del panel); ahora es un extra que se puede quitar
+			if (m.getCommandTags().contains(TAG_FUERTE)) {
+				fabisafio.mobs.MobsVida.reaplicar(m);
+			}
+			a.addPersistentModifier(new EntityAttributeModifier(ATAQUE_FUERTE, ATAQUE_ENDERMITE_EXTRA, EntityAttributeModifier.Operation.ADD_VALUE));
 		}
 		m.addCommandTag(TAG_FUERTE);
 	}
 
 	private static void potenciarArana(SpiderEntity a) {
-		if (Cambios.activo("aranas-cueva-overworld")) {
-			efectoInfinito(a, StatusEffects.SPEED, 0);
-		}
-		if (Cambios.activo("aranas-fuerza")) {
-			efectoInfinito(a, StatusEffects.STRENGTH, 2);
-		}
-		if (Cambios.activo("aranas-fuerza-iv")) {
-			efectoInfinito(a, StatusEffects.STRENGTH, 3);
-		}
+		efectoInfinito(a, StatusEffects.SPEED, Cambios.activo("aranas-cueva-overworld") ? 0 : -1);
+		efectoInfinito(a, StatusEffects.STRENGTH, Cambios.activo("aranas-fuerza-iv") ? 3 : Cambios.activo("aranas-fuerza") ? 2 : -1);
 	}
 
+	/** Deja el efecto infinito de los cambios en ese nivel (-1 = sin efecto). Los efectos de los cambios no muestran partículas. */
 	private static void efectoInfinito(LivingEntity e, RegistryEntry<StatusEffect> ef, int nivel) {
 		StatusEffectInstance actual = e.getStatusEffect(ef);
-		if (actual == null || actual.getAmplifier() < nivel || actual.getDuration() != -1) {
+		boolean delCambio = actual != null && actual.isInfinite() && !actual.shouldShowParticles();
+		if (delCambio && actual.getAmplifier() != nivel) {
+			e.removeStatusEffect(ef);
+			actual = null;
+		}
+		if (nivel >= 0 && (actual == null || actual.getAmplifier() < nivel || !actual.isInfinite())) {
 			e.addStatusEffect(new StatusEffectInstance(ef, -1, nivel, false, false));
 		}
 	}
@@ -211,6 +283,7 @@ public final class Efectos {
 			ItemStack espada = new ItemStack(Items.IRON_SWORD);
 			espada.addEnchantment(filo, 5);
 			z.equipStack(EquipmentSlot.MAINHAND, espada);
+			z.addCommandTag(TAG_ESPADA);
 		}
 	}
 
@@ -469,10 +542,10 @@ public final class Efectos {
 		if (!z.isAlive() || z.getWorld().isClient()) {
 			return;
 		}
-		if (z.getCommandTags().contains(TAG_TREPADOR)) {
+		if (z.getCommandTags().contains(TAG_TREPADOR) && (Cambios.activo("zombies-trepadores") || Cambios.activo("zombies-mejorados"))) {
 			trepador(z);
 		}
-		if (z.getCommandTags().contains(TAG_INTELIGENTE)) {
+		if (z.getCommandTags().contains(TAG_INTELIGENTE) && Cambios.activo("zombies-inteligentes")) {
 			inteligente(z);
 		}
 	}

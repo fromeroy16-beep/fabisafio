@@ -33,7 +33,7 @@ public final class Corazones {
 	public static final int MAX = 16;
 	public static final Item ROJO = new CorazonItem(new Item.Settings()
 		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
-	public static final Item ABSORCION = new CorazonAbsorcionItem(new Item.Settings()
+	public static final Item ABSORCION = new CorazonAbsorcionItem(new Item.Settings().maxCount(16)
 		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
 	/** Se apila hasta 16, para que no lleven stacks enteros. */
 	public static final Item ECUADOR = new CorazonEcuadorItem(new Item.Settings().maxCount(16)

@@ -25,6 +25,8 @@ import net.minecraft.world.PersistentState;
 
 /** Vida, daño y velocidad por mob (como mobstats de fabisafio-mobs), guardado con el mundo. -1 = vanilla. */
 public final class MobsVida extends PersistentState {
+	/** Marca de los mobs a los que el panel les cambió algo: si después se vuelve a vanilla, al cargarse se les devuelve lo normal. */
+	public static final String TAG = "fabisafio_stats";
 	public static final double MAX_VIDA = 1024.0, MAX_DANO = 2048.0, MIN_VEL = 0.01, MAX_VEL = 2.0;
 	private static final PersistentState.Type<MobsVida> TIPO = new PersistentState.Type<>(MobsVida::new, MobsVida::leer, null);
 	private static volatile Map<String, double[]> datos = Map.of();
@@ -102,10 +104,21 @@ public final class MobsVida extends PersistentState {
 		}
 	}
 
+	/** Vuelve a poner lo del panel (o lo de vanilla) a un mob; p. ej. cuando un cambio naranja deja de tocarle el daño. */
+	public static void reaplicar(LivingEntity le) {
+		aplicar(le, false, true);
+	}
+
 	private static void aplicar(LivingEntity le, boolean curar, boolean forzar) {
 		double[] d = datos.get(Registries.ENTITY_TYPE.getId(le.getType()).toString());
-		if (d == null && !forzar) {
+		// guardado con valores del panel que ya no están: se le devuelve lo de vanilla
+		if (d == null && !forzar && !le.getCommandTags().contains(TAG)) {
 			return;
+		}
+		if (d != null) {
+			le.addCommandTag(TAG);
+		} else {
+			le.removeCommandTag(TAG);
 		}
 		double[] v = d != null ? d : new double[] {-1.0, -1.0, -1.0};
 		poner(le, EntityAttributes.GENERIC_MAX_HEALTH, v[0]);

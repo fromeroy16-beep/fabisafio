@@ -79,6 +79,9 @@ public final class Cambios extends PersistentState {
 		activos = Set.copyOf(c.lista);
 		c.markDirty();
 		quitados.forEach(q -> Recursos.alQuitar(server, q));
+		if (!quitados.isEmpty()) {
+			Efectos.alQuitar(server);
+		}
 		Recursos.avisarClientes(server);
 		return !quitados.isEmpty();
 	}

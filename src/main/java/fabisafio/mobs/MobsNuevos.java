@@ -8,8 +8,10 @@ import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.CustomValue;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -17,6 +19,7 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
 
 /**
@@ -33,6 +36,8 @@ public final class MobsNuevos extends PersistentState {
 	private static final Set<SpawnReason> BLOQUEADOS = Set.of(SpawnReason.NATURAL, SpawnReason.CHUNK_GENERATION, SpawnReason.STRUCTURE,
 		SpawnReason.SPAWNER, SpawnReason.TRIAL_SPAWNER, SpawnReason.PATROL, SpawnReason.REINFORCEMENT, SpawnReason.EVENT, SpawnReason.JOCKEY,
 		SpawnReason.TRIGGERED);
+	/** Puesto a mano (huevo, /summon, dispensador...): se queda aunque su aparición esté apagada. */
+	public static final String TAG_MANUAL = "fabisafio_puesto";
 	private static List<Grupo> grupos;
 	private static Set<String> todos;
 	private static volatile Set<String> encendidos = Set.of();
@@ -94,13 +99,40 @@ public final class MobsNuevos extends PersistentState {
 		return List.copyOf(encendidos);
 	}
 
-	/** MobEntity.initialize: true si este mob nuevo no debe llegar a existir. */
-	public static boolean bloquea(EntityType<?> tipo, SpawnReason motivo) {
-		if (!BLOQUEADOS.contains(motivo)) {
+	/** MobEntity.initialize: true si este mob nuevo no debe llegar a existir. Los puestos a mano quedan marcados. */
+	public static boolean bloquea(MobEntity m, SpawnReason motivo) {
+		String id = Registries.ENTITY_TYPE.getId(m.getType()).toString();
+		if (!esNuevo(id)) {
 			return false;
 		}
-		String id = Registries.ENTITY_TYPE.getId(tipo).toString();
-		return esNuevo(id) && !encendidos.contains(id);
+		if (!BLOQUEADOS.contains(motivo)) {
+			m.addCommandTag(TAG_MANUAL);
+			return false;
+		}
+		return !encendidos.contains(id);
+	}
+
+	/**
+	 * Un mob nuevo guardado en el mundo (apareció cuando estaba encendido) cuya aparición ahora está apagada: no vuelve.
+	 * Se quedan los puestos a mano, los que tienen nombre o son persistentes, y los que van montados.
+	 */
+	public static boolean sobra(MobEntity m) {
+		String id = Registries.ENTITY_TYPE.getId(m.getType()).toString();
+		return esNuevo(id) && !encendidos.contains(id) && !m.getCommandTags().contains(TAG_MANUAL) && !m.isPersistent() && !m.hasCustomName()
+			&& !m.hasVehicle() && !m.hasPassengers();
+	}
+
+	/** Al apagar: los que ya andan sueltos por el mundo también se van. */
+	private static void limpiarMundo(MinecraftServer server) {
+		for (ServerWorld w : server.getWorlds()) {
+			List<MobEntity> fuera = new ArrayList<>();
+			for (Entity e : w.iterateEntities()) {
+				if (e instanceof MobEntity m && sobra(m)) {
+					fuera.add(m);
+				}
+			}
+			fuera.forEach(Entity::discard);
+		}
 	}
 
 	private static MobsNuevos get(MinecraftServer server) {
@@ -135,6 +167,7 @@ public final class MobsNuevos extends PersistentState {
 		}
 		encendidos = Set.copyOf(m.lista);
 		m.markDirty();
+		limpiarMundo(server);
 		return ok;
 	}
 

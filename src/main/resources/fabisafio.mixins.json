@@ -22,6 +22,7 @@
     "DoorBlockMixin",
     "MobEntityMixin",
     "UsarTotemAccess",
-    "AngelesMuerteMixin"
+    "AngelesMuerteMixin",
+    "ServerEntityManagerMixin"
   ]
 }
