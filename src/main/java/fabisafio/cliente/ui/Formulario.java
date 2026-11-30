@@ -103,6 +103,9 @@ public class Formulario extends Screen {
 		int cine = -1;
 		String contador = "05:00";
 		String autoTexto = "";
+		/** Bloque maldito y palabra prohibida. */
+		Item bloque = Items.OAK_LOG;
+		String palabra = "Peñis";
 	}
 
 	private static final Estado[] ESTADOS = new Estado[8];
@@ -212,6 +215,17 @@ public class Formulario extends Screen {
 			contador.setText(e.contador);
 			contador.setChangedListener(t -> e.contador = t);
 			addDrawableChild(contador);
+			palabraCampo = new TextFieldWidget(textRenderer, ox + 364, oy, 184, 10, Text.empty());
+			palabraCampo.setMaxLength(32);
+			palabraCampo.setDrawsBackground(false);
+			palabraCampo.setPlaceholder(Text.literal("palabra").withColor(Ui.TENUE));
+			palabraCampo.setText(e.palabra);
+			palabraCampo.setChangedListener(t -> {
+				e.palabra = t;
+				refrescarAuto();
+			});
+			palabraCampo.visible = false;
+			addDrawableChild(palabraCampo);
 		}
 
 		buscar = new TextFieldWidget(textRenderer, 0, 0, 100, 12, Text.empty());
@@ -356,6 +370,10 @@ public class Formulario extends Screen {
 				y = tarjetaPara(c, mx, my, y0);
 				y = tarjetaQueSaleRojo(c, mx, my, y);
 				y = tarjetaMomentos(c, mx, my, y);
+				if (palabraCampo != null) {
+					palabraCampo.visible = false;
+				}
+				y = tarjetaMaldiciones(c, mx, my, y);
 				c.disableScissor();
 				altoRojo = y - 9 - y0;
 				int visible = ROJO_ABAJO - ROJO_ARRIBA;
@@ -717,15 +735,18 @@ public class Formulario extends Screen {
 		Ui.rr(c, x + 1, cy - 2, 5, 5, 2, fondo);
 	}
 
-	private int tarjetaMomentos(DrawContext c, int mx, int my, int y) {
-		int filas = fabisafio.momento.Momentos.TODOS.size() / 3 + 1;
-		int fin = carta(c, y, 24 + filas * 27 + 4);
-		Ui.etiqueta(c, "MOMENTOS PEÑIS", ox + 286, y + 13);
-		int curso = fabisafio.cliente.MomentoCliente.activos().size();
-		Ui.txd(c, e.elegidos.size() + (e.elegidos.size() == 1 ? " elegido" : " elegidos")
-			+ (curso > 0 ? " · " + curso + " en curso" : " · los que chocan se bloquean"), ox + 614, y + 13,
-			Ui.GRIS, Ui.CHICA);
-		List<fabisafio.momento.Momentos.Momento> todos = fabisafio.momento.Momentos.TODOS;
+	private static List<fabisafio.momento.Momentos.Momento> lista(boolean maldiciones) {
+		List<fabisafio.momento.Momentos.Momento> l = new ArrayList<>();
+		for (fabisafio.momento.Momentos.Momento m : fabisafio.momento.Momentos.TODOS) {
+			if (fabisafio.momento.Momentos.esMaldicion(m.id()) == maldiciones) {
+				l.add(m);
+			}
+		}
+		return l;
+	}
+
+	/** Las pastillas de una lista de momentos, de 3 en 3. */
+	private void pastillasMomentos(DrawContext c, int mx, int my, int y, List<fabisafio.momento.Momentos.Momento> todos, boolean cortos) {
 		for (int i = 0; i < todos.size(); i++) {
 			fabisafio.momento.Momentos.Momento m = todos.get(i);
 			int x = ox + 286 + (i % 3) * 112, yy = y + 24 + (i / 3) * 27, w = 104, h = 21;
@@ -747,7 +768,8 @@ public class Formulario extends Screen {
 				// en curso: borde del color, apagado
 				Ui.rrb(c, x, yy, w, h, 7, fondo, Ui.mezcla(0xFF141215, color.rgb, 0.45F));
 			}
-			Ui.tx(c, recortar(m.nombre(), Ui.CHICA, m.reloj() ? w - 24 : w - 14), x + 8, yy + h / 2, sel ? Ui.BLANCO : bloq ? Ui.TENUE : Ui.TXT, Ui.CHICA);
+			String nombre = cortos ? fabisafio.momento.Momentos.corto(m) : m.nombre();
+			Ui.tx(c, recortar(nombre, Ui.CHICA, m.reloj() ? w - 24 : w - 14), x + 8, yy + h / 2, sel ? Ui.BLANCO : bloq ? Ui.TENUE : Ui.TXT, Ui.CHICA);
 			if (m.reloj()) {
 				reloj(c, x + w - 13, yy + h / 2, sel ? Ui.BLANCO : bloq ? 0xFF4A4642 : Ui.GRIS, fondo);
 			}
@@ -755,6 +777,55 @@ public class Formulario extends Screen {
 				zona(x, yy, w, h, () -> alternarMomento(m.id()));
 			}
 		}
+	}
+
+	private TextFieldWidget palabraCampo;
+
+	/** Maldiciones (como la de la Luna): hasta que alguien cae. Con bloque o palabra, se eligen debajo. */
+	private int tarjetaMaldiciones(DrawContext c, int mx, int my, int y) {
+		List<fabisafio.momento.Momentos.Momento> todos = lista(true);
+		boolean conBloque = e.elegidos.contains(fabisafio.momento.Momentos.BLOQUE);
+		boolean conPalabra = e.elegidos.contains(fabisafio.momento.Momentos.PALABRA);
+		int filas = (todos.size() + 2) / 3;
+		int extra = (conBloque ? 30 : 0) + (conPalabra ? 30 : 0);
+		int fin = carta(c, y, 24 + filas * 27 + extra + 4);
+		Ui.etiqueta(c, "MALDICIONES", ox + 286, y + 13);
+		Ui.txd(c, "hasta que alguien caiga", ox + 614, y + 13, Ui.GRIS, Ui.CHICA);
+		pastillasMomentos(c, mx, my, y, todos, true);
+		int fy = y + 24 + filas * 27 + 2;
+		if (conBloque) {
+			Ui.tx(c, "Bloque", ox + 286, fy + 11, Ui.GRIS, Ui.MEDIO);
+			selectorItem(c, mx, my, ox + 356, fy, 200, 22, e.bloque, true, it -> {
+				e.bloque = it;
+				refrescarAuto();
+			});
+			fy += 30;
+		}
+		if (conPalabra) {
+			Ui.tx(c, "Palabra", ox + 286, fy + 11, Ui.GRIS, Ui.MEDIO);
+			boolean foco = palabraCampo != null && palabraCampo.isFocused();
+			boolean mala = e.palabra.isBlank();
+			Ui.rrb(c, ox + 356, fy, 200, 22, 7, 0xFF0E0D0F, mala ? 0xFFE0606C : foco ? Ui.argb(color.rgb) : Ui.LINEA);
+			if (palabraCampo != null) {
+				palabraCampo.setX(ox + 364);
+				palabraCampo.setY(fy + 7);
+				palabraCampo.visible = fy >= oy + ROJO_ARRIBA && fy + 22 <= oy + ROJO_ABAJO;
+			}
+			zona(ox + 356, fy, 200, 22, () -> enfocar(palabraCampo));
+		}
+		return fin;
+	}
+
+	private int tarjetaMomentos(DrawContext c, int mx, int my, int y) {
+		int filas = lista(false).size() / 3 + 1;
+		int fin = carta(c, y, 24 + filas * 27 + 4);
+		Ui.etiqueta(c, "MOMENTOS PEÑIS", ox + 286, y + 13);
+		int curso = fabisafio.cliente.MomentoCliente.activos().size();
+		Ui.txd(c, e.elegidos.size() + (e.elegidos.size() == 1 ? " elegido" : " elegidos")
+			+ (curso > 0 ? " · " + curso + " en curso" : " · los que chocan se bloquean"), ox + 614, y + 13,
+			Ui.GRIS, Ui.CHICA);
+		List<fabisafio.momento.Momentos.Momento> todos = lista(false);
+		pastillasMomentos(c, mx, my, y, todos, false);
 		int i = todos.size();
 		int x = ox + 286 + (i % 3) * 112, yy = y + 24 + (i / 3) * 27;
 		reloj(c, x + 4, yy + 10, Ui.TENUE, Ui.CARTA);
@@ -767,8 +838,15 @@ public class Formulario extends Screen {
 			e.elegidos.add(id);
 		}
 		guardarCampos();
+		refrescarAuto();
+	}
+
+	/** El anuncio automático (si no se escribió otro), con el bloque y la palabra elegidos. */
+	private void refrescarAuto() {
+		guardarCampos();
 		if (e.mensaje.isBlank() || e.mensaje.equals(e.autoTexto)) {
-			String t = fabisafio.momento.Momentos.textoDe(e.elegidos);
+			String t = fabisafio.momento.Momentos.textoDe(e.elegidos).replace("{bloque}", e.bloque.getName().getString())
+				.replace("{palabra}", e.palabra.trim());
 			if (t.length() > MAX_MENSAJE) {
 				t = t.substring(0, MAX_MENSAJE);
 			}
@@ -934,6 +1012,10 @@ public class Formulario extends Screen {
 	}
 
 	private void selectorItem(DrawContext c, int mx, int my, int x, int y, int w, int h, Item it, Consumer<Item> al) {
+		selectorItem(c, mx, my, x, y, w, h, it, false, al);
+	}
+
+	private void selectorItem(DrawContext c, int mx, int my, int x, int y, int w, int h, Item it, boolean bloques, Consumer<Item> al) {
 		campo(c, mx, my, x, y, w, h, true);
 		int lado = h - 6;
 		Ui.rr(c, x + 3, y + 3, lado, lado, 5, 0xFF2A272C);
@@ -945,7 +1027,7 @@ public class Formulario extends Screen {
 		c.getMatrices().pop();
 		Ui.tx(c, recortar(it.getName().getString(), Ui.MEDIO, w - lado - 22), x + lado + 10, y + h / 2, Ui.TXT, Ui.MEDIO);
 		flechita(c, x + w - 10, y + h / 2);
-		zona(x, y, w, h, () -> abrirItems(x, y + h + 2, Math.max(w, 200), id -> al.accept(Registries.ITEM.get(net.minecraft.util.Identifier.of(id)))));
+		zona(x, y, w, h, () -> abrirItems(x, y + h + 2, Math.max(w, 200), bloques, id -> al.accept(Registries.ITEM.get(net.minecraft.util.Identifier.of(id)))));
 	}
 
 	/** − [n] + (y × si se puede quitar la fila). */
@@ -1002,9 +1084,22 @@ public class Formulario extends Screen {
 		abrir(id, x, y, w, false, l, al);
 	}
 
-	private static List<Opcion> ITEMS;
+	private static List<Opcion> ITEMS, BLOQUES;
 
-	private void abrirItems(int x, int y, int w, Consumer<String> al) {
+	private void abrirItems(int x, int y, int w, boolean bloques, Consumer<String> al) {
+		if (bloques) {
+			if (BLOQUES == null) {
+				List<Opcion> l = new ArrayList<>();
+				for (Item it : Registries.ITEM) {
+					if (it instanceof net.minecraft.item.BlockItem) {
+						l.add(new Opcion(Registries.ITEM.getId(it).toString(), it.getName(), new ItemStack(it), null));
+					}
+				}
+				BLOQUES = l;
+			}
+			abrir("bloque", x, y, w, true, BLOQUES, al);
+			return;
+		}
 		if (ITEMS == null) {
 			List<Opcion> l = new ArrayList<>();
 			for (Item it : Registries.ITEM) {
@@ -1180,7 +1275,8 @@ public class Formulario extends Screen {
 					}
 					// los cuadros de texto también reciben el clic (para poner el cursor)
 					if (editando == null && (titulo.isMouseOver(mx, my) || mensaje.isMouseOver(mx, my)
-						|| (tiempoOtro != null && tiempoOtro.visible && tiempoOtro.isMouseOver(mx, my)))) {
+						|| (tiempoOtro != null && tiempoOtro.visible && tiempoOtro.isMouseOver(mx, my))
+						|| (palabraCampo != null && palabraCampo.visible && palabraCampo.isMouseOver(mx, my)))) {
 						return super.mouseClicked(mx, my, b);
 					}
 					if (editando != null) {
@@ -1278,6 +1374,9 @@ public class Formulario extends Screen {
 				if (fabisafio.momento.Momentos.leerContador(e.contador) < 0) {
 					return false;
 				}
+				if (e.para == null && e.elegidos.contains(fabisafio.momento.Momentos.PALABRA) && e.palabra.isBlank()) {
+					return false;
+				}
 			}
 			case CIAN -> {
 				if (e.tipo == 2 && e.logro == null) {
@@ -1339,6 +1438,8 @@ public class Formulario extends Screen {
 			}
 			j.add("momentos", ms);
 			j.addProperty("contador", Math.max(0, fabisafio.momento.Momentos.leerContador(e.contador)));
+			j.addProperty("bloque", Registries.ITEM.getId(e.bloque).toString());
+			j.addProperty("palabra", e.palabra.trim());
 		} else if (color == Color.AMARILLO) {
 			JsonArray ms = new JsonArray();
 			e.elegidos.forEach(ms::add);

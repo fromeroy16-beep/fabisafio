@@ -14,6 +14,16 @@ public final class Momentos {
 	public static final String CEGUERA_CREEPERS = "ceguera_creepers";
 	public static final String LUNA = "luna";
 	public static final String TODOS_CREEPERS = "todos_creepers";
+	public static final String CAMA = "maldicion_cama";
+	public static final String CHAT = "maldicion_chat";
+	public static final String PALABRA = "maldicion_palabra";
+	public static final String DIAMANTE = "maldicion_diamante";
+	public static final String BLOQUE = "maldicion_bloque";
+	public static final String VACA = "maldicion_vaca";
+	public static final String AGACHADO = "maldicion_agachado";
+	public static final String ARMADURA = "maldicion_armadura";
+	public static final String PUERTA = "maldicion_puerta";
+	private static final String SIGUE = " La maldición sigue hasta que alguien caiga.";
 	public static final String BUNKER_RAYO = "bunker_rayo";
 	public static final String BUNKER_AGUJEROS = "bunker_agujeros";
 	public static final String BUNKER_METEORITOS = "bunker_meteoritos";
@@ -36,6 +46,9 @@ public final class Momentos {
 		new Momento(CREEPERS, "Lluvia de creepers",
 			"¡Peñis está haciendo llover Creepers Eléctricos! En un momento aleatorio y en más de una ocasión, puede aparecer un Creeper Eléctrico con 1 de vida en tu posición.",
 			false, true),
+		new Momento(TODOS_CREEPERS, "Todos los creepers",
+			"¡Peñis está haciendo llover todos los creepers de Fabisafío! En un momento aleatorio y en más de una ocasión, puede aparecer cualquiera de ellos con 1 de vida en tu posición.",
+			false, true),
 		new Momento(VIDA_OCULTA_CREEPERS, "Vida oculta + creepers",
 			"Peñis lanzó un conjuro con la ruleta. Hasta que termine el contador no podrán ver su vida. Además, en un momento aleatorio y en más de una ocasión, puede aparecer un Creeper Eléctrico con 1 de vida en tu posición.",
 			false, true),
@@ -45,6 +58,24 @@ public final class Momentos {
 		new Momento(LUNA, "Maldición de la Luna",
 			"¡Vaya horrible noche para tener una maldición! El primer jugador en mirar a la Luna recibirá daño instantáneo y morirá. Este cambio permanecerá hasta que alguien muera por esa razón.",
 			false, true),
+		new Momento(CAMA, "Maldición de la Cama",
+			"¡Peñis maldijo las camas! El primer jugador que se acueste en una cama morirá." + SIGUE, false, true),
+		new Momento(CHAT, "Maldición del Chat",
+			"¡Peñis maldijo el chat! El primer jugador que escriba en el chat morirá." + SIGUE, false, true),
+		new Momento(PALABRA, "Palabra prohibida",
+			"¡Peñis prohibió una palabra! El primer jugador que escriba «{palabra}» en el chat morirá." + SIGUE, false, true),
+		new Momento(DIAMANTE, "Maldición del Diamante",
+			"¡Peñis maldijo los diamantes! El primer jugador que pique un diamante morirá." + SIGUE, false, true),
+		new Momento(BLOQUE, "Bloque maldito",
+			"¡Peñis maldijo un bloque! El primer jugador que rompa un bloque de «{bloque}» morirá." + SIGUE, false, true),
+		new Momento(VACA, "Maldición de la Vaca",
+			"¡Peñis maldijo a las vacas! El primer jugador que mate una vaca morirá." + SIGUE, false, true),
+		new Momento(AGACHADO, "Maldición del Agachado",
+			"¡Peñis maldijo el agacharse! El primer jugador que se agache morirá." + SIGUE, false, true),
+		new Momento(ARMADURA, "Maldición de la Armadura",
+			"¡Peñis maldijo las armaduras! El primer jugador que se quite una pieza de armadura morirá." + SIGUE, false, true),
+		new Momento(PUERTA, "Maldición de la Puerta",
+			"¡Peñis maldijo las puertas! El primer jugador que abra una puerta morirá." + SIGUE, false, true),
 		new Momento(BUNKER_RAYO, "Rayo mortal y búnker",
 			"¡Peñis nos está observando y quiere lanzar un rayo mortal! Chamo construyó un Búnker para salvarnos. Todos deben estar DENTRO antes que termine el contador o recibirán daño hasta morir. Diríjanse a {búnker}.",
 			true, false),
@@ -94,6 +125,16 @@ public final class Momentos {
 			}
 		}
 		return false;
+	}
+
+	/** Duran hasta que alguien cae (la Luna y las demás maldiciones): sin contador. */
+	public static boolean esMaldicion(String id) {
+		return LUNA.equals(id) || id.startsWith("maldicion_");
+	}
+
+	/** Para el panel: "Cama" en vez de "Maldición de la Cama". */
+	public static String corto(Momento m) {
+		return m.nombre().replace("Maldición de la ", "").replace("Maldición del ", "");
 	}
 
 	/** Los que hacen caer Creepers Eléctricos. */

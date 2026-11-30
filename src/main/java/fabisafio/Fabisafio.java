@@ -71,6 +71,7 @@ public class Fabisafio implements ModInitializer {
 		});
 		MobsVida.registrar();
 		fabisafio.mobs.Saltarina.registrar();
+		fabisafio.momento.Maldiciones.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
 		// los datos de cambios y mobs se cargan apenas existe el Overworld, antes de que se carguen los mobs guardados en el mundo
@@ -97,7 +98,8 @@ public class Fabisafio implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(fabisafio.momento.MomentoPenis::alApagar);
 		Muertes.registrar();
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
-			(e, fuente, cuanto) -> !(e instanceof ServerPlayerEntity) || !fabisafio.momento.MomentoPenis.inmunes());
+			(e, fuente, cuanto) -> !(e instanceof ServerPlayerEntity) || !fabisafio.momento.MomentoPenis.inmunes()
+				|| fabisafio.momento.MomentoPenis.FUENTE_MALDICION.equals(fuente.getName()));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			Anuncios.tick(s);
 			fabisafio.momento.MomentoPenis.tick(s);
@@ -402,6 +404,29 @@ public class Fabisafio implements ModInitializer {
 				error(jugador, "Contador no válido.");
 				return;
 			}
+			// bloque maldito y palabra prohibida
+			java.util.Map<String, String> extra = new java.util.HashMap<>();
+			String nombreBloque = "", palabra = "";
+			if (momentos.contains(fabisafio.momento.Momentos.BLOQUE)) {
+				net.minecraft.util.Identifier bi = net.minecraft.util.Identifier.tryParse(datos.has("bloque") ? datos.get("bloque").getAsString() : "");
+				if (bi == null || !(net.minecraft.registry.Registries.ITEM.get(bi) instanceof net.minecraft.item.BlockItem b)) {
+					error(jugador, "Elige el bloque maldito.");
+					return;
+				}
+				extra.put("bloque", net.minecraft.registry.Registries.BLOCK.getId(b.getBlock()).toString());
+				nombreBloque = b.getBlock().getName().getString();
+			}
+			if (momentos.contains(fabisafio.momento.Momentos.PALABRA)) {
+				palabra = datos.has("palabra") ? datos.get("palabra").getAsString().trim() : "";
+				if (palabra.isEmpty() || palabra.length() > 32 || fabisafio.momento.Maldiciones.normalizar(palabra).isEmpty()) {
+					error(jugador, "Escribe la palabra prohibida.");
+					return;
+				}
+				extra.put("palabra", palabra);
+			}
+			if (texto != null) {
+				texto = texto.replace("{bloque}", nombreBloque).replace("{palabra}", palabra);
+			}
 			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
 				texto = null;
 			}
@@ -409,7 +434,7 @@ public class Fabisafio implements ModInitializer {
 			boolean cielo = !datos.has("cielo") || datos.get("cielo").getAsBoolean();
 			String cine = animacion ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
 			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,
-				destino == null ? momentos : List.of(), contador, cine);
+				destino == null ? momentos : List.of(), contador, cine, extra);
 			// 3 = encima de otro: solo la cinemática, la música sigue
 			secuencia = animacion ? (destino != null ? 1 : encima ? 3 : 2) : 0;
 			cineElegida = cine;

@@ -32,11 +32,19 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
-	/** La Maldición de la Luna mata aunque tengas un tótem (ni el de Fabisafío ni el de Minecraft te salvan). */
+	/** Las maldiciones (la Luna y las demás) matan aunque tengas un tótem (ni el de Fabisafío ni el de Minecraft te salvan). */
 	@Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$sinTotem(DamageSource fuente, CallbackInfoReturnable<Boolean> cir) {
-		if (fabisafio.momento.MomentoPenis.FUENTE_LUNA.equals(fuente.getName())) {
+		if (fabisafio.momento.MomentoPenis.FUENTE_MALDICION.equals(fuente.getName())) {
 			cir.setReturnValue(false);
+		}
+	}
+
+	/** Armadura rota: no cuenta como quitársela (Maldición de la Armadura). */
+	@Inject(method = "sendEquipmentBreakStatus", at = @At("HEAD"))
+	private void fabisafio$rota(net.minecraft.item.Item item, net.minecraft.entity.EquipmentSlot slot, CallbackInfo ci) {
+		if ((Object) this instanceof ServerPlayerEntity p) {
+			fabisafio.momento.Maldiciones.rota(p);
 		}
 	}
 

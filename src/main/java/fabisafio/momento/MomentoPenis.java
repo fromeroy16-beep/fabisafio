@@ -44,8 +44,10 @@ public final class MomentoPenis {
 	private static final int CEGUERA_MIN = 3 * 20, CEGUERA_MAX = 7 * 20, CEGUERA_PAUSA_MIN = 2 * 20, CEGUERA_PAUSA_MAX = 8 * 20;
 	private static final Map<java.util.UUID, Long> proximaCeguera = new HashMap<>();
 	private static final int LUNA_RULETA = 280;
-	/** El nombre del daño de la Luna (el tótem no salva de él). */
-	public static final String FUENTE_LUNA = "fabisafio.luna";
+	/** El nombre del daño de las maldiciones (la Luna y las demás): ni el tótem ni la cinemática salvan de él. */
+	public static final String FUENTE_MALDICION = "fabisafio.maldicion";
+	/** Ruletas verdes pendientes tras una maldición: {tick, quien, texto}. */
+	private static final List<Object[]> verdes = new ArrayList<>();
 
 	private static long tick;
 	private static long desde = -1L;
@@ -61,8 +63,6 @@ public final class MomentoPenis {
 	/** Si se lanzó uno sin contador ni momentos: sigue hasta DETENER. */
 	private static boolean sinFin;
 	private static Boolean regeneracionAntes;
-	private static long lunaEn = -1L;
-	private static String lunaQuien;
 
 	private static long inmuneHasta = -1L;
 	/** Se quitó la música desde el panel: el resto del momento sigue sin ella. */
@@ -97,7 +97,7 @@ public final class MomentoPenis {
 	 * Peñis sale la cinemática pero la música y el cielo siguen como estaban.
 	 */
 	public static Runnable secuencia(MinecraftServer server, String tit, String txt, String quien, List<ServerPlayerEntity> destino,
-		boolean animacion, boolean cielo, List<String> momentos, int contador, String cine) {
+		boolean animacion, boolean cielo, List<String> momentos, int contador, String cine, Map<String, String> extra) {
 		boolean todos = destino == null;
 		int ticksCine = Cinematicas.ticks(cine);
 		Runnable anuncio = () -> {
@@ -105,7 +105,7 @@ public final class MomentoPenis {
 				Anuncios.anunciar(server, Color.ROJO, tit, txt, quien, destino);
 			}
 			if (todos) {
-				empezar(server, momentos, contador);
+				empezar(server, momentos, contador, extra);
 			}
 		};
 		return () -> {
@@ -159,7 +159,8 @@ public final class MomentoPenis {
 	 * Empieza los momentos elegidos. Si ya hay un Momento Peñis en marcha, los nuevos se suman a los que están (igual que el
 	 * prototipo); al lanzar ya se revisó que no se repitan ni se contradigan.
 	 */
-	private static void empezar(MinecraftServer server, List<String> momentos, int contador) {
+	private static void empezar(MinecraftServer server, List<String> momentos, int contador, Map<String, String> extra) {
+		Maldiciones.alEmpezar(momentos, extra);
 		abrir(server);
 		if (musicaDesde < 0L) {
 			musicaDesde = tick;
@@ -184,7 +185,7 @@ public final class MomentoPenis {
 			if (m != null && m.reloj()) {
 				peligroEn.put(id, hasta >= 0L ? hasta : tick);
 				fin.remove(id);
-			} else if (Momentos.LUNA.equals(id)) {
+			} else if (Momentos.esMaldicion(id)) {
 				fin.remove(id);
 			} else {
 				// con momentos de contador en el mismo lanzamiento, lo demás se acaba cuando empieza el peligro
@@ -248,6 +249,7 @@ public final class MomentoPenis {
 		peligroEn.clear();
 		proximaCeguera.clear();
 		LluviaCreepers.limpiar();
+		Maldiciones.limpiar();
 		devolverRegeneracion(server);
 		todos(server, new PenisS2C("contador", -1));
 		todos(server, new PenisS2C("momentos", 0, ""));
@@ -264,7 +266,7 @@ public final class MomentoPenis {
 	/** DETENER RULETA: corta todo, también la música y la animación que estén sonando. */
 	public static void parar(MinecraftServer server) {
 		terminar(server);
-		lunaEn = -1L;
+		verdes.clear();
 		inmuneHasta = -1L;
 		todos(server, new PenisS2C("parar", 0));
 	}
@@ -283,7 +285,8 @@ public final class MomentoPenis {
 		sinFin = false;
 		proximaCeguera.clear();
 		LluviaCreepers.limpiar();
-		lunaEn = -1L;
+		Maldiciones.limpiar();
+		verdes.clear();
 	}
 
 	public static void alEntrar(ServerPlayerEntity p) {
@@ -305,15 +308,14 @@ public final class MomentoPenis {
 
 	public static void tick(MinecraftServer server) {
 		tick++;
-		if (lunaEn >= 0L && tick >= lunaEn && !Anuncios.ocupado()) {
-			lunaEn = -1L;
-			String nombre = lunaQuien;
-			Anuncios.lanzar(server, Color.VERDE, nombre, null,
-				"El jugador " + nombre + " ha mirado la luna, ahora ya es seguro volver a mirar la luna.", false, null, () -> {
-					if (desde >= 0L && cieloDesde < 0L && activos.isEmpty()) {
-						terminar(server);
-					}
-				});
+		if (!verdes.isEmpty() && tick >= (Long) verdes.get(0)[0] && !Anuncios.ocupado()) {
+			Object[] v = verdes.remove(0);
+			Anuncios.lanzar(server, Color.VERDE, (String) v[1], null, (String) v[2], false, null, () -> {
+				// si ya no queda nada en marcha, se termina (cielo y música incluidos)
+				if (desde >= 0L && activos.isEmpty() && finContador < 0L && !sinFin) {
+					terminar(server);
+				}
+			});
 		}
 		if (desde < 0L) {
 			return;
@@ -410,13 +412,20 @@ public final class MomentoPenis {
 		HitResult golpe = w.raycast(new RaycastContext(ojos, ojos.add(luna.multiply(128.0)), RaycastContext.ShapeType.VISUAL,
 			RaycastContext.FluidHandling.NONE, p));
 		if (golpe.getType() == HitResult.Type.MISS) {
-			// FUENTE_LUNA: ni el tótem te salva
-			p.damage(Danos.letal(p, "luna", " miró la Luna maldita de Peñis"), Float.MAX_VALUE);
-			quitar(server, Momentos.LUNA);
-			sincronizar(server);
-			lunaQuien = p.getGameProfile().getName();
-			lunaEn = tick + LUNA_RULETA;
+			Maldiciones.caer(p, Momentos.LUNA);
 		}
+	}
+
+	/** Alguien cayó en una maldición: se acaba, muere y en un rato sale la ruleta verde. */
+	static void maldito(ServerPlayerEntity p, String id, String muerte, String verde) {
+		MinecraftServer server = p.getServer();
+		if (server == null) {
+			return;
+		}
+		quitar(server, id);
+		sincronizar(server);
+		p.damage(Danos.letal(p, "maldicion", muerte), Float.MAX_VALUE);
+		verdes.add(new Object[] {tick + LUNA_RULETA, p.getGameProfile().getName(), verde});
 	}
 
 	private static PenisS2C momentos() {
