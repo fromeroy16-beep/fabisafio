@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "aurorita",
+  "ingredient": {
+    "item": "fabisafio:raw_aurorita"
+  },
+  "result": {
+    "id": "fabisafio:aurorita"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

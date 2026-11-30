@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tiene_bruto": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:raw_aurorita"
+          }
+        ]
+      }
+    },
+    "tiene_gema": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:aurorita"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tiene_bruto",
+      "tiene_gema"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "fabisafio:aurorita_from_smelting",
+      "fabisafio:aurorita_from_blasting",
+      "fabisafio:aurorita_block",
+      "fabisafio:aurorita",
+      "fabisafio:aurorita_sword",
+      "fabisafio:aurorita_pickaxe",
+      "fabisafio:aurorita_axe",
+      "fabisafio:aurorita_shovel",
+      "fabisafio:aurorita_hoe",
+      "fabisafio:aurorita_helmet",
+      "fabisafio:aurorita_chestplate",
+      "fabisafio:aurorita_leggings",
+      "fabisafio:aurorita_boots"
+    ]
+  }
+}

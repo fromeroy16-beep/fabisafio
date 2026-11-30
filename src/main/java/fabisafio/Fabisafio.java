@@ -18,6 +18,7 @@ import com.google.gson.JsonElement;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import fabisafio.pilar.Pilar;
+import fabisafio.aurorita.Aurorita;
 import fabisafio.red.LanzarC2S;
 import fabisafio.red.PanelC2S;
 import fabisafio.red.PanelS2C;
@@ -58,6 +59,7 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
 		Pilar.registrar();
+		Aurorita.registrar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(VidaC2S.ID, (m, ctx) -> {

@@ -4,5 +4,18 @@
   "key.fabisafio.ocultar_aviso": "Hide notice",
   "block.fabisafio.pilar_misiones": "Mission pillar",
   "effect.fabisafio.miopia": "Myopia",
-  "effect.fabisafio.daltonismo": "Color Blindness"
+  "effect.fabisafio.daltonismo": "Color Blindness",
+  "block.fabisafio.aurorita_ore": "Aurorita Ore",
+  "block.fabisafio.aurorita_block": "Block of Aurorita",
+  "item.fabisafio.raw_aurorita": "Raw Aurorita",
+  "item.fabisafio.aurorita": "Aurorita",
+  "item.fabisafio.aurorita_sword": "Aurorita Sword",
+  "item.fabisafio.aurorita_pickaxe": "Aurorita Pickaxe",
+  "item.fabisafio.aurorita_axe": "Aurorita Axe",
+  "item.fabisafio.aurorita_shovel": "Aurorita Shovel",
+  "item.fabisafio.aurorita_hoe": "Aurorita Hoe",
+  "item.fabisafio.aurorita_helmet": "Aurorita Helmet",
+  "item.fabisafio.aurorita_chestplate": "Aurorita Chestplate",
+  "item.fabisafio.aurorita_leggings": "Aurorita Leggings",
+  "item.fabisafio.aurorita_boots": "Aurorita Boots"
 }

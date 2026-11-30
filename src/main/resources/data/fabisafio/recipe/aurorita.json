@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "fabisafio:aurorita_block"
+    }
+  ],
+  "result": {
+    "id": "fabisafio:aurorita",
+    "count": 9
+  }
+}

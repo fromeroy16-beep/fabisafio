@@ -56,6 +56,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
 		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 

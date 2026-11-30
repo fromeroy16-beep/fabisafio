@@ -4,5 +4,18 @@
   "key.fabisafio.ocultar_aviso": "Ocultar aviso",
   "block.fabisafio.pilar_misiones": "Pilar de misiones",
   "effect.fabisafio.miopia": "Miopía",
-  "effect.fabisafio.daltonismo": "Daltonismo"
+  "effect.fabisafio.daltonismo": "Daltonismo",
+  "block.fabisafio.aurorita_ore": "Mineral de aurorita",
+  "block.fabisafio.aurorita_block": "Bloque de aurorita",
+  "item.fabisafio.raw_aurorita": "Aurorita en bruto",
+  "item.fabisafio.aurorita": "Aurorita",
+  "item.fabisafio.aurorita_sword": "Espada de aurorita",
+  "item.fabisafio.aurorita_pickaxe": "Pico de aurorita",
+  "item.fabisafio.aurorita_axe": "Hacha de aurorita",
+  "item.fabisafio.aurorita_shovel": "Pala de aurorita",
+  "item.fabisafio.aurorita_hoe": "Azada de aurorita",
+  "item.fabisafio.aurorita_helmet": "Casco de aurorita",
+  "item.fabisafio.aurorita_chestplate": "Peto de aurorita",
+  "item.fabisafio.aurorita_leggings": "Grebas de aurorita",
+  "item.fabisafio.aurorita_boots": "Botas de aurorita"
 }
