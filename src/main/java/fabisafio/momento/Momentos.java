@@ -13,6 +13,7 @@ public final class Momentos {
 	public static final String VIDA_OCULTA_CREEPERS = "vida_oculta_creepers";
 	public static final String CEGUERA_CREEPERS = "ceguera_creepers";
 	public static final String LUNA = "luna";
+	public static final String TODOS_CREEPERS = "todos_creepers";
 	public static final String BUNKER_RAYO = "bunker_rayo";
 	public static final String BUNKER_AGUJEROS = "bunker_agujeros";
 	public static final String BUNKER_METEORITOS = "bunker_meteoritos";
@@ -95,6 +96,7 @@ public final class Momentos {
 		return false;
 	}
 
+	/** Los que hacen caer Creepers Eléctricos. */
 	public static boolean conCreepers(String id) {
 		return CREEPERS.equals(id) || VIDA_OCULTA_CREEPERS.equals(id) || CEGUERA_CREEPERS.equals(id);
 	}

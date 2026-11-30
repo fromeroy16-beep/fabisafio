@@ -74,6 +74,11 @@ public final class CieloRojo {
 		}
 	}
 
+	/** El cielo está rojo (o poniéndose rojo). */
+	public static boolean puesto() {
+		return desde >= 0L && acaba < 0L;
+	}
+
 	static void limpiar() {
 		desde = -1L;
 		acaba = -1L;

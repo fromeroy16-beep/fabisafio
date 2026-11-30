@@ -259,6 +259,54 @@ public class Formulario extends Screen {
 		zonas.add(new Zona(x, y, w, h, r));
 	}
 
+	/** Lo que se pueda pinchar de la columna desplazada solo cuenta en la parte que se ve. */
+	private void recortarZonas(int desde, int arriba, int abajo) {
+		for (int i = zonas.size() - 1; i >= desde; i--) {
+			Zona z = zonas.get(i);
+			int y1 = Math.max(z.y, arriba), y2 = Math.min(z.y + z.h, abajo);
+			if (y2 <= y1) {
+				zonas.remove(i);
+			} else if (y1 != z.y || y2 != z.y + z.h) {
+				zonas.set(i, new Zona(z.x, y1, z.w, y2 - y1, z.accion));
+			}
+		}
+	}
+
+	private static final int ROJO_ARRIBA = 56, ROJO_ABAJO = 318, BARRA_X = 629;
+	private int scrollRojo, altoRojo;
+	private boolean arrastrandoBarra;
+
+	private int[] pulgar() {
+		int visible = ROJO_ABAJO - ROJO_ARRIBA;
+		if (altoRojo <= visible) {
+			return null;
+		}
+		int alto = Math.max(24, visible * visible / altoRojo);
+		int y = oy + ROJO_ARRIBA + (visible - alto) * scrollRojo / Math.max(1, altoRojo - visible);
+		return new int[] {y, alto};
+	}
+
+	private void barraRojo(DrawContext c, int mx, int my) {
+		int[] p = pulgar();
+		if (p == null) {
+			return;
+		}
+		Ui.rr(c, ox + BARRA_X, oy + ROJO_ARRIBA, 4, ROJO_ABAJO - ROJO_ARRIBA, 2, 0xFF1C1A1E);
+		boolean hov = arrastrandoBarra || Ui.sobre(mx, my, ox + BARRA_X - 3, p[0], 10, p[1]);
+		Ui.rr(c, ox + BARRA_X, p[0], 4, p[1], 2, hov ? Ui.argb(color.rgb) : 0xFF5A5558);
+	}
+
+	/** Mover la barra a la altura del ratón. */
+	private void moverBarra(double my) {
+		int[] p = pulgar();
+		if (p == null) {
+			return;
+		}
+		int visible = ROJO_ABAJO - ROJO_ARRIBA;
+		double k = (my - (oy + ROJO_ARRIBA) - p[1] / 2.0) / Math.max(1, visible - p[1]);
+		scrollRojo = (int) Math.round(Math.max(0.0, Math.min(1.0, k)) * (altoRojo - visible));
+	}
+
 	// ================= dibujo =================
 
 	@Override
@@ -301,9 +349,19 @@ public class Formulario extends Screen {
 				tarjetaMobs(c, mx, my, y);
 			}
 			case ROJO -> {
-				y = tarjetaPara(c, mx, my, y);
+				// la columna de la derecha se desplaza con la ruedita para que el botón LANZAR no tape nada
+				int desde = zonas.size();
+				c.enableScissor(ox + 270, ROJO_ARRIBA + oy, ox + W, ROJO_ABAJO + oy);
+				int y0 = y - scrollRojo;
+				y = tarjetaPara(c, mx, my, y0);
 				y = tarjetaQueSaleRojo(c, mx, my, y);
-				tarjetaMomentos(c, mx, my, y);
+				y = tarjetaMomentos(c, mx, my, y);
+				c.disableScissor();
+				altoRojo = y - 9 - y0;
+				int visible = ROJO_ABAJO - ROJO_ARRIBA;
+				scrollRojo = Math.max(0, Math.min(scrollRojo, Math.max(0, altoRojo - visible)));
+				recortarZonas(desde, oy + ROJO_ARRIBA, oy + ROJO_ABAJO);
+				barraRojo(c, mx, my);
 				pieContador(c, mx, my);
 			}
 			default -> tarjetaPara(c, mx, my, y);
@@ -604,7 +662,13 @@ public class Formulario extends Screen {
 	}
 
 	private boolean cieloBloqueado() {
-		return e.para != null || fabisafio.momento.Momentos.sinCielo(e.elegidos);
+		return e.para != null || fabisafio.momento.Momentos.sinCielo(e.elegidos)
+			|| fabisafio.cliente.MomentoCliente.activos().contains(fabisafio.momento.Momentos.LUNA);
+	}
+
+	/** Ya en curso (se ve marcado y no se puede volver a lanzar). */
+	private static boolean enCurso(String id) {
+		return fabisafio.cliente.MomentoCliente.activos().contains(id);
 	}
 
 	private int tarjetaQueSaleRojo(DrawContext c, int mx, int my, int y) {
@@ -643,7 +707,9 @@ public class Formulario extends Screen {
 		if (e.elegidos.contains(m.id())) {
 			return false;
 		}
-		return e.para != null || !m.listo() || fabisafio.momento.Momentos.chocaCon(m.id(), e.elegidos);
+		return e.para != null || !m.listo() || fabisafio.momento.Momentos.chocaCon(m.id(), e.elegidos)
+			|| enCurso(m.id()) || fabisafio.momento.Momentos.chocaCon(m.id(), fabisafio.cliente.MomentoCliente.activos())
+			|| fabisafio.momento.Momentos.LUNA.equals(m.id()) && fabisafio.cliente.CieloRojo.puesto();
 	}
 
 	private void reloj(DrawContext c, int x, int cy, int col, int fondo) {
@@ -651,10 +717,13 @@ public class Formulario extends Screen {
 		Ui.rr(c, x + 1, cy - 2, 5, 5, 2, fondo);
 	}
 
-	private void tarjetaMomentos(DrawContext c, int mx, int my, int y) {
-		carta(c, y, 146);
+	private int tarjetaMomentos(DrawContext c, int mx, int my, int y) {
+		int filas = fabisafio.momento.Momentos.TODOS.size() / 3 + 1;
+		int fin = carta(c, y, 24 + filas * 27 + 4);
 		Ui.etiqueta(c, "MOMENTOS PEÑIS", ox + 286, y + 13);
-		Ui.txd(c, e.elegidos.size() + (e.elegidos.size() == 1 ? " elegido" : " elegidos") + " · los que chocan se bloquean", ox + 614, y + 13,
+		int curso = fabisafio.cliente.MomentoCliente.activos().size();
+		Ui.txd(c, e.elegidos.size() + (e.elegidos.size() == 1 ? " elegido" : " elegidos")
+			+ (curso > 0 ? " · " + curso + " en curso" : " · los que chocan se bloquean"), ox + 614, y + 13,
 			Ui.GRIS, Ui.CHICA);
 		List<fabisafio.momento.Momentos.Momento> todos = fabisafio.momento.Momentos.TODOS;
 		for (int i = 0; i < todos.size(); i++) {
@@ -674,6 +743,10 @@ public class Formulario extends Screen {
 				fondo = hov ? 0xFF2A272C : 0xFF201E22;
 				Ui.rrb(c, x, yy, w, h, 7, fondo, Ui.LINEA);
 			}
+			if (enCurso(m.id()) && !sel) {
+				// en curso: borde del color, apagado
+				Ui.rrb(c, x, yy, w, h, 7, fondo, Ui.mezcla(0xFF141215, color.rgb, 0.45F));
+			}
 			Ui.tx(c, recortar(m.nombre(), Ui.CHICA, m.reloj() ? w - 24 : w - 14), x + 8, yy + h / 2, sel ? Ui.BLANCO : bloq ? Ui.TENUE : Ui.TXT, Ui.CHICA);
 			if (m.reloj()) {
 				reloj(c, x + w - 13, yy + h / 2, sel ? Ui.BLANCO : bloq ? 0xFF4A4642 : Ui.GRIS, fondo);
@@ -686,6 +759,7 @@ public class Formulario extends Screen {
 		int x = ox + 286 + (i % 3) * 112, yy = y + 24 + (i / 3) * 27;
 		reloj(c, x + 4, yy + 10, Ui.TENUE, Ui.CARTA);
 		Ui.tx(c, "= con contador", x + 15, yy + 10, Ui.TENUE, Ui.CHICA);
+		return fin;
 	}
 
 	private void alternarMomento(String id) {
@@ -1054,6 +1128,21 @@ public class Formulario extends Screen {
 	// ================= entrada =================
 
 	@Override
+	public boolean mouseDragged(double mx, double my, int b, double dx, double dy) {
+		if (arrastrandoBarra) {
+			moverBarra(my);
+			return true;
+		}
+		return super.mouseDragged(mx, my, b, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(double mx, double my, int b) {
+		arrastrandoBarra = false;
+		return super.mouseReleased(mx, my, b);
+	}
+
+	@Override
 	public boolean mouseClicked(double mx, double my, int b) {
 		if (popup != null) {
 			int alto = (popBuscar ? 22 : 0) + popFilas * 16 + 4;
@@ -1076,6 +1165,11 @@ public class Formulario extends Screen {
 			return true;
 		}
 		confirmarNumero();
+		if (b == 0 && color == Color.ROJO && pulgar() != null && Ui.sobre(mx, my, ox + BARRA_X - 4, oy + ROJO_ARRIBA, 12, ROJO_ABAJO - ROJO_ARRIBA)) {
+			arrastrandoBarra = true;
+			moverBarra(my);
+			return true;
+		}
 		if (b == 0) {
 			for (int i = zonas.size() - 1; i >= 0; i--) {
 				Zona z = zonas.get(i);
@@ -1114,6 +1208,10 @@ public class Formulario extends Screen {
 	public boolean mouseScrolled(double mx, double my, double h, double v) {
 		if (popup != null) {
 			popScroll -= (int) Math.signum(v) * 2;
+			return true;
+		}
+		if (color == Color.ROJO && Ui.sobre(mx, my, ox + 270, oy + ROJO_ARRIBA, W - 270, ROJO_ABAJO - ROJO_ARRIBA)) {
+			scrollRojo = Math.max(0, scrollRojo - (int) Math.round(v * 24.0));
 			return true;
 		}
 		return super.mouseScrolled(mx, my, h, v);

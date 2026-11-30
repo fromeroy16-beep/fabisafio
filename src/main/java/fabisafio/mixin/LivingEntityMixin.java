@@ -32,6 +32,14 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
+	/** La Maldición de la Luna mata aunque tengas un tótem (ni el de Fabisafío ni el de Minecraft te salvan). */
+	@Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true)
+	private void fabisafio$sinTotem(DamageSource fuente, CallbackInfoReturnable<Boolean> cir) {
+		if (fabisafio.momento.MomentoPenis.FUENTE_LUNA.equals(fuente.getName())) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)
 	private void fabisafio$visible(Entity quien, CallbackInfoReturnable<Double> cir) {
 		cir.setReturnValue(Efectos.visibilidad((LivingEntity) (Object) this, cir.getReturnValue()));

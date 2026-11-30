@@ -6,23 +6,20 @@ import fabisafio.cambios.Cambios;
 import fabisafio.cambios.Danos;
 import fabisafio.red.PenisS2C;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
@@ -43,17 +40,26 @@ public final class MomentoPenis {
 	private static final float DANO_GAS = 2.0F;
 	private static final int CAPA_ARRIBA = 250;
 	private static final int CAPA_ABAJO = 0;
-	private static final int CREEPER_CADA = 75;
-	private static final int CEGUERA = 15 * 20;
+	/** Ceguera + creepers: ceguera de 3 a 7 s, y otra a los 2–8 s de quitarse. */
+	private static final int CEGUERA_MIN = 3 * 20, CEGUERA_MAX = 7 * 20, CEGUERA_PAUSA_MIN = 2 * 20, CEGUERA_PAUSA_MAX = 8 * 20;
+	private static final Map<java.util.UUID, Long> proximaCeguera = new HashMap<>();
 	private static final int LUNA_RULETA = 280;
+	/** El nombre del daño de la Luna (el tótem no salva de él). */
+	public static final String FUENTE_LUNA = "fabisafio.luna";
 
 	private static long tick;
 	private static long desde = -1L;
 	private static long musicaDesde = -1L;
 	private static long cieloDesde = -1L;
+	/** Lo que muestra el contador (el del último lanzamiento con contador). */
 	private static long finContador = -1L;
-	private static boolean conReloj;
 	private static final Set<String> activos = new LinkedHashSet<>();
+	/** Momentos sin contador propio: cuándo se acaban (-1 = hasta DETENER). */
+	private static final Map<String, Long> fin = new HashMap<>();
+	/** Momentos con contador (gas, búnker): desde cuándo empieza el peligro. */
+	private static final Map<String, Long> peligroEn = new HashMap<>();
+	/** Si se lanzó uno sin contador ni momentos: sigue hasta DETENER. */
+	private static boolean sinFin;
 	private static Boolean regeneracionAntes;
 	private static long lunaEn = -1L;
 	private static String lunaQuien;
@@ -78,13 +84,22 @@ public final class MomentoPenis {
 		return activos.contains(id);
 	}
 
-	/** La parte tras la ruleta. Para un solo jugador no hay cielo ni momentos (como en el prototipo). */
+	public static List<String> activos() {
+		return List.copyOf(activos);
+	}
+
+	public static boolean conCielo() {
+		return cieloDesde >= 0L;
+	}
+
+	/**
+	 * La parte tras la ruleta. Para un solo jugador no hay cielo ni momentos (como en el prototipo). Encima de otro Momento
+	 * Peñis sale la cinemática pero la música y el cielo siguen como estaban.
+	 */
 	public static Runnable secuencia(MinecraftServer server, String tit, String txt, String quien, List<ServerPlayerEntity> destino,
 		boolean animacion, boolean cielo, List<String> momentos, int contador, String cine) {
 		boolean todos = destino == null;
 		int ticksCine = Cinematicas.ticks(cine);
-		boolean conCielo = todos && cielo && !Momentos.sinCielo(momentos);
-		sinMusica = false;
 		Runnable anuncio = () -> {
 			if (txt != null) {
 				Anuncios.anunciar(server, Color.ROJO, tit, txt, quien, destino);
@@ -93,30 +108,30 @@ public final class MomentoPenis {
 				empezar(server, momentos, contador);
 			}
 		};
-		Runnable trasAnimacion = () -> {
-			if (conCielo) {
-				empezarCielo(server);
-				Anuncios.despues(TICKS_CIELO, anuncio);
-			} else {
-				anuncio.run();
-			}
-		};
 		return () -> {
+			boolean encima = todos && enMarcha();
+			if (!encima) {
+				sinMusica = false;
+			}
+			boolean cieloNuevo = todos && cielo && cieloDesde < 0L && !Momentos.sinCielo(momentos) && !activos.contains(Momentos.LUNA);
+			int espera = 0;
 			if (animacion) {
-				enviar(server, destino, new PenisS2C("animacion", todos ? 1 : 0, cine));
-				if (todos) {
+				enviar(server, destino, new PenisS2C("animacion", encima ? 2 : todos ? 1 : 0, cine));
+				if (todos && !encima) {
 					musicaDesde = tick + TICKS_TEMA;
 				}
 				inmuneHasta = tick + ticksCine;
-				if (conCielo) {
-					// el cielo se empieza a poner rojo junto con la cinemática, no después
-					empezarCielo(server);
-					Anuncios.despues(Math.max(ticksCine, TICKS_CIELO), anuncio);
-				} else {
-					Anuncios.despues(ticksCine, trasAnimacion);
-				}
+				espera = ticksCine;
+			}
+			if (cieloNuevo) {
+				// el cielo se empieza a poner rojo junto con la cinemática, no después
+				empezarCielo(server);
+				espera = Math.max(espera, TICKS_CIELO);
+			}
+			if (espera > 0) {
+				Anuncios.despues(espera, anuncio);
 			} else {
-				trasAnimacion.run();
+				anuncio.run();
 			}
 		};
 	}
@@ -129,6 +144,9 @@ public final class MomentoPenis {
 	}
 
 	private static void empezarCielo(MinecraftServer server) {
+		if (cieloDesde >= 0L) {
+			return;
+		}
 		abrir(server);
 		cieloDesde = tick;
 		if (musicaDesde < 0L) {
@@ -137,6 +155,10 @@ public final class MomentoPenis {
 		todos(server, new PenisS2C("cielo", 0));
 	}
 
+	/**
+	 * Empieza los momentos elegidos. Si ya hay un Momento Peñis en marcha, los nuevos se suman a los que están (igual que el
+	 * prototipo); al lanzar ya se revisó que no se repitan ni se contradigan.
+	 */
 	private static void empezar(MinecraftServer server, List<String> momentos, int contador) {
 		abrir(server);
 		if (musicaDesde < 0L) {
@@ -145,18 +167,39 @@ public final class MomentoPenis {
 				todos(server, new PenisS2C("tema", 0));
 			}
 		}
-		activos.clear();
-		activos.addAll(momentos);
-		conReloj = Momentos.conReloj(momentos);
-		int segundos = contador <= 0 && conReloj ? CONTADOR_DEFECTO : contador;
-		finContador = segundos > 0 ? tick + segundos * 20L : -1L;
-		if (segundos > 0) {
-			todos(server, new PenisS2C("contador", segundos));
-		}
-		if (activos.contains(Momentos.CEGUERA_CREEPERS)) {
-			for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-				p.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, CEGUERA, 0, false, false, true));
+		for (String nuevo : momentos) {
+			for (String viejo : new ArrayList<>(activos)) {
+				// por si cambió algo mientras giraba la ruleta
+				if (Momentos.chocan(viejo, nuevo)) {
+					quitar(server, viejo);
+				}
 			}
+		}
+		boolean reloj = Momentos.conReloj(momentos);
+		int segundos = contador <= 0 && reloj ? CONTADOR_DEFECTO : contador;
+		long hasta = segundos > 0 ? tick + segundos * 20L : -1L;
+		for (String id : momentos) {
+			activos.add(id);
+			Momentos.Momento m = Momentos.de(id);
+			if (m != null && m.reloj()) {
+				peligroEn.put(id, hasta >= 0L ? hasta : tick);
+				fin.remove(id);
+			} else if (Momentos.LUNA.equals(id)) {
+				fin.remove(id);
+			} else {
+				// con momentos de contador en el mismo lanzamiento, lo demás se acaba cuando empieza el peligro
+				fin.put(id, hasta);
+			}
+		}
+		if (segundos > 0) {
+			finContador = hasta;
+			todos(server, new PenisS2C("contador", segundos));
+		} else if (momentos.isEmpty()) {
+			sinFin = true;
+		}
+		if (momentos.contains(Momentos.CEGUERA_CREEPERS)) {
+			// la primera ceguera es al momento
+			proximaCeguera.clear();
 		}
 		if (activos.contains(Momentos.SIN_REGENERACION)) {
 			GameRules.BooleanRule regla = server.getGameRules().get(GameRules.NATURAL_REGENERATION);
@@ -170,6 +213,12 @@ public final class MomentoPenis {
 
 	private static void quitar(MinecraftServer server, String id) {
 		activos.remove(id);
+		fin.remove(id);
+		peligroEn.remove(id);
+		LluviaCreepers.parar(hayElectricos(), activos.contains(Momentos.TODOS_CREEPERS));
+		if (Momentos.CEGUERA_CREEPERS.equals(id)) {
+			proximaCeguera.clear();
+		}
 		if (Momentos.SIN_REGENERACION.equals(id)) {
 			devolverRegeneracion(server);
 		}
@@ -193,8 +242,12 @@ public final class MomentoPenis {
 		sinMusica = false;
 		cieloDesde = -1L;
 		finContador = -1L;
-		conReloj = false;
+		sinFin = false;
 		activos.clear();
+		fin.clear();
+		peligroEn.clear();
+		proximaCeguera.clear();
+		LluviaCreepers.limpiar();
 		devolverRegeneracion(server);
 		todos(server, new PenisS2C("contador", -1));
 		todos(server, new PenisS2C("momentos", 0, ""));
@@ -225,6 +278,11 @@ public final class MomentoPenis {
 		cieloDesde = -1L;
 		finContador = -1L;
 		activos.clear();
+		fin.clear();
+		peligroEn.clear();
+		sinFin = false;
+		proximaCeguera.clear();
+		LluviaCreepers.limpiar();
 		lunaEn = -1L;
 	}
 
@@ -260,23 +318,44 @@ public final class MomentoPenis {
 		if (desde < 0L) {
 			return;
 		}
-		if (finContador >= 0L && tick >= finContador) {
+		boolean acaboContador = finContador >= 0L && tick >= finContador;
+		if (acaboContador) {
 			finContador = -1L;
-			alAcabarContador(server);
-			if (desde < 0L) {
-				return;
+		}
+		boolean cambio = false;
+		for (String id : new ArrayList<>(activos)) {
+			Long f = fin.get(id);
+			if (f != null && f >= 0L && tick >= f) {
+				quitar(server, id);
+				cambio = true;
 			}
 		}
+		if (cambio) {
+			sincronizar(server);
+		}
+		// cuando ya no queda nada (ni contador pendiente) se termina todo: cielo y música
+		if ((acaboContador || cambio) && activos.isEmpty() && finContador < 0L && !sinFin) {
+			terminar(server);
+			return;
+		}
+		LluviaCreepers.tick();
 		if (activos.isEmpty()) {
 			return;
 		}
+		boolean electricos = hayElectricos(), fabisafio = activos.contains(Momentos.TODOS_CREEPERS);
+		boolean ceguera = activos.contains(Momentos.CEGUERA_CREEPERS);
 		for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
 			if (!p.isAlive() || p.isCreative() || p.isSpectator()) {
 				continue;
 			}
+			if (electricos || fabisafio) {
+				LluviaCreepers.jugador(p, tick, electricos, fabisafio);
+			}
+			if (ceguera) {
+				ceguera(p);
+			}
 			if (tick % 20L == 0L) {
 				gas(p);
-				creepers(p);
 			}
 			if (tick % 5L == 0L && activos.contains(Momentos.LUNA)) {
 				luna(server, p);
@@ -284,69 +363,37 @@ public final class MomentoPenis {
 		}
 	}
 
-	/** Sin momentos con contador, el contador es lo que dura todo. Con ellos, ahí empieza el peligro y lo demás se acaba. */
-	private static void alAcabarContador(MinecraftServer server) {
-		if (!conReloj) {
-			if (activos.contains(Momentos.LUNA)) {
-				for (String id : new ArrayList<>(activos)) {
-					if (!Momentos.LUNA.equals(id)) {
-						quitar(server, id);
-					}
-				}
-				sincronizar(server);
-			} else {
-				terminar(server);
-			}
-			return;
-		}
-		for (String id : new ArrayList<>(activos)) {
-			Momentos.Momento m = Momentos.de(id);
-			if (m != null && !m.reloj() && !Momentos.LUNA.equals(id)) {
-				quitar(server, id);
-			}
-		}
-		sincronizar(server);
-	}
-
-	private static boolean peligro() {
-		return conReloj && finContador < 0L;
+	private static boolean peligro(String id) {
+		Long t = peligroEn.get(id);
+		return t != null && tick >= t;
 	}
 
 	private static void gas(ServerPlayerEntity p) {
-		if (!peligro()) {
-			return;
-		}
 		double y = p.getY();
-		if (activos.contains(Momentos.GAS_ARRIBA) && y < CAPA_ARRIBA || activos.contains(Momentos.GAS_ABAJO) && y >= CAPA_ABAJO) {
+		if (peligro(Momentos.GAS_ARRIBA) && y < CAPA_ARRIBA || peligro(Momentos.GAS_ABAJO) && y >= CAPA_ABAJO) {
 			p.timeUntilRegen = 0;
 			p.damage(Danos.letal(p, "gas", " murió por el Gas Tóxico de Peñis"), DANO_GAS);
 		}
 	}
 
-	private static void creepers(ServerPlayerEntity p) {
-		boolean hay = false;
+	private static boolean hayElectricos() {
 		for (String id : activos) {
 			if (Momentos.conCreepers(id)) {
-				hay = true;
-				break;
+				return true;
 			}
 		}
-		ServerWorld w = p.getServerWorld();
-		if (!hay || w.getDifficulty() == Difficulty.PEACEFUL || p.getRandom().nextInt(CREEPER_CADA) != 0) {
+		return false;
+	}
+
+	/** Ceguera a ratos, seguido y al azar. */
+	private static void ceguera(ServerPlayerEntity p) {
+		Long en = proximaCeguera.get(p.getUuid());
+		if (en != null && tick < en) {
 			return;
 		}
-		CreeperEntity c = EntityType.CREEPER.create(w);
-		if (c == null) {
-			return;
-		}
-		c.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), p.getYaw(), 0.0F);
-		c.initialize(w, w.getLocalDifficulty(p.getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-		NbtCompound t = new NbtCompound();
-		c.writeCustomDataToNbt(t);
-		t.putBoolean("powered", true);
-		c.readCustomDataFromNbt(t);
-		c.setHealth(1.0F);
-		w.spawnEntity(c);
+		int dura = CEGUERA_MIN + p.getRandom().nextInt(CEGUERA_MAX - CEGUERA_MIN + 1);
+		p.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, dura, 0, false, false, true));
+		proximaCeguera.put(p.getUuid(), tick + dura + CEGUERA_PAUSA_MIN + p.getRandom().nextInt(CEGUERA_PAUSA_MAX - CEGUERA_PAUSA_MIN + 1));
 	}
 
 	private static void luna(MinecraftServer server, ServerPlayerEntity p) {
@@ -363,6 +410,7 @@ public final class MomentoPenis {
 		HitResult golpe = w.raycast(new RaycastContext(ojos, ojos.add(luna.multiply(128.0)), RaycastContext.ShapeType.VISUAL,
 			RaycastContext.FluidHandling.NONE, p));
 		if (golpe.getType() == HitResult.Type.MISS) {
+			// FUENTE_LUNA: ni el tótem te salva
 			p.damage(Danos.letal(p, "luna", " miró la Luna maldita de Peñis"), Float.MAX_VALUE);
 			quitar(server, Momentos.LUNA);
 			sincronizar(server);

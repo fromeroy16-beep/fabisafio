@@ -73,9 +73,20 @@ public final class MomentoCliente {
 	private MomentoCliente() {
 	}
 
+	/** Los momentos que están en curso (para el panel). */
+	public static Set<String> activos() {
+		return java.util.Collections.unmodifiableSet(momentos);
+	}
+
 	public static void recibir(PenisS2C p) {
 		switch (p.pieza()) {
-			case "animacion" -> animacion(p.valor() == 1, p.texto());
+			case "animacion" -> {
+				if (p.valor() == 2) {
+					soloCinematica(p.texto());
+				} else {
+					animacion(p.valor() == 1, p.texto());
+				}
+			}
 			case "tema" -> tema();
 			case "musica" -> {
 				if (p.valor() < 49) {
@@ -132,10 +143,23 @@ public final class MomentoCliente {
 		if (tipo <= 0) {
 			return;
 		}
-		silencio = false;
-		pendiente = tipo;
 		cine = cinematica == null ? "" : cinematica;
 		fabisafio.cliente.cine.Cine.precargar(cine);
+		if (tipo == 3) {
+			// encima de un Momento Peñis en marcha: la música sigue como está
+			return;
+		}
+		silencio = false;
+		pendiente = tipo;
+	}
+
+	/** Otro Momento Peñis encima del que está: solo la cinemática, sin tocar la música. */
+	private static void soloCinematica(String cinematica) {
+		String c = cinematica == null || cinematica.isEmpty() ? cine : cinematica;
+		pendiente = 0;
+		if (!c.isEmpty()) {
+			fabisafio.cliente.cine.Cine.empezar(c, System.nanoTime());
+		}
 	}
 
 	/** Llega la animación: la pista (entrada → tema → tema del cielo) empieza ya, junto con la cinemática. */

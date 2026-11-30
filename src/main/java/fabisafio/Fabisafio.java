@@ -369,9 +369,28 @@ public class Fabisafio implements ModInitializer {
 					momentos.add(id);
 				}
 			}
-			if (destino == null && fabisafio.momento.MomentoPenis.enMarcha()) {
-				error(jugador, "Ya hay un Momento Peñis en marcha.");
-				return;
+			// encima de un Momento Peñis en marcha se suman, como en el prototipo: sin repetir ni contradecir a los que están
+			boolean encima = destino == null && fabisafio.momento.MomentoPenis.enMarcha();
+			if (destino == null) {
+				for (String id : momentos) {
+					fabisafio.momento.Momentos.Momento mo = fabisafio.momento.Momentos.de(id);
+					if (fabisafio.momento.MomentoPenis.activo(id)) {
+						error(jugador, fabisafio.momento.Momentos.LUNA.equals(id)
+							? "La Maldición de la Luna ya está lanzada: se quita sola cuando alguien mire la Luna."
+							: mo.nombre() + " ya está en curso.");
+						return;
+					}
+					for (String otro : fabisafio.momento.MomentoPenis.activos()) {
+						if (fabisafio.momento.Momentos.chocan(otro, id)) {
+							error(jugador, "No se puede: " + mo.nombre() + " se contradice con «" + fabisafio.momento.Momentos.de(otro).nombre() + "».");
+							return;
+						}
+					}
+					if (fabisafio.momento.Momentos.LUNA.equals(id) && fabisafio.momento.MomentoPenis.conCielo()) {
+						error(jugador, "La Maldición de la Luna no se puede con el cielo rojo.");
+						return;
+					}
+				}
 			}
 			int contador = datos.has("contador") ? datos.get("contador").getAsInt() : 0;
 			if (contador < 0 || contador > 86400) {
@@ -386,7 +405,8 @@ public class Fabisafio implements ModInitializer {
 			String cine = animacion ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
 			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,
 				destino == null ? momentos : List.of(), contador, cine);
-			secuencia = animacion ? (destino == null ? 2 : 1) : 0;
+			// 3 = encima de otro: solo la cinemática, la música sigue
+			secuencia = animacion ? (destino != null ? 1 : encima ? 3 : 2) : 0;
 			cineElegida = cine;
 			texto = null;
 		}
