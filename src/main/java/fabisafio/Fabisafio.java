@@ -226,7 +226,7 @@ public class Fabisafio implements ModInitializer {
 			if (Anuncios.esRojo()) {
 				Anuncios.parar(server);
 			}
-			fabisafio.momento.MomentoPenis.parar(server);
+			fabisafio.momento.MomentoPenis.acabar(server);
 			return;
 		}
 		if (m.color() == -5) {
@@ -377,7 +377,6 @@ public class Fabisafio implements ModInitializer {
 				}
 			}
 			// encima de un Momento Peñis en marcha se suman, como en el prototipo: sin repetir ni contradecir a los que están
-			boolean encima = destino == null && fabisafio.momento.MomentoPenis.enMarcha();
 			if (destino == null) {
 				for (String id : momentos) {
 					fabisafio.momento.Momentos.Momento mo = fabisafio.momento.Momentos.de(id);
@@ -435,8 +434,8 @@ public class Fabisafio implements ModInitializer {
 			String cine = animacion ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
 			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,
 				destino == null ? momentos : List.of(), contador, cine, extra);
-			// 3 = encima de otro: solo la cinemática, la música sigue
-			secuencia = animacion ? (destino != null ? 1 : encima ? 3 : 2) : 0;
+			// encima de otro también va la pista entera: la canción vuelve a empezar (el cielo sigue)
+			secuencia = animacion ? (destino != null ? 1 : 2) : 0;
 			cineElegida = cine;
 			texto = null;
 		}

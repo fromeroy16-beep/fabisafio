@@ -33,8 +33,8 @@ final class LluviaCreepers {
 	private static final Identifier VELOCIDAD = Identifier.of("fabisafio", "momento_creeper_velocidad");
 	/** 1,5 s, igual que el Creeper de Minecraft. */
 	private static final int MECHA = 30;
-	/** El primero cae a los 3–8 s; después, uno cada 8–25 s por jugador. */
-	private static final int PRIMERO_MIN = 3 * 20, PRIMERO_MAX = 8 * 20, CADA_MIN = 8 * 20, CADA_MAX = 25 * 20;
+	/** El primero cae a los 1–2 s; después, uno cada 4–10 s por jugador. */
+	private static final int PRIMERO_MIN = 20, PRIMERO_MAX = 2 * 20, CADA_MIN = 4 * 20, CADA_MAX = 10 * 20;
 
 	/** Los creepers de Fabisafío y su mecha original en ticks (0 = explota al contacto). */
 	private record Tipo(String id, int mecha) {

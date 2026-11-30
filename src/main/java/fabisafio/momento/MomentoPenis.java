@@ -71,6 +71,9 @@ public final class MomentoPenis {
 	private MomentoPenis() {
 	}
 
+	/** Marca de los creepers que caen en los Momentos Peñis (no sueltan loot). */
+	public static final String TAG_CREEPER = LluviaCreepers.TAG;
+
 	/** Mientras se ve la cinemática nadie recibe daño (solo ese rato). */
 	public static boolean inmunes() {
 		return inmuneHasta >= 0L && tick < inmuneHasta;
@@ -110,18 +113,23 @@ public final class MomentoPenis {
 		};
 		return () -> {
 			boolean encima = todos && enMarcha();
-			if (!encima) {
+			if (todos) {
+				// también encima de otro: la canción vuelve a empezar y el cielo sigue como está
 				sinMusica = false;
 			}
 			boolean cieloNuevo = todos && cielo && cieloDesde < 0L && !Momentos.sinCielo(momentos) && !activos.contains(Momentos.LUNA);
 			int espera = 0;
 			if (animacion) {
-				enviar(server, destino, new PenisS2C("animacion", encima ? 2 : todos ? 1 : 0, cine));
-				if (todos && !encima) {
+				enviar(server, destino, new PenisS2C("animacion", todos ? 1 : 0, cine));
+				if (todos) {
 					musicaDesde = tick + TICKS_TEMA;
 				}
 				inmuneHasta = tick + ticksCine;
 				espera = ticksCine;
+			} else if (encima) {
+				// sin animación: la canción empieza de nuevo ya
+				musicaDesde = tick;
+				todos(server, new PenisS2C("tema", 1));
 			}
 			if (cieloNuevo) {
 				// el cielo se empieza a poner rojo junto con la cinemática, no después
@@ -150,7 +158,11 @@ public final class MomentoPenis {
 		abrir(server);
 		cieloDesde = tick;
 		if (musicaDesde < 0L) {
+			// sin animación la canción empieza con el cielo
 			musicaDesde = tick;
+			if (!sinMusica) {
+				todos(server, new PenisS2C("tema", 1));
+			}
 		}
 		todos(server, new PenisS2C("cielo", 0));
 	}
@@ -261,6 +273,17 @@ public final class MomentoPenis {
 	public static void quitarMusica(MinecraftServer server) {
 		sinMusica = true;
 		todos(server, new PenisS2C("silencio", 0));
+	}
+
+	/**
+	 * Terminar el Momento Peñis desde el panel: como el final normal, sin cortar en seco. El cielo se despeja en reversa y
+	 * la música se apaga con él (como en el prototipo); la cinemática sí se quita.
+	 */
+	public static void acabar(MinecraftServer server) {
+		verdes.clear();
+		inmuneHasta = -1L;
+		todos(server, new PenisS2C("acabar", 0));
+		terminar(server);
 	}
 
 	/** DETENER RULETA: corta todo, también la música y la animación que estén sonando. */

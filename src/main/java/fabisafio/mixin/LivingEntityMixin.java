@@ -32,6 +32,14 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
+	/** Los creepers de los Momentos Peñis (también los de Fabisafío y sus hijos) no sueltan nada: ni loot, ni discos, ni experiencia. */
+	@Inject(method = "drop", at = @At("HEAD"), cancellable = true)
+	private void fabisafio$sinBotin(net.minecraft.server.world.ServerWorld mundo, DamageSource fuente, CallbackInfo ci) {
+		if (((LivingEntity) (Object) this).getCommandTags().contains(fabisafio.momento.MomentoPenis.TAG_CREEPER)) {
+			ci.cancel();
+		}
+	}
+
 	/** Las maldiciones (la Luna y las demás) matan aunque tengas un tótem (ni el de Fabisafío ni el de Minecraft te salvan). */
 	@Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$sinTotem(DamageSource fuente, CallbackInfoReturnable<Boolean> cir) {

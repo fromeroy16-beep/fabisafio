@@ -87,7 +87,13 @@ public final class MomentoCliente {
 					animacion(p.valor() == 1, p.texto());
 				}
 			}
-			case "tema" -> tema();
+			case "tema" -> {
+				if (p.valor() == 1) {
+					temaDeNuevo();
+				} else {
+					tema();
+				}
+			}
 			case "musica" -> {
 				if (p.valor() < 49) {
 					tema();
@@ -118,6 +124,7 @@ public final class MomentoCliente {
 				}
 			}
 			case "parar" -> parar();
+			case "acabar" -> acabar();
 			case "silencio" -> silenciar();
 			case "muerte" -> MuerteCliente.empezar(p.texto());
 			default -> {
@@ -164,7 +171,7 @@ public final class MomentoCliente {
 
 	/** Llega la animación: la pista (entrada → tema → tema del cielo) empieza ya, junto con la cinemática. */
 	private static void empezarPista(int tipo, long ahora) {
-		pararMusica();
+		soltarMusica();
 		secuenciaDesde = ahora;
 		secuenciaCompleta = tipo == 2;
 		reintentos = 0;
@@ -200,10 +207,58 @@ public final class MomentoCliente {
 			return null;
 		}
 		if (finDesde >= 0L && finDesde > secuenciaDesde) {
-			float f = seg(finDesde);
-			return f >= SALE ? null : 1.0F - suave(f / SALE);
+			return alFinal(1.0F);
 		}
 		return 1.0F;
+	}
+
+	/**
+	 * Al terminar, la música se apaga con el cielo que se despeja, como en el prototipo: en ~2,7 s y con el retumbo del
+	 * cielo entrando debajo, así no se nota ningún corte (null = ya se apagó).
+	 */
+	private static Float alFinal(float v) {
+		if (finDesde < 0L) {
+			return v;
+		}
+		float k = CieloRojo.apagaMusica(seg(finDesde));
+		return k <= 0.0F ? null : v * k;
+	}
+
+	/** La música que suena se va en medio segundo, sin corte (para la que entra encima). */
+	private static void soltarMusica() {
+		for (SoundInstance s : new SoundInstance[] {entrada, tema, temaCielo, secuencia}) {
+			if (s instanceof SonidoMovil m) {
+				m.salir(0.6F);
+			} else if (s != null) {
+				sonidos().stop(s);
+			}
+		}
+		entrada = null;
+		tema = null;
+		temaCielo = null;
+		secuencia = null;
+		secuenciaDesde = -1L;
+		temaDesde = -1L;
+		temaEn = -1L;
+	}
+
+	/** Otro Momento Peñis encima (sin animación): el cielo sigue y la canción vuelve a empezar. */
+	private static void temaDeNuevo() {
+		silencio = false;
+		soltarMusica();
+		tema();
+	}
+
+	/** Terminar desde el panel: como el final normal (el cielo se despeja en reversa y la música se apaga sola). */
+	private static void acabar() {
+		pendiente = 0;
+		fabisafio.cliente.cine.Cine.parar();
+		temblorDesde = -1L;
+		temblorHasta = -1L;
+		temaEn = -1L;
+		if (finDesde < 0L) {
+			finDesde = System.nanoTime();
+		}
 	}
 
 	public static void pararSecuencia() {
@@ -236,11 +291,11 @@ public final class MomentoCliente {
 			}
 			return;
 		}
-		pararMusica();
+		soltarMusica();
 		if (!c.isEmpty()) {
 			fabisafio.cliente.cine.Cine.empezar(c, ahora);
 		}
-		entrada = new SonidoMovil(ENTRADA, false, () -> entrada != null ? 1.0F : null);
+		entrada = new SonidoMovil(ENTRADA, false, () -> entrada == null ? null : finDesde > ahora ? alFinal(1.0F) : 1.0F);
 		sonidos().play(entrada);
 		temaEn = conTema ? ahora + (long) (ENTRADA_DURA * 1.0E9F) : -1L;
 		temblorDesde = ahora;
@@ -259,14 +314,7 @@ public final class MomentoCliente {
 	}
 
 	private static Float volumenTema() {
-		if (tema == null) {
-			return null;
-		}
-		if (finDesde >= 0L) {
-			float f = seg(finDesde);
-			return f >= SALE ? null : 1.0F - suave(f / SALE);
-		}
-		return 1.0F;
+		return tema == null ? null : alFinal(1.0F);
 	}
 
 	private static void empezarTemaCielo() {
@@ -282,14 +330,9 @@ public final class MomentoCliente {
 		if (temaCielo == null) {
 			return null;
 		}
-		float v = suave(seg(temaCieloDesde) / CIELO_FUNDE);
-		if (finDesde >= 0L) {
-			float f = seg(finDesde);
-			if (f >= SALE) {
-				temaCielo = null;
-				return null;
-			}
-			v *= 1.0F - suave(f / SALE);
+		Float v = alFinal(suave(seg(temaCieloDesde) / CIELO_FUNDE));
+		if (v == null) {
+			temaCielo = null;
 		}
 		return v;
 	}

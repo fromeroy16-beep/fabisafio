@@ -134,6 +134,14 @@ public final class CieloRojo {
 		return cubreAlAcabar * (1.0F - avance(f / RETIRA));
 	}
 
+	/**
+	 * Volumen de la música al terminar: se apaga junto con el cielo que se despeja, como en el prototipo (la música del
+	 * cielo va con el borde de la tormenta). 1 al empezar a despejarse y 0 a los ~2,7 s, cuando entra el retumbo.
+	 */
+	static float apagaMusica(float f) {
+		return suave((CUBRE_TODO * (1.0F - avance(f / RETIRA)) - 2.6F) / 0.7F);
+	}
+
 	private static float cubreAhora() {
 		long ahora = System.nanoTime();
 		float f = acabando(ahora);

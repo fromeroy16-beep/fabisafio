@@ -38,8 +38,31 @@ final class SonidoMovil extends MovingSoundInstance implements FabricSoundInstan
 		this.volume = v == null ? 1.0F : Math.max(1.0E-4F, v);
 	}
 
+	/** Se está yendo: baja desde el volumen que tenía hasta 0 en {@link #sale} segundos y se acaba (sin mirar el proveedor). */
+	private long saleDesde = -1L;
+	private float sale;
+	private float saleVolumen;
+
+	/** Que se apague solo en unos segundos, sin corte. */
+	void salir(float segundos) {
+		if (saleDesde < 0L) {
+			saleDesde = System.nanoTime();
+			sale = Math.max(0.05F, segundos);
+			saleVolumen = this.volume;
+		}
+	}
+
 	@Override
 	public void tick() {
+		if (saleDesde >= 0L) {
+			float x = Math.min(1.0F, (System.nanoTime() - saleDesde) / 1.0E9F / sale);
+			if (x >= 1.0F) {
+				setDone();
+			} else {
+				this.volume = Math.max(1.0E-4F, saleVolumen * (1.0F - x * x * (3.0F - 2.0F * x)));
+			}
+			return;
+		}
 		Float v = volumen.get();
 		if (v == null) {
 			setDone();
