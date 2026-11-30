@@ -60,6 +60,7 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
 		Pilar.registrar();
 		Aurorita.registrar();
+		fabisafio.corazones.Corazones.registrar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(VidaC2S.ID, (m, ctx) -> {
@@ -319,7 +320,13 @@ public class Fabisafio implements ModInitializer {
 				}
 			}
 			if (!ids.isEmpty()) {
-				accion = () -> Cambios.activar(server, ids);
+				int pct = datos.has("corazones") ? datos.get("corazones").getAsInt() : Cambios.probCorazones();
+				accion = () -> {
+					if (ids.contains("corazones-mobs")) {
+						Cambios.ponerCorazones(server, pct);
+					}
+					Cambios.activar(server, ids);
+				};
 			}
 		}
 		if (color == Color.AMARILLO && datos.has("mobs")) {

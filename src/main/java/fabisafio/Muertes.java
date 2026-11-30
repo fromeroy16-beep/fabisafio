@@ -29,6 +29,7 @@ public final class Muertes {
 					if (((fabisafio.mixin.UsarTotemAccess) p).fabisafio$usarTotem(fuente)) {
 						return false;
 					}
+					fabisafio.corazones.Corazones.quitar(p);
 				} catch (RuntimeException ex) {
 					Fabisafio.LOG.error("[muerte] falló el tótem", ex);
 				}

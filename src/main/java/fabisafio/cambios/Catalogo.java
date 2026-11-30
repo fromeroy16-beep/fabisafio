@@ -52,7 +52,8 @@ public final class Catalogo {
 		new Cambio("respirar-bajo-agua", 3, "Puertas sin aire bajo el agua"),
 		new Cambio("ahogamiento-aumentado", 3, "Ahogamiento aumentado"),
 		new Cambio("dano-puertas", 3, "Daño de puertas"),
-		new Cambio("mis-ojos", 3, "Mis Ojos!")
+		new Cambio("mis-ojos", 3, "Mis Ojos!"),
+		new Cambio("corazones-mobs", 3, "Mobs sueltan corazones")
 	);
 
 	private Catalogo() {

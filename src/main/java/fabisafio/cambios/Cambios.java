@@ -22,6 +22,9 @@ public final class Cambios extends PersistentState {
 	private static long tick;
 
 	private final Set<String> lista = new LinkedHashSet<>();
+	/** % con que los mobs sueltan un corazón rojo (cambio "corazones-mobs"). */
+	private int corazones = 2;
+	private static volatile int probCorazones = 2;
 
 	public static boolean activo(String id) {
 		return activos.contains(id);
@@ -37,6 +40,18 @@ public final class Cambios extends PersistentState {
 
 	public static void cargar(MinecraftServer server) {
 		activos = Set.copyOf(get(server).lista);
+		probCorazones = get(server).corazones;
+	}
+
+	public static int probCorazones() {
+		return probCorazones;
+	}
+
+	public static void ponerCorazones(MinecraftServer server, int pct) {
+		Cambios c = get(server);
+		c.corazones = Math.max(1, Math.min(100, pct));
+		probCorazones = c.corazones;
+		c.markDirty();
 	}
 
 	public static void limpiar() {
@@ -91,6 +106,9 @@ public final class Cambios extends PersistentState {
 
 	private static Cambios leer(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
 		Cambios c = new Cambios();
+		if (nbt.contains("Corazones")) {
+			c.corazones = nbt.getInt("Corazones");
+		}
 		NbtList a = nbt.getList("Activos", NbtElement.STRING_TYPE);
 		for (int i = 0; i < a.size(); i++) {
 			c.lista.add(a.getString(i));
@@ -105,6 +123,7 @@ public final class Cambios extends PersistentState {
 			a.add(NbtString.of(s));
 		}
 		nbt.put("Activos", a);
+		nbt.putInt("Corazones", corazones);
 		return nbt;
 	}
 }

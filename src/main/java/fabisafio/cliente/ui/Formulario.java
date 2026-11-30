@@ -96,6 +96,7 @@ public class Formulario extends Screen {
 		// naranja
 		int pestana;
 		final Set<String> elegidos = new LinkedHashSet<>();
+		final Num corazones = new Num(2, 1, 100);
 		// rojo
 		boolean conAnimacion = true, conCielo = true;
 		/** Cinemática elegida (-1 = al azar). */
@@ -457,6 +458,12 @@ public class Formulario extends Screen {
 					}
 				});
 			}
+		}
+		// probabilidad de los corazones, solo si ese cambio está elegido
+		if (e.elegidos.contains("corazones-mobs") && Catalogo.de("corazones-mobs").pestana() == e.pestana) {
+			int py = y + 48 + ((i + 1) / 2) * 21 + 4;
+			Ui.tx(c, "Probabilidad de corazón (%)", x2 + 12, py + 9, Ui.GRIS, Ui.MEDIO);
+			numero(c, mx, my, x2 + w2 - 12 - 96, py, 18, e.corazones, false);
 		}
 	}
 
@@ -1222,6 +1229,7 @@ public class Formulario extends Screen {
 			JsonArray cs = new JsonArray();
 			e.elegidos.forEach(cs::add);
 			j.add("cambios", cs);
+			j.addProperty("corazones", e.corazones.v);
 		} else if (color == Color.ROJO) {
 			j.addProperty("mensaje", e.conMensaje);
 			j.addProperty("animacion", e.conAnimacion);
