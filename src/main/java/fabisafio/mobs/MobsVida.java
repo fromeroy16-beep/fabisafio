@@ -24,6 +24,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.PersistentState;
 
 /** Vida, daño y velocidad por mob (como mobstats de fabisafio-mobs), guardado con el mundo. -1 = vanilla. */
+@SuppressWarnings("unchecked")
 public final class MobsVida extends PersistentState {
 	/** Marca de los mobs a los que el panel les cambió algo: si después se vuelve a vanilla, al cargarse se les devuelve lo normal. */
 	public static final String TAG = "fabisafio_stats";
@@ -33,12 +34,35 @@ public final class MobsVida extends PersistentState {
 
 	private final Map<String, double[]> mapa = new TreeMap<>();
 
+	/** Va después de los demás mods: lo del panel es lo que queda (p. ej. sobre el fabisafio-mobs viejo). */
+	private static final Identifier FASE = Identifier.of("fabisafio", "vida_panel");
+	/** Lo que tiene guardado el mod viejo fabisafio-mobs (si está instalado): a esos mobs siempre se les pone lo del panel. */
+	private static Map<String, ?> viejo;
+
 	public static void registrar() {
-		ServerEntityEvents.ENTITY_LOAD.register((e, w) -> {
+		ServerEntityEvents.ENTITY_LOAD.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, FASE);
+		ServerEntityEvents.ENTITY_LOAD.register(FASE, (e, w) -> {
 			if (e instanceof LivingEntity le && !(e instanceof PlayerEntity)) {
-				aplicar(le, le.age < 2, false);
+				aplicar(le, le.age < 2, pisado(le));
 			}
 		});
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("fabisafio_mobs")) {
+			try {
+				viejo = (Map<String, ?>) Class.forName("fabisafio.mobs.MobsStats").getMethod("datos").invoke(null);
+			} catch (ReflectiveOperationException | RuntimeException ex) {
+				fabisafio.Fabisafio.LOG.warn("[mobs] no se pudo leer el fabisafio-mobs viejo", ex);
+			}
+			fabisafio.Fabisafio.LOG.warn("[mobs] el mod fabisafio-mobs viejo está instalado: choca con el panel de mobs, quítalo");
+		}
+	}
+
+	/** El mod viejo está instalado (para avisar a los operadores). */
+	public static boolean hayViejo() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("fabisafio_mobs");
+	}
+
+	private static boolean pisado(LivingEntity le) {
+		return viejo != null && viejo.containsKey(Registries.ENTITY_TYPE.getId(le.getType()).toString());
 	}
 
 	private static MobsVida get(MinecraftServer server) {
