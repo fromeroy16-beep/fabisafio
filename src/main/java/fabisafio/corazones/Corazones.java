@@ -10,6 +10,7 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -29,13 +30,16 @@ public final class Corazones {
 	public static final int MAX = 16;
 	public static final Item ROJO = new CorazonItem(new Item.Settings()
 		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
+	public static final Item ABSORCION = new CorazonAbsorcionItem(new Item.Settings()
+		.food(new FoodComponent.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
 
 	private Corazones() {
 	}
 
 	public static void registrar() {
 		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "corazon_rojo"), ROJO);
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(e -> e.addAfter(Items.ENCHANTED_GOLDEN_APPLE, ROJO));
+		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "corazon_absorcion"), ABSORCION);
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(e -> e.addAfter(Items.ENCHANTED_GOLDEN_APPLE, ROJO, ABSORCION));
 		// con la muerte normal de Minecraft (sin el mod de ángeles) también se quitan al reaparecer
 		ServerPlayerEvents.AFTER_RESPAWN.register((viejo, nuevo, vivo) -> {
 			if (!vivo) {
@@ -62,8 +66,12 @@ public final class Corazones {
 		a.addPersistentModifier(new EntityAttributeModifier(VIDA_EXTRA, n * 2.0, EntityAttributeModifier.Operation.ADD_VALUE));
 	}
 
-	/** Al morir (o quedar de fantasma) se pierden todos. */
+	/** Al morir (o quedar de fantasma) se pierden todos, también los amarillos. */
 	public static void quitar(PlayerEntity p) {
+		if (p.hasStatusEffect(StatusEffects.ABSORPTION)) {
+			p.removeStatusEffect(StatusEffects.ABSORPTION);
+		}
+		p.setAbsorptionAmount(0.0F);
 		EntityAttributeInstance a = p.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
 		if (a != null && a.getModifier(VIDA_EXTRA) != null) {
 			a.removeModifier(VIDA_EXTRA);
