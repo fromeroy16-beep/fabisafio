@@ -167,7 +167,7 @@ public final class ModoFantasma {
    }
 
    public static void reaplicarTodos(MinecraftServer server) {
-      for (ServerPlayerEntity p : new ArrayList(server.getPlayerManager().getPlayerList())) {
+      for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
          Datos.Jugador d = Datos.existente(p.getUuidAsString());
          if (d != null && d.fantasma) {
             aplicar(server, p, d);

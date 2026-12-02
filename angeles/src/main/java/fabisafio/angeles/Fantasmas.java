@@ -278,7 +278,7 @@ public final class Fantasmas {
       if (n % 20 == 0) {
          long ahora = System.currentTimeMillis();
 
-         for (ServerPlayerEntity p : new ArrayList(server.getPlayerManager().getPlayerList())) {
+         for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
             Datos.Jugador d = Datos.existente(p.getUuidAsString());
             if (d != null && d.fantasma) {
                if (ahora >= d.vueltaMs) {

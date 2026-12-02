@@ -357,7 +357,7 @@ public final class Comandos {
       MinecraftServer server = srv(c);
       int n = 0;
 
-      for (ServerPlayerEntity p : new ArrayList(server.getPlayerManager().getPlayerList())) {
+      for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
          Datos.Jugador d = Datos.existente(p.getUuidAsString());
          if (d != null && d.fantasma) {
             Fantasmas.volver(server, p, d, "lo trajo un admin");

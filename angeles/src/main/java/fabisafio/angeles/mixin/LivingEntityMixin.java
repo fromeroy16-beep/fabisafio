@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityMixin {
    @Inject(method = "canHit", at = @At("HEAD"), cancellable = true, require = 0)
    private void fabisafio$fantasmaNoSeGolpea(CallbackInfoReturnable<Boolean> cir) {
-      if (ModoFantasma.esFantasmaEquipo((Entity)this)) {
+      if (ModoFantasma.esFantasmaEquipo((Entity)(Object)this)) {
          cir.setReturnValue(false);
       }
    }
