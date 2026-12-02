@@ -1,0 +1,30 @@
+{
+  "salvado.epico": {
+    "subtitle": "subtitles.fabisafio_angeles.salvado.epico",
+    "sounds": [
+      {
+        "name": "fabisafio_angeles:salvado_epico",
+        "stream": false
+      }
+    ]
+  },
+  "salvado.leyenda": {
+    "subtitle": "subtitles.fabisafio_angeles.salvado.leyenda",
+    "sounds": [
+      {
+        "name": "fabisafio_angeles:salvado_leyenda",
+        "stream": false
+      }
+    ]
+  },
+  "muerte": {
+    "subtitle": "subtitles.fabisafio_angeles.muerte",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  }
+}
