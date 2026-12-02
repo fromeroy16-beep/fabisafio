@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_angeles",
+  "version": "${version}",
+  "name": "Fabisafio: ángeles (servidor)",
+  "description": "Lógica de ángeles de Fabisafio. Solo servidor.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["fabisafio.angeles.FabisafioAngeles"]
+  },
+  "mixins": ["fabisafio_angeles.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_angeles_vista",
+  "version": "${version}",
+  "name": "Fabisafio: ángeles (imagen y sonido)",
+  "description": "Pantallas, dibujos y sonidos de los ángeles de Fabisafio. Solo cliente.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["fabisafio.angeles.vista.FabisafioAngelesCliente"]
+  },
+  "mixins": ["fabisafio_angeles_vista.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

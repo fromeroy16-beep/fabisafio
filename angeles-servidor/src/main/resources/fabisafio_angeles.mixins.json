@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fabisafio.angeles.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ItemEntityMixin",
+    "ExperienceOrbEntityMixin",
+    "LivingEntityMixin",
+    "SleepManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
