@@ -24,6 +24,9 @@
     "UsarTotemAccess",
     "AngelesMuerteMixin",
     "ServerEntityManagerMixin",
-    "TotemAvisoMixin"
+    "TotemAvisoMixin",
+    "KeepAliveMixin",
+    "EsperaServidorMixin",
+    "EsperaClienteMixin"
   ]
 }
