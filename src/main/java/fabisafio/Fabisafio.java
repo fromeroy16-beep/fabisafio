@@ -122,6 +122,7 @@ public class Fabisafio implements ModInitializer {
 	}
 
 	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
+		Atajos.registrar(d);
 		d.register(CommandManager.literal("fabisafio")
 			.requires(s -> s.hasPermissionLevel(2))
 			.then(CommandManager.literal("skins").executes(c -> {
