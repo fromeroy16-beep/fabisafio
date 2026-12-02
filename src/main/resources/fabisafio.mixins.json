@@ -23,6 +23,7 @@
     "MobEntityMixin",
     "UsarTotemAccess",
     "AngelesMuerteMixin",
-    "ServerEntityManagerMixin"
+    "ServerEntityManagerMixin",
+    "TotemAvisoMixin"
   ]
 }
