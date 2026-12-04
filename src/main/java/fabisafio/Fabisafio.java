@@ -269,7 +269,8 @@ public class Fabisafio implements ModInitializer {
 			return;
 		}
 		Color color = Color.byIndex(m.color());
-		String titulo = limpio(m.titulo());
+		// el encabezado del anuncio es siempre el de la ruleta (el panel ya no deja cambiarlo)
+		String titulo = null;
 		String texto = limpio(m.mensaje());
 		String quien = jugador.getGameProfile().getName();
 

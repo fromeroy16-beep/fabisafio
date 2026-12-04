@@ -180,9 +180,11 @@ public class Formulario extends Screen {
 		titulo = new TextFieldWidget(textRenderer, ox + 32, oy + 86, 216, 12, Text.empty());
 		titulo.setMaxLength(MAX_TITULO);
 		titulo.setDrawsBackground(false);
-		titulo.setPlaceholder(Text.literal(color.nombre).withColor(Ui.TENUE));
-		titulo.setText(e.titulo);
-		titulo.setChangedListener(s -> e.titulo = s);
+		// el encabezado del anuncio es siempre el de la ruleta: se ve pero no se edita
+		titulo.setText(color.encabezado);
+		titulo.setEditable(false);
+		titulo.setFocusUnlocked(false);
+		titulo.setUneditableColor(Ui.GRIS);
 		addDrawableChild(titulo);
 
 		mensaje = new Caja(textRenderer, ox + 28, oy + 108, 222, 212);
@@ -237,13 +239,11 @@ public class Formulario extends Screen {
 		buscar.visible = false;
 		addSelectableChild(buscar);
 		popup = null;
-		setInitialFocus(titulo);
+		setInitialFocus(mensaje);
 	}
 
 	private void guardarCampos() {
-		if (titulo != null) {
-			e.titulo = titulo.getText();
-		}
+		e.titulo = "";
 		if (mensaje != null) {
 			e.mensaje = mensaje.getText();
 		}
@@ -441,11 +441,11 @@ public class Formulario extends Screen {
 				refrescarAviso(true);
 			});
 		}
-		Ui.rrb(c, x + 12, y + 24, 226, 20, 7, 0xFF0E0D0F, titulo != null && titulo.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
+		Ui.rrb(c, x + 12, y + 24, 226, 20, 7, 0xFF0E0D0F, Ui.LINEA);
+		Ui.candado(c, x + 227, y + 36, Ui.TENUE);
 		Ui.rrb(c, x + 12, y + 50, 226, 226, 7, 0xFF0E0D0F, mensaje != null && mensaje.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
 		String n = e.mensaje.length() + " / " + MAX_MENSAJE;
 		Ui.txd(c, n, x + 232, y + 269, e.mensaje.length() >= MAX_MENSAJE ? 0xFFE0606C : Ui.TENUE, Ui.CHICA);
-		zona(x + 12, y + 24, 226, 20, () -> enfocar(titulo));
 		zona(x + 12, y + 50, 226, 226, () -> enfocar(mensaje));
 	}
 
@@ -1500,7 +1500,6 @@ public class Formulario extends Screen {
 		e.mensaje = "";
 		e.elegidos.clear();
 		e.autoTexto = "";
-		titulo.setText("");
 		mensaje.setText("");
 		if (client != null) {
 			client.setScreen(null);

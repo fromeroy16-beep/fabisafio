@@ -64,6 +64,7 @@ public class PantallaMesa extends Screen {
 	private long animDur;
 	private long revelar;
 	private long bloqueo;
+	private boolean cerrarAlGirar;
 	private long golpe;
 	private boolean sonidoPendiente;
 	private long netoPendiente;
@@ -164,6 +165,8 @@ public class PantallaMesa extends Screen {
 				} else if (n > nPrevio) {
 					dur = 7000L;
 					netoPendiente = l(o, "recibido") - l(o, "apuesta");
+					// la apuesta entró: se cierra el menú para mirar la rueda en la mesa (el resultado llega sobre la barra de objetos)
+					cerrarAlGirar = true;
 				}
 				nPrevio = n;
 				// otro jugador está girando: las apuestas esperan a que termine
@@ -758,8 +761,14 @@ public class PantallaMesa extends Screen {
 			final int idx = i;
 			if (!ocupado()) {
 				botones.add(new Boton(x, y0, 56, 46, () -> {
+					// una sola zona a la vez: al tocar otra, la anterior se quita
+					for (int q = 0; q < zona.length; q++) {
+						if (q != idx) {
+							zona[q] = 0L;
+						}
+					}
 					long nuevo = Math.min(max(), zona[idx] + FICHAS[ficha]);
-					if (nuevo != zona[idx] && totalZonas() - zona[idx] + nuevo <= Math.max(dispo(), 0L)) {
+					if (nuevo != zona[idx] && nuevo <= Math.max(dispo(), 0L)) {
 						zona[idx] = nuevo;
 						ficha();
 					}
@@ -780,7 +789,7 @@ public class PantallaMesa extends Screen {
 			txt = neto > 0L ? "Ganaste +" + fmt(neto) : (neto == 0L ? "Recuperas lo apostado" : "Perdiste " + fmt(-neto));
 			col = neto > 0L ? VERDE : (neto == 0L ? GRIS : ROJO);
 		} else if (!animando) {
-			txt = "Toca una zona para apostar · clic derecho quita";
+			txt = "Una zona a la vez · clic derecho quita";
 		}
 		mensajeFila(g, txt, col);
 	}
@@ -952,7 +961,11 @@ public class PantallaMesa extends Screen {
 		if (boton == 0 && juego == JuegoMesa.COLOR && !ocupado() && !b(e, "girando") && !b(e, "op")) {
 			int c = MesaDibujo.colorEn(lx, ly);
 			if (c >= 0) {
-				if (apuesta < min() || apuesta > dispo()) {
+				JsonArray mis = a(e, "apuestas");
+				if (mis.size() > 0 && mis.get(0).getAsJsonObject().get("color").getAsInt() != c) {
+					poner("Solo un color a la vez: retira tu apuesta para cambiar", ROJO);
+					sonar(SoundEvents.ENTITY_VILLAGER_NO, 1.0F, 0.7F);
+				} else if (apuesta < min() || apuesta > dispo()) {
 					poner(apuesta <= 0L ? "Elige cuánto apostar con las fichas" : "No te alcanza", ROJO);
 					sonar(SoundEvents.ENTITY_VILLAGER_NO, 1.0F, 0.7F);
 				} else {
@@ -986,6 +999,11 @@ public class PantallaMesa extends Screen {
 
 	@Override
 	public void tick() {
+		if (cerrarAlGirar) {
+			cerrarAlGirar = false;
+			close();
+			return;
+		}
 		long t = ahora();
 		if (t >= revelar) {
 			saldoVis = l(e, "saldo");

@@ -52,7 +52,12 @@ final class JuegoColor extends Partida {
 			if (c < 0L || c >= 8L) {
 				return;
 			}
-			if (mias().size() >= MAX_APUESTAS) {
+			List<Saldos.ApuestaColor> previas = mias();
+			if (!previas.isEmpty() && previas.get(0).color() != (int) c) {
+				ses.aviso = "Solo un color a la vez: retira tu apuesta para cambiar";
+				return;
+			}
+			if (previas.size() >= MAX_APUESTAS) {
 				ses.aviso = "Máximo " + MAX_APUESTAS + " apuestas a la vez";
 				return;
 			}

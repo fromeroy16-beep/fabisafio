@@ -6,7 +6,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 /**
- * Dos dados. Se puede apostar a varias cosas a la vez: Bajo (2 a 6), Siete, Alto (8 a 12) y Dobles.
+ * Dos dados. Se apuesta a una sola cosa por tirada: Bajo (2 a 6), Siete, Alto (8 a 12) y Dobles.
  * Apuestas: [bajo, siete, alto, dobles].
  */
 final class JuegoDados extends Partida {
@@ -50,6 +50,16 @@ final class JuegoDados extends Partida {
 		}
 		if (total <= 0L) {
 			ses.aviso = "Elige a qué apostar";
+			return;
+		}
+		int zonas = 0;
+		for (long v : ap) {
+			if (v > 0L) {
+				zonas++;
+			}
+		}
+		if (zonas > 1) {
+			ses.aviso = "Solo una zona a la vez";
 			return;
 		}
 		if (!Apuestas.cobrar(ses, p, total)) {
