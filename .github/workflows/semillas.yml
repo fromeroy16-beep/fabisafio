@@ -1,0 +1,52 @@
+name: semillas
+on:
+  push:
+    branches: [semillas]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar y buscar
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/out
+          git clone -q --depth 1 https://github.com/Cubitect/cubiomes /tmp/cubiomes
+          git -C /tmp/cubiomes rev-parse HEAD > /tmp/out/cubiomes_rev.txt
+          C=/tmp/cubiomes
+          gcc -O3 -I$C -o buscar semillas/buscar.c $C/biomenoise.c $C/biomes.c $C/finders.c $C/generator.c $C/layers.c $C/noise.c $C/quadbase.c $C/util.c -lm 2>&1 | tee /tmp/out/compilacion.log
+          test -x buscar
+          NP=$(nproc)
+          T0=$(date +%s.%N); ./buscar 0 1 200000 260 400 50 > /dev/null 2>/tmp/out/bench.txt; T1=$(date +%s.%N)
+          RATE=$(awk -v a=$T0 -v b=$T1 'BEGIN{printf "%d", 200000/(b-a)}')
+          echo "nucleos=$NP semillas_por_segundo_por_nucleo=$RATE" | tee /tmp/out/estado.txt
+          N=$(awk -v r=$RATE 'BEGIN{printf "%d", r*200}')
+          [ "$N" -gt 1000000 ] || N=1000000
+          for cfg in "estricto 320 480 100" "medio 260 400 50" "suave 200 320 0"; do
+            set -- $cfg
+            for p in $(seq 0 $((NP-1))); do
+              ( timeout 300 ./buscar 0 $((1 + p*N)) $N $2 $3 $4 > /tmp/out/res_$1_$p.txt 2> /tmp/out/err_$1_$p.txt ) &
+            done
+            wait
+            echo "== $1 (A=$2 B=$3 erosion>=$4/1000) ==" | tee -a /tmp/out/resumen.txt
+            cat /tmp/out/err_$1_*.txt | tee -a /tmp/out/resumen.txt
+            cat /tmp/out/res_$1_*.txt | awk '{split($3,a,"="); print a[2], "'$1'", $0}' | sort -rn | head -25 | tee -a /tmp/out/resumen.txt
+          done
+          cat /tmp/out/res_*_*.txt | awk '{split($3,a,"="); print a[2], $2}' | sort -rn | awk '!v[$2]++' | head -8 > /tmp/out/mejores.txt
+          while read pr s; do ./buscar mapa $s 700 > /tmp/out/mapa_$s.txt; done < /tmp/out/mejores.txt
+          echo "listo ${GITHUB_SHA}" >> /tmp/out/estado.txt
+      - name: Registro
+        if: always()
+        shell: bash
+        run: |
+          cd /tmp/out
+          [ -f estado.txt ] || echo "fallo ${GITHUB_SHA}" > estado.txt
+          git init -q -b registro-semillas
+          git config user.name "fabisafio-ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A; git commit -q -m "semillas ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" registro-semillas
