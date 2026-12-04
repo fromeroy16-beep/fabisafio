@@ -1,0 +1,110 @@
+package fabisafio.economia;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.text.NumberFormat;
+import java.util.Locale;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+/** Arranque de la economía: monedas, cajero, saldo y comandos. */
+public final class Economia {
+	private Economia() {
+	}
+
+	public static String formato(long n) {
+		return NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-CL")).format(n);
+	}
+
+	public static void registrar() {
+		CajeroRed.registrarTipos();
+		Fabitas.registrar();
+		Cajero.registrar();
+		ServerPlayNetworking.registerGlobalReceiver(CajeroRed.AccionC2S.ID, (m, ctx) -> CajeroServidor.accion(ctx.player(), m));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Cuenta.enviar(handler.player));
+		ServerPlayerEvents.AFTER_RESPAWN.register((viejo, nuevo, vivo) -> Cuenta.enviar(nuevo));
+		CommandRegistrationCallback.EVENT.register((d, reg, env) -> comandos(d));
+	}
+
+	private static Text fabitas(long n) {
+		return Text.literal(formato(n) + (n == 1L ? " fabita" : " fabitas")).formatted(Formatting.GOLD);
+	}
+
+	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
+		d.register(CommandManager.literal("fabitas")
+			.executes(c -> {
+				ServerPlayerEntity yo = c.getSource().getPlayerOrThrow();
+				c.getSource().sendFeedback(() -> Text.literal("Tienes ").append(fabitas(Cuenta.saldo(yo))), false);
+				return 1;
+			})
+			.then(CommandManager.literal("ver").requires(s -> s.hasPermissionLevel(2))
+				.then(CommandManager.argument("jugador", EntityArgumentType.player()).executes(c -> {
+					ServerPlayerEntity j = EntityArgumentType.getPlayer(c, "jugador");
+					c.getSource().sendFeedback(() -> Text.literal(j.getName().getString() + " tiene ").append(fabitas(Cuenta.saldo(j))), false);
+					return 1;
+				})))
+			.then(CommandManager.literal("dar").requires(s -> s.hasPermissionLevel(2))
+				.then(CommandManager.argument("jugador", EntityArgumentType.player())
+					.then(CommandManager.argument("cantidad", LongArgumentType.longArg(1L, Fabitas.MAXIMO)).executes(Economia::dar))))
+			.then(CommandManager.literal("quitar").requires(s -> s.hasPermissionLevel(2))
+				.then(CommandManager.argument("jugador", EntityArgumentType.player())
+					.then(CommandManager.argument("cantidad", LongArgumentType.longArg(1L, Fabitas.MAXIMO)).executes(Economia::quitar)))));
+		d.register(CommandManager.literal("pagar")
+			.then(CommandManager.argument("jugador", EntityArgumentType.player())
+				.then(CommandManager.argument("cantidad", LongArgumentType.longArg(1L, Fabitas.MAXIMO)).executes(Economia::pagar))));
+	}
+
+	private static int dar(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity j = EntityArgumentType.getPlayer(c, "jugador");
+		long n = LongArgumentType.getLong(c, "cantidad");
+		if (!Cuenta.sumar(j, n)) {
+			c.getSource().sendError(Text.literal("El saldo de " + j.getName().getString() + " llegaría al tope"));
+			return 0;
+		}
+		j.sendMessage(Text.literal("+").append(fabitas(n)), true);
+		c.getSource().sendFeedback(() -> Text.literal("Diste ").append(fabitas(n)).append(" a " + j.getName().getString()), true);
+		return 1;
+	}
+
+	private static int quitar(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity j = EntityArgumentType.getPlayer(c, "jugador");
+		long n = Math.min(LongArgumentType.getLong(c, "cantidad"), Cuenta.saldo(j));
+		Cuenta.restar(j, n);
+		c.getSource().sendFeedback(() -> Text.literal("Quitaste ").append(fabitas(n)).append(" a " + j.getName().getString()), true);
+		return 1;
+	}
+
+	private static int pagar(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity yo = c.getSource().getPlayerOrThrow();
+		ServerPlayerEntity otro = EntityArgumentType.getPlayer(c, "jugador");
+		long n = LongArgumentType.getLong(c, "cantidad");
+		if (otro.getUuid().equals(yo.getUuid())) {
+			c.getSource().sendError(Text.literal("No puedes pagarte a ti"));
+			return 0;
+		}
+		if (Cuenta.saldo(yo) < n) {
+			c.getSource().sendError(Text.literal("Saldo insuficiente"));
+			return 0;
+		}
+		// primero se comprueba que el otro puede recibir; recién ahí se cobra
+		if (Cuenta.saldo(otro) + n > Fabitas.MAXIMO) {
+			c.getSource().sendError(Text.literal("El saldo de " + otro.getName().getString() + " llegaría al tope"));
+			return 0;
+		}
+		Cuenta.restar(yo, n);
+		Cuenta.sumar(otro, n);
+		c.getSource().sendFeedback(() -> Text.literal("Pagaste ").append(fabitas(n)).append(" a " + otro.getName().getString()), false);
+		otro.sendMessage(Text.literal(yo.getName().getString() + " te pagó ").append(fabitas(n)), false);
+		return 1;
+	}
+}

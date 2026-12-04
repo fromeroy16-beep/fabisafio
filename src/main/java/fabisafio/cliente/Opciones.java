@@ -14,6 +14,8 @@ public final class Opciones {
 	public static boolean ruletaHd = true;
 	/** false = no ver el baile del Momento Chamis (el mensaje y la misión salen igual). */
 	public static boolean verChamis = true;
+	/** false = no mostrar el saldo de fabitas arriba a la derecha. */
+	public static boolean verSaldo = true;
 
 	private Opciones() {
 	}
@@ -28,6 +30,7 @@ public final class Opciones {
 			p.load(r);
 			ruletaHd = !"simple".equals(p.getProperty("ruleta", "hd"));
 			verChamis = !"no".equals(p.getProperty("momento_chamis", "si"));
+			verSaldo = !"no".equals(p.getProperty("saldo", "si"));
 		} catch (IOException ignorado) {
 		}
 	}
@@ -36,6 +39,7 @@ public final class Opciones {
 		Properties p = new Properties();
 		p.setProperty("ruleta", ruletaHd ? "hd" : "simple");
 		p.setProperty("momento_chamis", verChamis ? "si" : "no");
+		p.setProperty("saldo", verSaldo ? "si" : "no");
 		try (Writer w = Files.newBufferedWriter(archivo())) {
 			p.store(w, "Fabisafio");
 		} catch (IOException ignorado) {

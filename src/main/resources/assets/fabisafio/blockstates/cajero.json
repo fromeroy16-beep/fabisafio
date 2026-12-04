@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,part=lower": {
+   "model": "fabisafio:block/cajero_lower"
+  },
+  "facing=north,part=upper": {
+   "model": "fabisafio:block/cajero_upper"
+  },
+  "facing=east,part=lower": {
+   "model": "fabisafio:block/cajero_lower",
+   "y": 90
+  },
+  "facing=east,part=upper": {
+   "model": "fabisafio:block/cajero_upper",
+   "y": 90
+  },
+  "facing=south,part=lower": {
+   "model": "fabisafio:block/cajero_lower",
+   "y": 180
+  },
+  "facing=south,part=upper": {
+   "model": "fabisafio:block/cajero_upper",
+   "y": 180
+  },
+  "facing=west,part=lower": {
+   "model": "fabisafio:block/cajero_lower",
+   "y": 270
+  },
+  "facing=west,part=upper": {
+   "model": "fabisafio:block/cajero_upper",
+   "y": 270
+  }
+ }
+}

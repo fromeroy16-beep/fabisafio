@@ -56,6 +56,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
 		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Cajero.BLOQUE, RenderLayer.getCutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
@@ -87,6 +88,7 @@ public class FabisafioCliente implements ClientModInitializer {
 				}
 			}
 		});
+		fabisafio.cliente.economia.CajeroCliente.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisS2C.ID, (p, ctx) -> MomentoCliente.recibir(p));
 		ClientPlayNetworking.registerGlobalReceiver(BaileS2C.ID, (p, ctx) -> Baile.empezar(p));
 		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));
@@ -101,6 +103,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			MomentoCliente.salir();
 			MuerteCliente.salir();
 			Recursos.activosCliente = Set.of();
+			fabisafio.cliente.economia.CajeroCliente.saldo = 0L;
 		});
 
 		HudRenderCallback.EVENT.register((ctx, tick) -> {
@@ -112,6 +115,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			RuletaSimple.dibujar(ctx);
 			AvisoHud.render(ctx);
 			MomentoCliente.dibujarContador(ctx);
+			fabisafio.cliente.economia.CajeroHud.dibujar(ctx);
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(c -> {

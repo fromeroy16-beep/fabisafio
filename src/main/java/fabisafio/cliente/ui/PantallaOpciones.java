@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 
 /** Tecla R para quien no es operador: solo cómo ver la ruleta. */
 public class PantallaOpciones extends Screen {
-	private static final int W = 220, H = 140;
+	private static final int W = 220, H = 184;
 	private final Screen padre;
 	private int ox, oy;
 
@@ -61,6 +61,9 @@ public class PantallaOpciones extends Screen {
 		Ui.etiqueta(c, "MOMENTO CHAMIS", ox + 14, oy + 92);
 		Ui.chip(c, mx, my, ox + 14, oy + 102, bw, 22, "Ver", Opciones.verChamis, 0xF538E6);
 		Ui.chip(c, mx, my, ox + 20 + bw, oy + 102, bw, 22, "No ver", !Opciones.verChamis, 0xF538E6);
+		Ui.etiqueta(c, "SALDO", ox + 14, oy + 136);
+		Ui.chip(c, mx, my, ox + 14, oy + 146, bw, 22, "Ver", Opciones.verSaldo, 0xF2B83A);
+		Ui.chip(c, mx, my, ox + 20 + bw, oy + 146, bw, 22, "No ver", !Opciones.verSaldo, 0xF2B83A);
 		super.render(c, mx, my, d);
 	}
 
@@ -88,6 +91,16 @@ public class PantallaOpciones extends Screen {
 			if (Baile.activo()) {
 				Baile.parar();
 			}
+			return true;
+		}
+		if (b == 0 && Ui.sobre(mx, my, ox + 14, oy + 146, bw, 22)) {
+			Opciones.verSaldo = true;
+			Opciones.guardar();
+			return true;
+		}
+		if (b == 0 && Ui.sobre(mx, my, ox + 20 + bw, oy + 146, bw, 22)) {
+			Opciones.verSaldo = false;
+			Opciones.guardar();
 			return true;
 		}
 		if (b == 0 && !Ui.sobre(mx, my, ox, oy, W, H)) {

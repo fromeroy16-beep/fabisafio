@@ -58,6 +58,7 @@ public class Fabisafio implements ModInitializer {
 		Pilar.registrar();
 		Aurorita.registrar();
 		fabisafio.corazones.Corazones.registrar();
+		fabisafio.economia.Economia.registrar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(VidaC2S.ID, (m, ctx) -> {

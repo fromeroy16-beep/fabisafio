@@ -20,5 +20,9 @@
   "item.fabisafio.aurorita_boots": "Aurorita Boots",
   "item.fabisafio.corazon_rojo": "Red Heart",
   "item.fabisafio.corazon_absorcion": "Absorption Heart",
-  "item.fabisafio.corazon_ecuador": "Ecuador Heart"
+  "item.fabisafio.corazon_ecuador": "Ecuador Heart",
+  "item.fabisafio.fabita_1": "Fabita (1)",
+  "item.fabisafio.fabita_10": "Fabita (10)",
+  "item.fabisafio.fabita_100": "Fabita (100)",
+  "block.fabisafio.cajero": "Teller"
 }
