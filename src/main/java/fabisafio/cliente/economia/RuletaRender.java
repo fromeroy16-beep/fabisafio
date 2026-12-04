@@ -80,6 +80,10 @@ public class RuletaRender implements BlockEntityRenderer<RuletaBE> {
 		float cas = (float) (Math.PI * 2.0 / n);
 		int idx = be.casilla;
 		float t = (float) (w.getTime() - be.inicio) + parcial;
+		// el reloj del cliente puede ir un poco atrasado respecto al del servidor: el giro nuevo empieza desde el principio, no ya terminado
+		if (t < 0.0F && t > -60.0F) {
+			t = 0.0F;
+		}
 		float p = Math.max(0.0F, Math.min(1.0F, t / RuletaBE.DURACION));
 		boolean hayGiro = idx >= 0 && idx < n;
 		boolean girando = hayGiro && t >= 0.0F && t < RuletaBE.DURACION;
