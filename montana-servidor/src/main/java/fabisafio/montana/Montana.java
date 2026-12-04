@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -15,7 +16,9 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
@@ -51,6 +54,8 @@ public final class Montana {
 	public static volatile boolean activa;
 	/** Y del suelo de la montaña en este mundo (se calcula una vez al abrirlo). */
 	public static volatile int baseY = Integer.MIN_VALUE;
+	/** Cuántos mobs hostiles se frenaron desde que arrancó el servidor (para comprobar que la regla funciona con /montana). */
+	public static volatile int frenados;
 
 	private static final Logger LOG = LoggerFactory.getLogger("fabisafio_montana");
 
@@ -67,10 +72,20 @@ public final class Montana {
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION,
 			RegistryKey.of(RegistryKeys.PLACED_FEATURE, id()));
 		PlayerBlockBreakEvents.BEFORE.register((w, p, pos, estado, be) -> !(protegido(w, pos) && !puedeEditar(p)));
+		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
+			CommandManager.literal("montana").requires(f -> f.hasPermissionLevel(2)).executes(c -> {
+				String texto = !activa
+					? "Montaña: este mundo no la tiene (sin protección ni regla de mobs)"
+					: "Montaña: activa. Suelo en Y=" + baseY + ". Protegida hasta " + PROTEGIDO + " bloques del centro; sin aparición natural de hostiles hasta "
+						+ RADIO + " bloques (desde Y=" + (baseY - 6) + "). Mobs frenados desde que arrancó el servidor: " + frenados;
+				c.getSource().sendFeedback(() -> Text.literal(texto), false);
+				return 1;
+			})));
 		ServerLifecycleEvents.SERVER_STARTED.register(Montana::alIniciar);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			activa = false;
 			baseY = Integer.MIN_VALUE;
+			frenados = 0;
 		});
 	}
 
@@ -130,6 +145,7 @@ public final class Montana {
 			if (Files.exists(marca)) {
 				baseY = base(w);
 				activa = true;
+				LOG.info("[montana] activa: suelo en Y={}, protegida hasta {} bloques, sin aparición natural de hostiles hasta {}", baseY, PROTEGIDO, RADIO);
 				return;
 			}
 			MontanaDatos d = MontanaDatos.get();

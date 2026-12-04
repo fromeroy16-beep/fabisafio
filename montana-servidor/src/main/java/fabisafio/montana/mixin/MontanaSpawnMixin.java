@@ -19,6 +19,7 @@ public abstract class MontanaSpawnMixin {
 	@Inject(method = "isValidSpawn", at = @At("HEAD"), cancellable = true, require = 0)
 	private static void fabisafio$montana(ServerWorld w, MobEntity mob, double distancia, CallbackInfoReturnable<Boolean> cir) {
 		if (mob.getType().getSpawnGroup() == SpawnGroup.MONSTER && Montana.sinSpawnNatural(w, mob.getBlockPos())) {
+			Montana.frenados++;
 			cir.setReturnValue(false);
 		}
 	}
