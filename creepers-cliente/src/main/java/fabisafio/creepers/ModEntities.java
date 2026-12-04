@@ -41,7 +41,7 @@ public class ModEntities {
 	public static EntityType<RacimoCreeperEntity> RACIMO;
 	public static Item RACIMO_HUEVO;
 
-	private static Item huevo(String nombre, EntityType<?> tipo, int color1, int color2) {
+	private static Item huevo(String nombre, EntityType<? extends net.minecraft.entity.mob.MobEntity> tipo, int color1, int color2) {
 		return Registry.register(
 			Registries.ITEM,
 			Identifier.of("fabisafio_creepers", nombre + "_spawn_egg"),
