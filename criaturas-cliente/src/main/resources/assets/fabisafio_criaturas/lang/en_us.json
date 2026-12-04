@@ -1,0 +1,23 @@
+{
+  "entity.fabisafio_criaturas.saltarina": "Jumping Spider",
+  "item.fabisafio_criaturas.saltarina_spawn_egg": "Jumping Spider Spawn Egg",
+  "entity.fabisafio_criaturas.escorpion": "Scorpion",
+  "item.fabisafio_criaturas.escorpion_spawn_egg": "Scorpion Spawn Egg",
+  "entity.fabisafio_criaturas.escarabajo": "Beetle",
+  "item.fabisafio_criaturas.escarabajo_spawn_egg": "Beetle Spawn Egg",
+  "entity.fabisafio_criaturas.flashbang": "Flashbang",
+  "item.fabisafio_criaturas.flashbang_spawn_egg": "Flashbang Spawn Egg",
+  "subtitles.fabisafio_criaturas.flashbang.bang": "Flashbang: bang",
+  "subtitles.fabisafio_criaturas.flashbang.tinnitus": "Ringing in the ears",
+  "entity.fabisafio_criaturas.ciempies": "Centipede",
+  "item.fabisafio_criaturas.ciempies_spawn_egg": "Centipede Spawn Egg",
+  "entity.fabisafio_criaturas.medusa": "Jellyfish",
+  "item.fabisafio_criaturas.medusa_spawn_egg": "Jellyfish Spawn Egg",
+  "entity.fabisafio_criaturas.fantasma": "Ghost",
+  "item.fabisafio_criaturas.fantasma_spawn_egg": "Ghost Spawn Egg",
+  "entity.fabisafio_criaturas.lanzahuesos": "Bone Thrower",
+  "item.fabisafio_criaturas.lanzahuesos_spawn_egg": "Bone Thrower Spawn Egg",
+  "entity.fabisafio_criaturas.hueso": "Thrown Bone",
+  "entity.fabisafio_criaturas.encadenado": "Chained Knight",
+  "item.fabisafio_criaturas.encadenado_spawn_egg": "Chained Knight Spawn Egg"
+}

@@ -1,0 +1,23 @@
+{
+  "entity.fabisafio_criaturas.saltarina": "Araña Saltarina",
+  "item.fabisafio_criaturas.saltarina_spawn_egg": "Huevo de Araña Saltarina",
+  "entity.fabisafio_criaturas.escorpion": "Escorpión",
+  "item.fabisafio_criaturas.escorpion_spawn_egg": "Huevo de Escorpión",
+  "entity.fabisafio_criaturas.escarabajo": "Escarabajo",
+  "item.fabisafio_criaturas.escarabajo_spawn_egg": "Huevo de Escarabajo",
+  "entity.fabisafio_criaturas.flashbang": "Flashbang",
+  "item.fabisafio_criaturas.flashbang_spawn_egg": "Generar Flashbang",
+  "subtitles.fabisafio_criaturas.flashbang.bang": "Flashbang: estallido",
+  "subtitles.fabisafio_criaturas.flashbang.tinnitus": "Pitido en los oídos",
+  "entity.fabisafio_criaturas.ciempies": "Ciempiés",
+  "item.fabisafio_criaturas.ciempies_spawn_egg": "Huevo de Ciempiés",
+  "entity.fabisafio_criaturas.medusa": "Medusa",
+  "item.fabisafio_criaturas.medusa_spawn_egg": "Huevo de Medusa",
+  "entity.fabisafio_criaturas.fantasma": "Fantasma",
+  "item.fabisafio_criaturas.fantasma_spawn_egg": "Huevo de Fantasma",
+  "entity.fabisafio_criaturas.lanzahuesos": "Lanzahuesos",
+  "item.fabisafio_criaturas.lanzahuesos_spawn_egg": "Huevo de Lanzahuesos",
+  "entity.fabisafio_criaturas.hueso": "Hueso lanzado",
+  "entity.fabisafio_criaturas.encadenado": "Encadenado",
+  "item.fabisafio_criaturas.encadenado_spawn_egg": "Huevo de Encadenado"
+}

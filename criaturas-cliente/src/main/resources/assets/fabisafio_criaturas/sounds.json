@@ -1,0 +1,4 @@
+{
+  "flashbang.bang": { "subtitle": "subtitles.fabisafio_criaturas.flashbang.bang", "sounds": [ { "name": "fabisafio_criaturas:bang", "stream": false } ] },
+  "flashbang.tinnitus": { "subtitle": "subtitles.fabisafio_criaturas.flashbang.tinnitus", "sounds": [ { "name": "fabisafio_criaturas:tinnitus", "stream": false } ] }
+}
