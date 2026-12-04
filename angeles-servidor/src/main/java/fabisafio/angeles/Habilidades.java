@@ -21,6 +21,11 @@ import net.minecraft.server.MinecraftServer;
 
 public final class Habilidades {
    private static final Map<UUID, Long> BENDECIDO = new HashMap<>();
+   /** Cuánto hay que mantener el clic derecho para soltar el ancla (así no se suelta por pulsar sin querer). */
+   public static final int SOLTAR_SEG = 2;
+   private static final Map<UUID, long[]> SOLTANDO = new HashMap<>();
+   /** Lo que hace la bendición (clic izquierdo); es el mismo texto que se muestra al jugador. */
+   public static final String BENDICION_TXT = "Resistencia I y Regeneración II durante 5 s al jugador al que apuntas";
 
    private Habilidades() {
    }
@@ -111,13 +116,14 @@ public final class Habilidades {
          return false;
       }
 
-      if (obj == null) {
-         Red.aviso(g, d.anclaA != null ? "Ancla en " + d.anclaNombre + ". Apunta a otro para cambiarla" : "Apunta a un jugador", Formatting.RED);
+      if (d.anclaA != null) {
+         Red.aviso(g, "Ya estás anclado a " + d.anclaNombre + ". Mantén clic derecho " + SOLTAR_SEG + " s para soltarlo", Formatting.RED);
          return false;
       }
 
-      if (obj.getUuidAsString().equals(d.anclaA)) {
-         return soltar(g);
+      if (obj == null) {
+         Red.aviso(g, "Apunta a un jugador", Formatting.RED);
+         return false;
       }
 
       d.anclaA = obj.getUuidAsString();
@@ -131,7 +137,35 @@ public final class Habilidades {
       return true;
    }
 
+   /**
+    * El cliente avisa en cada tick mientras mantiene el clic derecho. Solo se suelta el ancla si el aviso llega seguido
+    * durante {@link #SOLTAR_SEG} segundos; un clic suelto o pulsar muchas veces no hace nada.
+    */
+   public static void mantenerSoltar(ServerPlayerEntity g) {
+      Datos.Jugador d = Datos.de(g);
+      UUID u = g.getUuid();
+      if (!d.fantasma || d.anclaA == null) {
+         SOLTANDO.remove(u);
+         return;
+      }
+
+      long ahora = System.currentTimeMillis();
+      long[] t = SOLTANDO.get(u);
+      if (t == null || ahora - t[1] > 400L) {
+         t = new long[]{ahora, ahora};
+         SOLTANDO.put(u, t);
+      } else {
+         t[1] = ahora;
+      }
+
+      if (ahora - t[0] >= SOLTAR_SEG * 1000L - 100L) {
+         SOLTANDO.remove(u);
+         soltar(g);
+      }
+   }
+
    public static boolean soltar(ServerPlayerEntity g) {
+      SOLTANDO.remove(g.getUuid());
       Datos.Jugador d = Datos.de(g);
       if (d.anclaA == null) {
          Red.aviso(g, "No tienes el ancla puesta.", Formatting.RED);

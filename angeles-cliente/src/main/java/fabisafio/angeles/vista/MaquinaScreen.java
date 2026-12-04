@@ -1,5 +1,6 @@
 package fabisafio.angeles.vista;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -315,9 +316,9 @@ public class MaquinaScreen extends Screen {
       this.moverPalanca(dt);
       long ms = System.currentTimeMillis();
       this.renderBackground(g, mx, my, delta);
-      this.k = Math.min(Math.min(this.width / 250.0, this.height / 266.0), 2.5);
-      this.ox = (this.width - 250.0 * this.k) / 2.0;
-      this.oy = (this.height - 266.0 * this.k) / 2.0;
+      this.k = Math.min(Math.min(this.width / 2.0 / 300.0, this.height / 2.0 / 134.0), 2.5);
+      this.ox = this.width / 2.0 - 107.0 * this.k;
+      this.oy = this.height / 2.0 - 106.0 * this.k;
       double vx = (mx - this.ox) / this.k;
       double vy = (my - this.oy) / this.k;
       AngelVista fin = this.estado >= 2 ? CatalogoCliente.porIdx(this.resIdx) : null;
@@ -325,14 +326,18 @@ public class MaquinaScreen extends Screen {
       m.push();
       m.translate((float)this.ox, (float)this.oy, 0.0F);
       m.scale((float)this.k, (float)this.k, 1.0F);
-      this.texto(g, "MÁQUINA DE ÁNGEL", 125.0, 14.0, 1.5, -11174, 230);
-      this.texto(g, this.subtitulo(), 125.0, 30.0, 1.0, this.demo ? -24243 : -2827538, 236);
+      this.texto(g, "MÁQUINA DE ÁNGEL", 107.0, 8.0, 1.5, -11174, 180);
+      this.texto(g, this.subtitulo(), 107.0, 26.0, 1.0, this.demo ? -24243 : -2827538, 184);
       this.rodillo(g, ms, fin);
       this.dibujarPalanca(g, sobrePalanca(vx, vy) && this.puedeGirarAhora());
       this.resultadoTexto(g, ms, fin);
+      this.panelInfo(g, this.estado == 3 ? fin : null);
       String tecla = FabisafioAngelesCliente.nombreTecla(FabisafioAngelesCliente.teclaMaquina);
-      String pista = this.puedeGirarAhora() ? "Tira de la palanca (o pulsa Intro) · Esc o [" + tecla + "] para cerrar" : "Esc o [" + tecla + "] para cerrar";
-      this.texto(g, pista, 125.0, 258.0, 0.85, -4669738, 240);
+      if (this.puedeGirarAhora()) {
+         this.texto(g, "Tira de la palanca (o pulsa Intro)", 107.0, 218.0, 0.9, -4669738, 190);
+      }
+
+      this.texto(g, "Esc o [" + tecla + "] para cerrar", 107.0, 229.0, 0.9, -4669738, 190);
       m.pop();
    }
 
@@ -475,38 +480,137 @@ public class MaquinaScreen extends Screen {
    }
 
    private void resultadoTexto(DrawContext g, long ms, AngelVista fin) {
-      int yb = 178;
+      int yb = 177;
       if (this.estado == 3 && fin != null) {
          int rc = 0xFF000000 | fin.rarezaColor;
-         this.texto(g, fin.nombreCompleto(), 125.0, yb, 1.5, rc, 234);
-         this.texto(
-            g, fin.rarezaNombre + " · " + fin.familia() + (this.resPct > 0 ? "  (Guardián " + this.resPct + " %)" : ""), 125.0, yb + 16, 1.0, -1906956, 234
-         );
-         String desc = fin.habilidad + ": " + fin.detalle;
-         List<OrderedText> lineas = this.textRenderer.wrapLines(Text.literal(desc), 226);
-
-         for (int i = 0; i < Math.min(4, lineas.size()); i++) {
-            OrderedText l = lineas.get(i);
-            g.drawText(this.textRenderer, l, (250 - this.textRenderer.getWidth(l)) / 2, yb + 31 + i * 10, -2564882, true);
+         this.texto(g, fin.nombreCompleto(), 107.0, yb, 1.4, rc, 184);
+         this.texto(g, fin.rarezaNombre + " · " + fin.familia(), 107.0, yb + 16, 1.0, -1906956, 184);
+         if (this.resPct > 0) {
+            this.texto(g, "Tenías " + this.resPct + " % de Guardián", 107.0, yb + 28, 0.9, -6643528, 184);
          }
       } else if (this.estado != 1 && this.estado != 2) {
          boolean listo = this.demo || EstadoCliente.puedeGirar();
          if (listo) {
-            this.texto(g, "Baja la palanca", 125.0, yb, 1.0, -1, 234);
+            this.texto(g, "Baja la palanca", 107.0, yb, 1.0, -1, 184);
             if (!this.demo && EstadoCliente.ultimo != null) {
-               this.texto(g, "Guardián: " + EstadoCliente.ultimo.pctGuardian() + " %", 125.0, yb + 15, 1.0, -2827538, 234);
+               this.texto(g, "Guardián: " + EstadoCliente.ultimo.pctGuardian() + " %", 107.0, yb + 15, 1.0, -2827538, 184);
             }
          } else {
-            this.texto(g, "Aquí girarás cuando mueras", 125.0, yb, 1.0, -1, 234);
+            this.texto(g, "Aquí girarás cuando mueras", 107.0, yb, 1.0, -1, 184);
          }
 
          if (!this.mensaje.isEmpty()) {
-            this.texto(g, this.mensaje, 125.0, yb + 50, 1.0, -34182, 234);
+            this.texto(g, this.mensaje, 107.0, yb + 30, 1.0, -34182, 184);
          }
       } else {
          String puntos = ".".repeat((int)(ms / 300L % 4L));
-         this.texto(g, "Girando" + puntos, 125.0, yb + 4, 1.3, -11174, 234);
+         this.texto(g, "Girando" + puntos, 107.0, yb + 4, 1.3, -11174, 184);
       }
+   }
+
+   /** Una parte del panel de la derecha: un título de color y su texto. */
+   private record Seccion(String titulo, int colorTitulo, String texto, int colorTexto) {
+   }
+
+   private static String bendicion() {
+      EstadoPayload e = EstadoCliente.ultimo;
+      return e == null ? "" : e.bendicion();
+   }
+
+   /** Panel de información, a la derecha de la máquina. Sin ángel explica cómo funciona; con ángel, qué hace el suyo. */
+   private void panelInfo(DrawContext g, AngelVista fin) {
+      int x0 = 204;
+      int y0 = 8;
+      int w = 200;
+      int h = 200;
+      int ocre = -11174;
+      int gris = -2564882;
+      List<Seccion> sec = new ArrayList<>();
+      int borde = -11907222;
+      if (fin != null) {
+         int rc = 0xFF000000 | fin.rarezaColor;
+         borde = rc;
+         if (!fin.resumen.isEmpty()) {
+            sec.add(new Seccion(null, 0, fin.resumen, -1));
+         }
+
+         if (fin.guardian) {
+            sec.add(new Seccion("AL SALVAR UNA VIDA", rc, fin.detalle, gris));
+         } else {
+            sec.add(new Seccion("HABILIDAD · " + fin.habilidad, rc, fin.detalle, gris));
+         }
+
+         String bend = bendicion();
+         if (!bend.isEmpty()) {
+            sec.add(new Seccion("BENDICIÓN · clic izquierdo", rc, bend, gris));
+         }
+
+         if (!fin.uso.isEmpty()) {
+            sec.add(new Seccion("CÓMO SE USA", rc, fin.uso, -6643528));
+         }
+      } else {
+         boolean fantasma = EstadoCliente.fantasma();
+         sec.add(new Seccion(null, 0, fantasma ? "Al girar la máquina te toca un ángel." : "Cuando mueras serás fantasma y podrás girar la máquina para ganar un ángel.", -1));
+         sec.add(new Seccion("GUARDIÁN", ocre, "Puede salvar una vida anclando a un jugador.", gris));
+         sec.add(new Seccion("AYUDANTE", ocre, "Ayuda a los vivos con una habilidad especial.", gris));
+         String bend = bendicion();
+         if (!bend.isEmpty()) {
+            sec.add(new Seccion("BENDICIÓN · clic izquierdo", ocre, bend, gris));
+         }
+      }
+
+      this.panel(g, x0, y0, w, h, borde, sec);
+   }
+
+   private void panel(DrawContext g, int x0, int y0, int w, int h, int borde, List<Seccion> sec) {
+      g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1, borde);
+      g.fill(x0, y0, x0 + w, y0 + h, -535817178);
+      int pad = 8;
+      double esc = 1.0;
+      List<List<OrderedText>> cuerpos = new ArrayList<>();
+      double alto = 0.0;
+
+      for (int pasada = 0; pasada < 2; pasada++) {
+         cuerpos.clear();
+         alto = 0.0;
+         int ancho = (int)((w - 2 * pad) / esc);
+
+         for (Seccion s : sec) {
+            List<OrderedText> l = this.textRenderer.wrapLines(Text.literal(s.texto()), ancho);
+            cuerpos.add(l);
+            alto += (s.titulo() == null ? 0 : 11) + l.size() * 10 + 7;
+         }
+
+         double libre = h - 2 * pad;
+         if (alto * esc <= libre || pasada == 1) {
+            break;
+         }
+
+         esc = Math.max(0.65, libre / alto);
+      }
+
+      MatrixStack m = g.getMatrices();
+      m.push();
+      m.translate((float)(x0 + pad), (float)(y0 + pad), 0.0F);
+      m.scale((float)esc, (float)esc, 1.0F);
+      int y = 0;
+
+      for (int i = 0; i < sec.size(); i++) {
+         Seccion s = sec.get(i);
+         if (s.titulo() != null) {
+            g.drawText(this.textRenderer, s.titulo(), 0, y, s.colorTitulo(), true);
+            y += 11;
+         }
+
+         for (OrderedText l : cuerpos.get(i)) {
+            g.drawText(this.textRenderer, l, 0, y, s.colorTexto(), true);
+            y += 10;
+         }
+
+         y += 7;
+      }
+
+      m.pop();
    }
 
    public boolean mouseClicked(double mx, double my, int boton) {

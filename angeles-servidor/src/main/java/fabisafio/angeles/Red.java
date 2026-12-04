@@ -59,7 +59,8 @@ public final class Red {
             seg,
             cb,
             ch,
-            d.anclaA != null ? d.anclaNombre : ""
+            d.anclaA != null ? d.anclaNombre : "",
+            Habilidades.BENDICION_TXT
          )
       );
    }

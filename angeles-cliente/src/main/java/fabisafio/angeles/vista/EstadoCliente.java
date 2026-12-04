@@ -13,6 +13,8 @@ public final class EstadoCliente {
    static int cdHabMax;
    static boolean abrirMaquina;
    static MaquinaPayload resultadoPendiente;
+   /** Vida y efectos del jugador al que apunta el fantasma (null si no apunta a nadie). */
+   static ObjetivoPayload objetivo;
 
    private EstadoCliente() {
    }
@@ -20,6 +22,7 @@ public final class EstadoCliente {
    public static void init() {
       ClientPlayNetworking.registerGlobalReceiver(EstadoPayload.ID, (p, ctx) -> ctx.client().execute(() -> recibir(p)));
       ClientPlayNetworking.registerGlobalReceiver(InfoPayload.ID, (p, ctx) -> ctx.client().execute(() -> CatalogoCliente.guardar(p)));
+      ClientPlayNetworking.registerGlobalReceiver(ObjetivoPayload.ID, (p, ctx) -> ctx.client().execute(() -> objetivo = p.hay() ? p : null));
       ClientPlayNetworking.registerGlobalReceiver(MaquinaPayload.ID, (p, ctx) -> ctx.client().execute(() -> maquina(p)));
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(h, c) -> reiniciar());
    }
@@ -31,6 +34,7 @@ public final class EstadoCliente {
       esperaTotal = 0;
       abrirMaquina = false;
       resultadoPendiente = null;
+      objetivo = null;
       CatalogoCliente.limpiar();
       MaquinaScreen.animando = false;
    }
@@ -39,6 +43,10 @@ public final class EstadoCliente {
       EstadoPayload antes = ultimo;
       ultimo = p;
       recibidoMs = System.currentTimeMillis();
+      if (!p.fantasma()) {
+         objetivo = null;
+      }
+
       if (p.fantasma()) {
          if (antes == null || !antes.fantasma()) {
             esperaTotal = 0;
@@ -75,6 +83,11 @@ public final class EstadoCliente {
 
    public static boolean fantasma() {
       return activo() && ultimo.fantasma();
+   }
+
+   /** Es fantasma y tiene un jugador anclado. */
+   public static boolean tieneAncla() {
+      return fantasma() && ultimo.tieneAncla();
    }
 
    public static boolean puedeGirar() {

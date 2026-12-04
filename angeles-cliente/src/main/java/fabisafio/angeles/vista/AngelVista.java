@@ -13,6 +13,8 @@ final class AngelVista {
 	final String detalle;
 	final String titulo;
 	final String efecto;
+	final String resumen;
+	final String uso;
 
 	AngelVista(InfoPayload p) {
 		this.idx = p.idx();
@@ -26,6 +28,8 @@ final class AngelVista {
 		this.detalle = p.detalle();
 		this.titulo = p.titulo();
 		this.efecto = p.efecto();
+		this.resumen = p.resumen();
+		this.uso = p.uso();
 	}
 
 	String nombreCompleto() {

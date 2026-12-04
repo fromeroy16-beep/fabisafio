@@ -74,7 +74,7 @@ public final class Fantasmas {
                }
                break;
             case 3:
-               Habilidades.soltar(p);
+               Habilidades.mantenerSoltar(p);
                break;
             default:
                Red.estado(p);
@@ -273,6 +273,7 @@ public final class Fantasmas {
       int n = server.getTicks();
       if (n % 5 == 0) {
          Salvado.muestrear(server);
+         Objetivo.tick(server);
       }
 
       if (n % 20 == 0) {

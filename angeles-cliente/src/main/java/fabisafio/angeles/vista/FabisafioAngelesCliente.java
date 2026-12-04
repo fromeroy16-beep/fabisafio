@@ -17,12 +17,17 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class FabisafioAngelesCliente implements ClientModInitializer {
    public static final Logger LOG = LoggerFactory.getLogger("fabisafio_angeles_vista");
    static KeyBinding teclaMaquina;
+   /** Ticks que lleva el jugador manteniendo el clic derecho para soltar el ancla (hay que llegar a SOLTAR_TICKS). */
+   static int holdTicks;
+   static final int SOLTAR_TICKS = 40;
+   private static boolean armado;
 
    public void onInitializeClient() {
       PayloadTypeRegistry.playS2C().register(EstadoPayload.ID, EstadoPayload.CODEC);
@@ -30,6 +35,7 @@ public class FabisafioAngelesCliente implements ClientModInitializer {
       PayloadTypeRegistry.playS2C().register(MaquinaPayload.ID, MaquinaPayload.CODEC);
       PayloadTypeRegistry.playS2C().register(SalvadoPayload.ID, SalvadoPayload.CODEC);
       PayloadTypeRegistry.playS2C().register(MuertePayload.ID, MuertePayload.CODEC);
+      PayloadTypeRegistry.playS2C().register(ObjetivoPayload.ID, ObjetivoPayload.CODEC);
       PayloadTypeRegistry.playC2S().register(AccionPayload.ID, AccionPayload.CODEC);
       ConfigCliente.init();
       EstadoCliente.init();
@@ -64,7 +70,27 @@ public class FabisafioAngelesCliente implements ClientModInitializer {
       }
    }
 
+   /** Si el botón de usar (clic derecho) está físicamente pulsado ahora, aunque el juego ya lo haya soltado por dentro. */
+   private static boolean botonUsoPulsado(MinecraftClient mc) {
+      try {
+         InputUtil.Key k = KeyBindingHelper.getBoundKeyOf(mc.options.useKey);
+         long ventana = mc.getWindow().getHandle();
+         if (k.getCategory() == InputUtil.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(ventana, k.getCode()) == GLFW.GLFW_PRESS;
+         }
+
+         return InputUtil.isKeyPressed(ventana, k.getCode());
+      } catch (Throwable t) {
+         return false;
+      }
+   }
+
    private static void clics(MinecraftClient mc) {
+      if (!(mc.player != null && mc.currentScreen == null && EstadoCliente.fantasma())) {
+         holdTicks = 0;
+         armado = false;
+      }
+
       if (mc.player != null && mc.currentScreen == null && EstadoCliente.fantasma()) {
          boolean izq = false;
          boolean der = false;
@@ -79,12 +105,32 @@ public class FabisafioAngelesCliente implements ClientModInitializer {
 
          mc.options.attackKey.setPressed(false);
          mc.options.useKey.setPressed(false);
+         boolean fisico = botonUsoPulsado(mc);
+         boolean ancla = EstadoCliente.tieneAncla();
+         if (!fisico) {
+            armado = false;
+         }
+
          if (izq) {
             enviar(1);
          }
 
          if (der) {
-            enviar(2);
+            if (ancla) {
+               // Con el ancla puesta, pulsar no hace nada: hay que mantener. Cada pulsación nueva empieza la cuenta de cero.
+               armado = fisico;
+               holdTicks = 0;
+            } else {
+               armado = false;
+               enviar(2);
+            }
+         }
+
+         if (ancla && armado && fisico) {
+            holdTicks++;
+            enviar(3);
+         } else {
+            holdTicks = 0;
          }
       }
    }

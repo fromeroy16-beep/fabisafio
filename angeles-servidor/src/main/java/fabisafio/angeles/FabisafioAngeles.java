@@ -16,6 +16,7 @@ public class FabisafioAngeles implements ModInitializer {
       PayloadTypeRegistry.playS2C().register(MaquinaPayload.ID, MaquinaPayload.CODEC);
       PayloadTypeRegistry.playS2C().register(SalvadoPayload.ID, SalvadoPayload.CODEC);
       PayloadTypeRegistry.playS2C().register(MuertePayload.ID, MuertePayload.CODEC);
+      PayloadTypeRegistry.playS2C().register(ObjetivoPayload.ID, ObjetivoPayload.CODEC);
       PayloadTypeRegistry.playC2S().register(AccionPayload.ID, AccionPayload.CODEC);
       Fantasmas.init();
       ModoFantasma.init();

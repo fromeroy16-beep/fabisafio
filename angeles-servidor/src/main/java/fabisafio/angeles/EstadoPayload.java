@@ -6,7 +6,7 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.codec.PacketCodec;
 
-public record EstadoPayload(int flags, int segEspera, int cds, String ancla) implements CustomPayload {
+public record EstadoPayload(int flags, int segEspera, int cds, String ancla, String bendicion) implements CustomPayload {
    public static final CustomPayload.Id<EstadoPayload> ID = new CustomPayload.Id(Identifier.of("fabisafio_angeles", "estado"));
    public static final PacketCodec<RegistryByteBuf, EstadoPayload> CODEC = PacketCodec.tuple(
       PacketCodecs.VAR_INT,
@@ -17,6 +17,8 @@ public record EstadoPayload(int flags, int segEspera, int cds, String ancla) imp
       EstadoPayload::cds,
       PacketCodecs.STRING,
       EstadoPayload::ancla,
+      PacketCodecs.STRING,
+      EstadoPayload::bendicion,
       EstadoPayload::new
    );
 
@@ -31,7 +33,8 @@ public record EstadoPayload(int flags, int segEspera, int cds, String ancla) imp
       int segEspera,
       int cdBend,
       int cdHab,
-      String ancla
+      String ancla,
+      String bendicion
    ) {
       int f = (activo ? 1 : 0)
          | (fantasma ? 2 : 0)
@@ -41,7 +44,7 @@ public record EstadoPayload(int flags, int segEspera, int cds, String ancla) imp
          | Math.max(0, Math.min(100, pctGuardian)) << 12
          | Math.max(0, Math.min(31, angelIdx + 1)) << 19;
       int c = Math.max(0, Math.min(4095, cdBend)) | Math.max(0, Math.min(4095, cdHab)) << 12;
-      return new EstadoPayload(f, Math.max(0, segEspera), c, ancla == null ? "" : ancla);
+      return new EstadoPayload(f, Math.max(0, segEspera), c, ancla == null ? "" : ancla, bendicion == null ? "" : bendicion);
    }
 
    public boolean activo() {
