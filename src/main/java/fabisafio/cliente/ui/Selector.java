@@ -124,6 +124,9 @@ public class Selector extends Screen {
 		boolean hovMus = Ui.sobre(mx, my, cx, cy + ch + 60, cw, 21);
 		Ui.rrb(c, cx, cy + ch + 60, cw, 21, 9, hovMus ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
 		Ui.txc(c, "Quitar música y efectos", cx + cw / 2, cy + ch + 71, Ui.TXT, Ui.SEMI);
+		boolean hovAld = Ui.sobre(mx, my, cx, cy + ch + 86, cw, 21);
+		Ui.rrb(c, cx, cy + ch + 86, cw, 21, 9, hovAld ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
+		Ui.txc(c, "Aldeano Fabisafío", cx + cw / 2, cy + ch + 97, Ui.TXT, Ui.SEMI);
 
 		// atajos 1-8
 		for (int i = 0; i < 8; i++) {
@@ -166,6 +169,10 @@ public class Selector extends Screen {
 			}
 			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 60, 176, 21)) {
 				ClientPlayNetworking.send(new LanzarC2S(-5, "", "", "", false, 0, "", "", ""));
+				return true;
+			}
+			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 86, 176, 21)) {
+				PantallaAldeanoPanel.pedir();
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 528, oy + 8, 100, 19)) {

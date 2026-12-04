@@ -31,5 +31,10 @@
   "block.fabisafio.mesa_moneda": "Coin toss table",
   "block.fabisafio.mesa_dados": "Dice table",
   "block.fabisafio.mesa_mayor": "Higher or lower table",
-  "block.fabisafio.mesa_ruleta_rusa": "Russian roulette table"
+  "block.fabisafio.mesa_ruleta_rusa": "Russian roulette table",
+  "block.fabisafio.aldeano_fabisafio": "Fabisafío Villager",
+  "item.fabisafio.llave_cobre": "Copper Key",
+  "entity.fabisafio.aldeano_fabisafio": "Fabisafío Villager",
+  "subtitles.fabisafio.aldeano_activar": "The Fabisafío Villager wakes up",
+  "subtitles.fabisafio.aldeano_voz": "Fabisafío Villager"
 }

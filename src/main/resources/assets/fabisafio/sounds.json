@@ -98,5 +98,19 @@
         "preload": true
       }
     ]
+  },
+  "aldeano_fabisafio.activar": {
+    "subtitle": "subtitles.fabisafio.aldeano_activar",
+    "sounds": [
+      "fabisafio:aldeano_fabisafio/activar"
+    ]
+  },
+  "aldeano_fabisafio.voz": {
+    "subtitle": "subtitles.fabisafio.aldeano_voz",
+    "sounds": [
+      "fabisafio:aldeano_fabisafio/voz1",
+      "fabisafio:aldeano_fabisafio/voz2",
+      "fabisafio:aldeano_fabisafio/voz3"
+    ]
   }
 }

@@ -31,5 +31,10 @@
   "block.fabisafio.mesa_moneda": "Mesa de cara o cruz",
   "block.fabisafio.mesa_dados": "Mesa de dados",
   "block.fabisafio.mesa_mayor": "Mesa de mayor o menor",
-  "block.fabisafio.mesa_ruleta_rusa": "Mesa de ruleta rusa"
+  "block.fabisafio.mesa_ruleta_rusa": "Mesa de ruleta rusa",
+  "block.fabisafio.aldeano_fabisafio": "Aldeano Fabisafío",
+  "item.fabisafio.llave_cobre": "Llave de Cobre",
+  "entity.fabisafio.aldeano_fabisafio": "Aldeano Fabisafío",
+  "subtitles.fabisafio.aldeano_activar": "El Aldeano Fabisafío se activa",
+  "subtitles.fabisafio.aldeano_voz": "Aldeano Fabisafío"
 }

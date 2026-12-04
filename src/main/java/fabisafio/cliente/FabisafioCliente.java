@@ -93,6 +93,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			}
 		});
 		fabisafio.cliente.economia.CajeroCliente.registrar();
+		fabisafio.cliente.aldeano.AldeanoCliente.registrar();
 		fabisafio.cliente.economia.MesaCliente.registrar();
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.Tragamonedas.BE, fabisafio.cliente.economia.TragamonedasRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisS2C.ID, (p, ctx) -> MomentoCliente.recibir(p));
