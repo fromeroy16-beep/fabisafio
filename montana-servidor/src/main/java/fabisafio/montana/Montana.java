@@ -43,6 +43,8 @@ public final class Montana {
 	public static final int RADIO = 110;
 	/** Hasta dónde llega la protección (no se rompe ni se pone nada): igual que la montaña. */
 	public static final int PROTEGIDO = RADIO;
+	/** Cuánto más allá de la rampa tampoco crecen árboles (lo que ocupa la copa de un árbol grande). */
+	public static final int SIN_ARBOLES_EXTRA = 12;
 	/** Rampa que une el pie de la montaña con el terreno de siempre (se cuenta hacia afuera desde el radio). */
 	public static final int FALDA = 32;
 	/** Hasta dónde llega el mundo, desde el centro. */
@@ -99,6 +101,20 @@ public final class Montana {
 		}
 		MinecraftServer s = p.getServer();
 		return s != null && s.isHost(p.getGameProfile());
+	}
+
+	/** ¿Aquí no debe crecer ningún árbol al generar el mundo? Vale para la montaña, su rampa y un margen del ancho de una copa. */
+	public static boolean sinArboles(net.minecraft.world.StructureWorldAccess w, BlockPos p) {
+		long x = p.getX(), z = p.getZ();
+		long r = (long) RADIO + FALDA + SIN_ARBOLES_EXTRA;
+		if (x * x + z * z > r * r) {
+			return false;
+		}
+		try {
+			return w.toServerWorld().getRegistryKey() == World.OVERWORLD;
+		} catch (RuntimeException e) {
+			return false;
+		}
 	}
 
 	/** ¿Esta posición está dentro de la montaña protegida? */

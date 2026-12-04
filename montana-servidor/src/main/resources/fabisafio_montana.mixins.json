@@ -11,7 +11,8 @@
     "MontanaFluidoMixin",
     "MontanaSpawnMixin",
     "MontanaEndermanRecogerMixin",
-    "MontanaEndermanPonerMixin"
+    "MontanaEndermanPonerMixin",
+    "MontanaArbolesMixin"
   ],
   "injectors": {
     "defaultRequire": 0
