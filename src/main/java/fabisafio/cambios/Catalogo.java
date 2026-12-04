@@ -4,6 +4,8 @@ import java.util.List;
 
 /** Cambios de dificultad de la ruleta naranja (lo usan el servidor y el panel). */
 public final class Catalogo {
+	/** Separador de campos en las líneas que van al panel. */
+	public static final String SEP = "\u001f";
 	public static final String[] PESTANAS = {"Mobs", "Lugares", "Daño", "Recursos"};
 
 	public record Cambio(String id, int pestana, String nombre) {
@@ -66,6 +68,24 @@ public final class Catalogo {
 			}
 		}
 		return null;
+	}
+
+	/** Pestañas para el panel de operador (el servidor las manda; el panel no las trae). */
+	public static List<String> pestanasLineas() {
+		return List.of(PESTANAS);
+	}
+
+	/** Los cambios en líneas "id␟pestaña␟nombre" para el panel de operador. */
+	public static List<String> lineas() {
+		List<String> l = new java.util.ArrayList<>();
+		for (Cambio c : LISTA) {
+			l.add(c.id() + SEP + c.pestana() + SEP + c.nombre());
+		}
+		return l;
+	}
+
+	/** Solo lo usa el panel de operador (su copia de esta clase viene vacía y se llena con esto); aquí no hace nada. */
+	public static void cargar(List<String> pestanas, List<String> cambios) {
 	}
 
 	public static int cuantos(int pestana) {

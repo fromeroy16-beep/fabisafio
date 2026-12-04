@@ -161,6 +161,32 @@ public final class Momentos {
 		return false;
 	}
 
+	/** Separador de campos en las líneas que van al panel. */
+	public static final String SEP = "\u001f";
+
+	/**
+	 * Los momentos para el panel de operador: "id␟nombre␟texto␟reloj␟listo␟maldición␟sinCielo␟choca,choca". Las reglas
+	 * (cuáles chocan, cuáles son maldiciones) van aquí para que el panel no las lleve escritas.
+	 */
+	public static List<String> lineas() {
+		List<String> l = new java.util.ArrayList<>();
+		for (Momento m : TODOS) {
+			List<String> choca = new java.util.ArrayList<>();
+			for (Momento o : TODOS) {
+				if (chocan(m.id(), o.id())) {
+					choca.add(o.id());
+				}
+			}
+			l.add(m.id() + SEP + m.nombre() + SEP + m.texto() + SEP + m.reloj() + SEP + m.listo() + SEP + esMaldicion(m.id()) + SEP
+				+ sinCielo(List.of(m.id())) + SEP + String.join(",", choca));
+		}
+		return l;
+	}
+
+	/** Solo lo usa el panel de operador (su copia de esta clase viene vacía y se llena con esto); aquí no hace nada. */
+	public static void cargar(List<String> lineas) {
+	}
+
 	/** Lo que sale en el anuncio si no se escribe otro texto. */
 	public static String textoDe(Collection<String> elegidos) {
 		StringBuilder s = new StringBuilder();

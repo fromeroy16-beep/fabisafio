@@ -107,6 +107,26 @@ public final class TextosAviso {
 	private TextosAviso() {
 	}
 
+	/** Separador de campos en las líneas que van al panel. */
+	public static final String SEP = "\u001f";
+
+	/** Los textos para el panel de operador: "M␟id␟nombre␟fem␟descripción" y "C␟id␟texto". El panel no los trae: los recibe del servidor. */
+	public static List<String> lineas() {
+		List<String> l = new ArrayList<>();
+		for (Map.Entry<String, Mob> e : MOBS.entrySet()) {
+			Mob m = e.getValue();
+			l.add("M" + SEP + e.getKey() + SEP + m.nombre + SEP + m.fem + SEP + m.que);
+		}
+		for (Map.Entry<String, String> e : CAMBIOS.entrySet()) {
+			l.add("C" + SEP + e.getKey() + SEP + e.getValue());
+		}
+		return l;
+	}
+
+	/** Solo lo usa el panel de operador (su copia de esta clase viene vacía y se llena con esto); aquí no hace nada. */
+	public static void cargar(List<String> lineas) {
+	}
+
 	/** Nombre propio del mob nuevo, o null si no está en la lista. */
 	public static String nombre(String id) {
 		Mob m = MOBS.get(id);

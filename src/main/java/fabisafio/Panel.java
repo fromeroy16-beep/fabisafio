@@ -1,6 +1,7 @@
 package fabisafio;
 
 import fabisafio.misiones.Misiones;
+import fabisafio.red.CatalogoS2C;
 import fabisafio.red.PanelS2C;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,6 +32,11 @@ public final class Panel {
 			}
 			ids.add(a.id().toString());
 			titulos.add(Text.Serialization.toJsonString(Misiones.tituloLogro(a), s.getRegistryManager()));
+		}
+		// el catálogo (qué hace cada cambio, momento y mob) solo sale del servidor, y solo a quien tiene el panel
+		if (ServerPlayNetworking.canSend(p, CatalogoS2C.ID)) {
+			ServerPlayNetworking.send(p, new CatalogoS2C(fabisafio.cambios.Catalogo.pestanasLineas(), fabisafio.cambios.Catalogo.lineas(),
+				fabisafio.mobs.TextosAviso.lineas(), fabisafio.momento.Momentos.lineas()));
 		}
 		ServerPlayNetworking.send(p, new PanelS2C(Misiones.get(s).pilaresTexto(), ids, titulos, fabisafio.cambios.Cambios.activos(), fabisafio.mobs.MobsNuevos.encendidos(),
 			fabisafio.mobs.MobsVida.texto(), fabisafio.mobs.MobsNuevos.gruposTexto()));

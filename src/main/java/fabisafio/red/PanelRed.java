@@ -15,6 +15,7 @@ public final class PanelRed {
 		}
 		listo = true;
 		PayloadTypeRegistry.playS2C().register(PanelS2C.ID, PanelS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(CatalogoS2C.ID, CatalogoS2C.CODEC);
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);

@@ -1,5 +1,6 @@
 package fabisafio.cliente;
 
+import fabisafio.red.CatalogoS2C;
 import fabisafio.red.PanelS2C;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,19 @@ public final class ClienteDatos {
 			t.add(x == null ? Text.literal("?") : x);
 		}
 		titulos = t;
+	}
+
+	/** El catálogo de la ruleta (cambios, momentos, descripciones de mobs): llega del servidor, el panel no lo trae escrito. */
+	public static void recibirCatalogo(CatalogoS2C p) {
+		fabisafio.cambios.Catalogo.cargar(p.pestanas(), p.cambios());
+		fabisafio.mobs.TextosAviso.cargar(p.textos());
+		fabisafio.momento.Momentos.cargar(p.momentos());
+	}
+
+	public static void olvidarCatalogo() {
+		fabisafio.cambios.Catalogo.cargar(List.of(), List.of());
+		fabisafio.mobs.TextosAviso.cargar(List.of());
+		fabisafio.momento.Momentos.cargar(List.of());
 	}
 
 	/** Los grupos de mobs nuevos: los del servidor; si todavía no llegaron, los de los mods de este cliente. */
