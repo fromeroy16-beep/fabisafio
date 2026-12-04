@@ -5,7 +5,8 @@ import java.util.Map;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
-import net.minecraft.item.BlockItem;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
@@ -17,6 +18,8 @@ import net.minecraft.util.Identifier;
 public final class Mesa {
 	public static final Map<JuegoMesa, MesaBloque> BLOQUES = new EnumMap<>(JuegoMesa.class);
 	public static final Map<JuegoMesa, Item> ITEMS = new EnumMap<>(JuegoMesa.class);
+	/** El giro de la mesa de ruleta (en la pieza maestra). */
+	public static BlockEntityType<RuletaBE> BE_RULETA;
 
 	static {
 		for (JuegoMesa j : JuegoMesa.VALORES) {
@@ -24,9 +27,10 @@ public final class Mesa {
 				.mapColor(MapColor.GREEN)
 				.strength(-1.0F, 3600000.0F)
 				.sounds(BlockSoundGroup.WOOD)
-				.nonOpaque(), j);
+				.nonOpaque()
+				.pistonBehavior(PistonBehavior.BLOCK), j);
 			BLOQUES.put(j, b);
-			ITEMS.put(j, new BlockItem(b, new Item.Settings()));
+			ITEMS.put(j, new MesaItem(b, new Item.Settings()));
 		}
 	}
 
@@ -42,5 +46,7 @@ public final class Mesa {
 				ItemGroupEvents.modifyEntriesEvent(ItemGroups.OPERATOR).register(e -> e.add(ITEMS.get(j)));
 			}
 		}
+		BE_RULETA = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of("fabisafio", "mesa_ruleta"),
+			BlockEntityType.Builder.create(RuletaBE::new, BLOQUES.get(JuegoMesa.RULETA)).build(null));
 	}
 }
