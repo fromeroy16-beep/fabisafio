@@ -9,6 +9,8 @@ public final class Cinematicas {
 		"El tablero", "La foto", "El reflejo"};
 	public static final String[] CORTOS = {"Espejo", "Cambio", "Detrás", "Sombra", "Tele", "Reloj", "Marioneta", "Tablero", "Foto",
 		"Reflejo"};
+	/** Lo que dura la animación de entrada antes de seguir (prototipo: TICKS_ANIMACION). */
+	public static final int TICKS_ANIMACION = 316;
 	/** Lo que dura cada una, en segundos. */
 	private static final float[] DURA = {19.7F, 20.7F, 19.7F, 19.7F, 24.1F, 21.9F, 21.3F, 21.3F, 21.3F, 21.3F};
 	private static int ultima = -1;
@@ -40,6 +42,6 @@ public final class Cinematicas {
 
 	public static int ticks(String id) {
 		int i = indice(id);
-		return i < 0 ? MomentoPenis.TICKS_ANIMACION : (int) Math.ceil(DURA[i] * 20.0F);
+		return i < 0 ? TICKS_ANIMACION : (int) Math.ceil(DURA[i] * 20.0F);
 	}
 }

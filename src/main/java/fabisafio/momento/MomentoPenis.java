@@ -30,7 +30,7 @@ import net.minecraft.world.World;
  */
 public final class MomentoPenis {
 	/** Lo que dura la animación de entrada antes de seguir (prototipo: TICKS_ANIMACION). */
-	public static final int TICKS_ANIMACION = 316;
+	public static final int TICKS_ANIMACION = Cinematicas.TICKS_ANIMACION;
 	/** La entrada dura 15,25 s: ahí empieza el tema. */
 	public static final int TICKS_TEMA = 305;
 	/** Desde que empieza el cielo hasta el anuncio (prototipo: 332,47864 + 5). */
