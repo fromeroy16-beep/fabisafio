@@ -50,7 +50,7 @@ public class TragamonedasRenderer implements BlockEntityRenderer<TragamonedasBE>
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(TragamonedasBE be) {
+	public boolean rendersOutsideBoundingBox(TragamonedasBE be) {
 		return true;
 	}
 
