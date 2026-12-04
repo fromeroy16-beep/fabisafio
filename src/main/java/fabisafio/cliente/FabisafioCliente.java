@@ -57,6 +57,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		});
 		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Cajero.BLOQUE, RenderLayer.getCutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Tragamonedas.BLOQUE, RenderLayer.getCutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
@@ -89,6 +90,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			}
 		});
 		fabisafio.cliente.economia.CajeroCliente.registrar();
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.Tragamonedas.BE, fabisafio.cliente.economia.TragamonedasRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisS2C.ID, (p, ctx) -> MomentoCliente.recibir(p));
 		ClientPlayNetworking.registerGlobalReceiver(BaileS2C.ID, (p, ctx) -> Baile.empezar(p));
 		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));

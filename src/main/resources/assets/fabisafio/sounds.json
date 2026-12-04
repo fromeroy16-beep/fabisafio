@@ -82,5 +82,21 @@
         "name": "fabisafio:muerte/risa"
       }
     ]
+  },
+  "tragamonedas.palanca": {
+    "sounds": [
+      {
+        "name": "fabisafio:tragamonedas/palanca",
+        "preload": true
+      }
+    ]
+  },
+  "tragamonedas.giro": {
+    "sounds": [
+      {
+        "name": "fabisafio:tragamonedas/giro",
+        "preload": true
+      }
+    ]
   }
 }

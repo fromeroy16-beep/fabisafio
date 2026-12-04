@@ -30,10 +30,31 @@ public final class Economia {
 		CajeroRed.registrarTipos();
 		Fabitas.registrar();
 		Cajero.registrar();
+		Tragamonedas.registrar();
+		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoPedirC2S.ID, (m, ctx) -> casinoEnviar(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoGuardarC2S.ID, (m, ctx) -> casinoGuardar(ctx.player(), m.json()));
 		ServerPlayNetworking.registerGlobalReceiver(CajeroRed.AccionC2S.ID, (m, ctx) -> CajeroServidor.accion(ctx.player(), m));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Cuenta.enviar(handler.player));
 		ServerPlayerEvents.AFTER_RESPAWN.register((viejo, nuevo, vivo) -> Cuenta.enviar(nuevo));
 		CommandRegistrationCallback.EVENT.register((d, reg, env) -> comandos(d));
+	}
+
+	/** La configuración del tragamonedas solo sale hacia operadores con el panel. */
+	private static void casinoEnviar(ServerPlayerEntity p) {
+		if (p.hasPermissionLevel(2) && ServerPlayNetworking.canSend(p, fabisafio.red.CasinoDatosS2C.ID)) {
+			ServerPlayNetworking.send(p, new fabisafio.red.CasinoDatosS2C(fabisafio.economia.casino.ArchivoCasino.get().aJsonCompacto()));
+		}
+	}
+
+	private static void casinoGuardar(ServerPlayerEntity p, String json) {
+		if (!p.hasPermissionLevel(2)) {
+			return;
+		}
+		fabisafio.economia.casino.ConfigTragamonedas c = fabisafio.economia.casino.ConfigTragamonedas.desdeJson(json);
+		if (c != null) {
+			fabisafio.economia.casino.ArchivoCasino.guardar(c);
+			casinoEnviar(p);
+		}
 	}
 
 	private static Text fabitas(long n) {

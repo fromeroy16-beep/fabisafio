@@ -1,0 +1,229 @@
+package fabisafio.economia;
+
+import fabisafio.economia.casino.ArchivoCasino;
+import fabisafio.economia.casino.ConfigTragamonedas;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.block.BlockState;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentLevelEntry;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.EnchantedBookItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+/** Lo que decide el tragamonedas: cobra, sortea los rodillos y paga. Todo en el servidor. */
+public final class Maquina {
+	/** Desde cuántas fabitas ganadas se avisa a todo el servidor. */
+	public static final long ANUNCIO_DESDE = 100L;
+
+	private Maquina() {
+	}
+
+	/** Un jugador tira de la palanca. */
+	public static void jugar(ServerPlayerEntity jugador, ServerWorld level, TragamonedasBE be) {
+		if (be.ocupada(level)) {
+			return;
+		}
+		ConfigTragamonedas cfg = ArchivoCasino.get();
+		if (!Cuenta.restar(jugador, cfg.cobro)) {
+			jugador.sendMessage(Text.literal("Saldo insuficiente").formatted(Formatting.RED), true);
+			return;
+		}
+		be.jugador = jugador.getUuid();
+		girar(level, be, cfg);
+	}
+
+	private static void girar(ServerWorld level, TragamonedasBE be, ConfigTragamonedas cfg) {
+		be.previo = be.resultado.clone();
+		ponerCaras(be, cfg);
+		List<ConfigTragamonedas.Simbolo> simbolos = cfg.simbolos;
+		int total = 0;
+		for (ConfigTragamonedas.Simbolo s : simbolos) {
+			total += Math.max(0, s.peso);
+		}
+		for (int r = 0; r < TragamonedasBE.RODILLOS; r++) {
+			int idx = 0;
+			if (total > 0) {
+				int tirada = level.random.nextInt(total);
+				for (int i = 0; i < simbolos.size(); i++) {
+					tirada -= Math.max(0, simbolos.get(i).peso);
+					if (tirada < 0) {
+						idx = i;
+						break;
+					}
+				}
+			} else {
+				idx = level.random.nextInt(simbolos.size());
+			}
+			// el rodillo tiene 8 caras que repiten los símbolos: se elige al azar una cara de ese símbolo
+			List<Integer> candidatas = new ArrayList<>();
+			for (int f = idx; f < TragamonedasBE.CARAS; f += simbolos.size()) {
+				candidatas.add(f);
+			}
+			be.resultado[r] = candidatas.get(level.random.nextInt(candidatas.size()));
+		}
+		be.duracion = TragamonedasBE.DURACION.clone();
+		be.inicio = level.getTime();
+		be.pagoPendiente = true;
+		be.iniciado = true;
+		be.sincronizar();
+		level.playSound(null, be.getPos(), Tragamonedas.SONIDO_PALANCA, SoundCategory.BLOCKS, 1.0F, 1.0F);
+		be.sonidoGiroPendiente = true;
+	}
+
+	private static void ponerCaras(TragamonedasBE be, ConfigTragamonedas cfg) {
+		List<ConfigTragamonedas.Simbolo> s = cfg.simbolos;
+		for (int i = 0; i < TragamonedasBE.CARAS; i++) {
+			be.caras[i] = s.get(i % s.size()).item;
+		}
+	}
+
+	public static void tick(World level, BlockPos pos, BlockState estado, TragamonedasBE be) {
+		if (!(level instanceof ServerWorld nivel)) {
+			return;
+		}
+		if (!be.iniciado) {
+			be.iniciado = true;
+			ponerCaras(be, ArchivoCasino.get());
+			be.sincronizar();
+		}
+		if (be.sonidoGiroPendiente && nivel.getTime() >= be.inicio + TragamonedasBE.RETRASO) {
+			be.sonidoGiroPendiente = false;
+			nivel.playSound(null, pos, Tragamonedas.SONIDO_GIRO, SoundCategory.BLOCKS, 0.8F, 1.0F);
+		}
+		if (be.pagoPendiente && nivel.getTime() >= be.inicio + be.ticksTotales()) {
+			be.pagoPendiente = false;
+			pagar(nivel, estado, be);
+			be.markDirty();
+		}
+	}
+
+	private static void pagar(ServerWorld level, BlockState estado, TragamonedasBE be) {
+		String a = be.caras[be.resultado[0]];
+		String b = be.caras[be.resultado[1]];
+		String c = be.caras[be.resultado[2]];
+		ConfigTragamonedas.Premio p = ArchivoCasino.get().premioPara(a, b, c);
+		if (p != null) {
+			repartir(level, estado, be, p);
+		}
+	}
+
+	private static void repartir(ServerWorld level, BlockState estado, TragamonedasBE be, ConfigTragamonedas.Premio p) {
+		Direction f = estado.get(TragamonedasBloque.FACING);
+		BlockPos bandeja = be.getPos().down();
+		Vec3d salida = new Vec3d(bandeja.getX() + 0.5 + f.getOffsetX() * 0.62, bandeja.getY() + 0.45, bandeja.getZ() + 0.5 + f.getOffsetZ() * 0.62);
+		List<ConfigTragamonedas.Recompensa> dar = new ArrayList<>();
+		if (ConfigTragamonedas.MODO_UNA.equals(p.modo)) {
+			int total = 0;
+			for (ConfigTragamonedas.Recompensa r : p.recompensas) {
+				total += Math.max(1, r.peso);
+			}
+			int tirada = level.random.nextInt(Math.max(1, total));
+			for (ConfigTragamonedas.Recompensa r : p.recompensas) {
+				tirada -= Math.max(1, r.peso);
+				if (tirada < 0) {
+					dar.add(r);
+					break;
+				}
+			}
+		} else {
+			dar.addAll(p.recompensas);
+		}
+		long fabitas = 0L;
+		for (ConfigTragamonedas.Recompensa r : dar) {
+			int max = Math.max(r.cantidad, r.maximo);
+			int n = r.cantidad + (max > r.cantidad ? level.random.nextInt(max - r.cantidad + 1) : 0);
+			if (r.esFabitas()) {
+				fabitas += n;
+			} else {
+				darObjeto(level, r, n, salida, f);
+			}
+		}
+		if (fabitas > 0L && be.jugador != null) {
+			Cuenta.sumar(level.getServer(), be.jugador, fabitas);
+			ServerPlayerEntity jugador = level.getServer().getPlayerManager().getPlayer(be.jugador);
+			if (jugador != null) {
+				jugador.sendMessage(Text.literal("+" + Economia.formato(fabitas) + (fabitas == 1L ? " fabita" : " fabitas")).formatted(Formatting.GOLD), true);
+				if (fabitas >= ANUNCIO_DESDE) {
+					level.getServer().getPlayerManager().broadcast(Text.literal(jugador.getName().getString() + " ganó " + Economia.formato(fabitas)
+						+ " fabitas en el tragamonedas").formatted(Formatting.GOLD), false);
+				}
+			}
+		}
+	}
+
+	private static void darObjeto(ServerWorld level, ConfigTragamonedas.Recompensa r, int n, Vec3d salida, Direction f) {
+		Identifier rl = Identifier.tryParse(r.item);
+		Item item = rl == null ? null : Registries.ITEM.getOrEmpty(rl).orElse(null);
+		if (item == null) {
+			return;
+		}
+		if (item == Items.ENCHANTED_BOOK) {
+			for (int i = 0; i < n; i++) {
+				ItemStack libro = libroAlAzar(level, r);
+				if (!libro.isEmpty()) {
+					soltar(level, libro, salida, f);
+				}
+			}
+			return;
+		}
+		int tope = Math.max(1, new ItemStack(item).getMaxCount());
+		while (n > 0) {
+			int k = Math.min(n, tope);
+			soltar(level, new ItemStack(item, k), salida, f);
+			n -= k;
+		}
+	}
+
+	private static ItemStack libroAlAzar(ServerWorld level, ConfigTragamonedas.Recompensa r) {
+		Registry<Enchantment> reg = level.getRegistryManager().get(RegistryKeys.ENCHANTMENT);
+		if (r.encantamientos != null && !r.encantamientos.isEmpty()) {
+			List<ConfigTragamonedas.Encantamiento> lista = new ArrayList<>(r.encantamientos);
+			while (!lista.isEmpty()) {
+				ConfigTragamonedas.Encantamiento e = lista.remove(level.random.nextInt(lista.size()));
+				Identifier id = Identifier.tryParse(e.id);
+				Optional<RegistryEntry.Reference<Enchantment>> h = id == null ? Optional.empty() : reg.getEntry(RegistryKey.of(RegistryKeys.ENCHANTMENT, id));
+				if (h.isPresent()) {
+					int nivel = e.nivelMin + (e.nivelMax > e.nivelMin ? level.random.nextInt(e.nivelMax - e.nivelMin + 1) : 0);
+					return EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(h.get(), nivel));
+				}
+			}
+			return ItemStack.EMPTY;
+		}
+		List<RegistryEntry.Reference<Enchantment>> todos = new ArrayList<>();
+		for (Identifier k : reg.getIds()) {
+			reg.getEntry(RegistryKey.of(RegistryKeys.ENCHANTMENT, k)).ifPresent(todos::add);
+		}
+		if (todos.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		RegistryEntry.Reference<Enchantment> e = todos.get(level.random.nextInt(todos.size()));
+		int nivel = 1 + level.random.nextInt(Math.max(1, e.value().getMaxLevel()));
+		return EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(e, nivel));
+	}
+
+	private static void soltar(ServerWorld level, ItemStack pila, Vec3d salida, Direction f) {
+		ItemEntity e = new ItemEntity(level, salida.x, salida.y, salida.z, pila);
+		e.setVelocity(f.getOffsetX() * 0.12, 0.1, f.getOffsetZ() * 0.12);
+		e.setToDefaultPickupDelay();
+		level.spawnEntity(e);
+	}
+}

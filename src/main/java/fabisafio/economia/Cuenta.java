@@ -20,16 +20,24 @@ public final class Cuenta {
 
 	/** Suma al saldo. false (sin cambiar nada) si pasaría del máximo. */
 	public static boolean sumar(ServerPlayerEntity jugador, long cantidad) {
+		return sumar(jugador.getServer(), jugador.getUuid(), cantidad);
+	}
+
+	/** Igual, para quien puede estar desconectado (avisa si está en línea). */
+	public static boolean sumar(MinecraftServer server, UUID id, long cantidad) {
 		if (cantidad < 0L) {
 			return false;
 		}
-		Saldos s = Saldos.get(jugador.getServer());
-		long actual = s.saldo(jugador.getUuid());
+		Saldos s = Saldos.get(server);
+		long actual = s.saldo(id);
 		if (actual + cantidad > Fabitas.MAXIMO) {
 			return false;
 		}
-		s.poner(jugador.getUuid(), actual + cantidad);
-		enviar(jugador);
+		s.poner(id, actual + cantidad);
+		ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
+		if (p != null) {
+			enviar(p);
+		}
 		return true;
 	}
 
