@@ -1,0 +1,252 @@
+{
+  "nuclear.geiger": {
+    "subtitle": "subtitles.fabisafio_creepers.nuclear.geiger",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:geiger1",
+        "stream": false
+      },
+      {
+        "name": "fabisafio_creepers:geiger2",
+        "stream": false
+      },
+      {
+        "name": "fabisafio_creepers:geiger3",
+        "stream": false
+      }
+    ]
+  },
+  "nuclear.fision": {
+    "subtitle": "subtitles.fabisafio_creepers.nuclear.fision",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:fision",
+        "stream": false
+      }
+    ]
+  },
+  "nuclear.boom": {
+    "subtitle": "subtitles.fabisafio_creepers.nuclear.boom",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:boom",
+        "stream": false
+      }
+    ]
+  },
+  "root.mecha": {
+    "subtitle": "subtitles.fabisafio_creepers.root.mecha",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:root_mecha",
+        "stream": false
+      }
+    ]
+  },
+  "root.boom": {
+    "subtitle": "subtitles.fabisafio_creepers.root.boom",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:root_boom",
+        "stream": false
+      }
+    ]
+  },
+  "root.enredo": {
+    "subtitle": "subtitles.fabisafio_creepers.root.enredo",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:root_enredo",
+        "stream": false
+      }
+    ]
+  },
+  "root.ok": {
+    "subtitle": "subtitles.fabisafio_creepers.root.ok",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:root_ok",
+        "stream": false
+      }
+    ]
+  },
+  "root.mal": {
+    "subtitle": "subtitles.fabisafio_creepers.root.mal",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:root_mal",
+        "stream": false
+      }
+    ]
+  },
+  "root.libre": {
+    "subtitle": "subtitles.fabisafio_creepers.root.libre",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:root_libre",
+        "stream": false
+      }
+    ]
+  },
+  "pastel.boom": {
+    "subtitle": "subtitles.fabisafio_creepers.pastel.boom",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:pastel_boom",
+        "stream": false
+      }
+    ]
+  },
+  "matrioska.mecha": {
+    "subtitle": "subtitles.fabisafio_creepers.matrioska.mecha",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:matrioska_mecha",
+        "stream": false
+      }
+    ]
+  },
+  "matrioska.abre": {
+    "subtitle": "subtitles.fabisafio_creepers.matrioska.abre",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:matrioska_abre",
+        "stream": false
+      }
+    ]
+  },
+  "matrioska.mini_mecha": {
+    "subtitle": "subtitles.fabisafio_creepers.matrioska.mini_mecha",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:matrioska_mini_mecha",
+        "stream": false
+      }
+    ]
+  },
+  "matrioska.mini_pop": {
+    "subtitle": "subtitles.fabisafio_creepers.matrioska.mini_pop",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:matrioska_mini_pop",
+        "stream": false
+      }
+    ]
+  },
+  "resorte.suelta": {
+    "subtitle": "subtitles.fabisafio_creepers.resorte.suelta",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:resorte_suelta",
+        "stream": false
+      }
+    ]
+  },
+  "dron.zumbido": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.zumbido",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_zumbido",
+        "stream": false
+      }
+    ]
+  },
+  "dron.fija_05": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.fija",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_fija_05",
+        "stream": false
+      }
+    ]
+  },
+  "dron.fija_10": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.fija",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_fija_10",
+        "stream": false
+      }
+    ]
+  },
+  "dron.fija_15": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.fija",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_fija_15",
+        "stream": false
+      }
+    ]
+  },
+  "dron.fija_20": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.fija",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_fija_20",
+        "stream": false
+      }
+    ]
+  },
+  "dron.picada": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.picada",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_picada",
+        "stream": false
+      }
+    ]
+  },
+  "dron.derribado": {
+    "subtitle": "subtitles.fabisafio_creepers.dron.derribado",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:dron_derribado",
+        "stream": false
+      }
+    ]
+  },
+  "telarana.boom": {
+    "subtitle": "subtitles.fabisafio_creepers.telarana.boom",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:telarana_boom",
+        "stream": false
+      }
+    ]
+  },
+  "telarana.enredo": {
+    "subtitle": "subtitles.fabisafio_creepers.telarana.enredo",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:telarana_enredo",
+        "stream": false
+      }
+    ]
+  },
+  "telarana.hilo": {
+    "subtitle": "subtitles.fabisafio_creepers.telarana.hilo",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:telarana_hilo1",
+        "stream": false
+      },
+      {
+        "name": "fabisafio_creepers:telarana_hilo2",
+        "stream": false
+      },
+      {
+        "name": "fabisafio_creepers:telarana_hilo3",
+        "stream": false
+      }
+    ]
+  },
+  "telarana.libre": {
+    "subtitle": "subtitles.fabisafio_creepers.telarana.libre",
+    "sounds": [
+      {
+        "name": "fabisafio_creepers:telarana_libre",
+        "stream": false
+      }
+    ]
+  }
+}

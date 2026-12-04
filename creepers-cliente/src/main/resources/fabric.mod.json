@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_creepers_vista",
+  "version": "${version}",
+  "name": "Fabisafio: creepers (imagen y sonido)",
+  "description": "Dibujos, sonidos y pantallas de los creepers de Fabisafio. Solo cliente.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["fabisafio.creepers.FabisafioCreepersVista"],
+    "client": ["fabisafio.creepers.cliente.FabisafioCreepersCliente"]
+  },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}
