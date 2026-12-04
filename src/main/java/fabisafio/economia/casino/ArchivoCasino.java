@@ -8,6 +8,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -25,6 +26,10 @@ public final class ArchivoCasino {
 
 	public static synchronized void guardar(ConfigTragamonedas c) {
 		actual = c;
+		escribir(c);
+	}
+
+	private static void escribir(ConfigTragamonedas c) {
 		try (Writer w = Files.newBufferedWriter(ruta())) {
 			GSON.toJson(c, w);
 		} catch (IOException e) {
@@ -48,23 +53,27 @@ public final class ArchivoCasino {
 				Fabisafio.LOG.error("No se pudo leer {}; se usa la tabla por defecto", ruta(), e);
 			}
 		}
+		boolean porGuardar = false;
 		if (c == null) {
 			c = ConfigTragamonedas.porDefecto();
-			try (Writer w = Files.newBufferedWriter(ruta())) {
-				GSON.toJson(c, w);
+			porGuardar = true;
+		} else if (c.version < ConfigTragamonedas.VERSION) {
+			// formato anterior (con lista de premios): se deja una copia y se pasa al nuevo
+			try {
+				Files.copy(ruta(), ruta().resolveSibling("fabisafio_tragamonedas.viejo.json"), StandardCopyOption.REPLACE_EXISTING);
 			} catch (IOException e) {
-				Fabisafio.LOG.error("No se pudo crear {}", ruta(), e);
+				Fabisafio.LOG.error("No se pudo copiar el archivo viejo del tragamonedas", e);
 			}
+			Fabisafio.LOG.info("[tragamonedas] archivo del formato anterior: se conserva el cobro y los símbolos; el premio ahora es el objeto que se repite");
+			porGuardar = true;
 		}
-		if (c.simbolos == null || c.simbolos.isEmpty()) {
-			c.simbolos = ConfigTragamonedas.porDefecto().simbolos;
+		if (c.simbolos == null) {
+			c.simbolos = new ArrayList<>();
 		}
-		if (c.simbolos.size() > ConfigTragamonedas.MAX_SIMBOLOS) {
-			c.simbolos = new ArrayList<>(c.simbolos.subList(0, ConfigTragamonedas.MAX_SIMBOLOS));
+		c = ConfigTragamonedas.sanear(c);
+		if (porGuardar) {
+			escribir(c);
 		}
-		if (c.premios == null) {
-			c.premios = new ArrayList<>();
-		}
-		return ConfigTragamonedas.sanear(c);
+		return c;
 	}
 }

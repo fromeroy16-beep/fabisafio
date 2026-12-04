@@ -4,152 +4,107 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
 /**
- * Qué cobra el tragamonedas, qué caras tiene y qué premios da. El archivo vive solo en el servidor (ver ArchivoCasino);
- * los operadores lo editan desde el panel y los jugadores nunca reciben nada de esto.
+ * Qué cobra el tragamonedas y qué da cada símbolo. El premio es el objeto que se repite en la pantalla (2 o 3 veces) y
+ * el operador decide la cantidad; solo las monedas de fabitas dan fabitas. El archivo vive solo en el servidor (ver
+ * ArchivoCasino); los operadores lo editan desde el panel y los jugadores nunca reciben nada de esto.
  */
 public final class ConfigTragamonedas {
+	/** Valores que usa el selector de objetos del panel. */
 	public static final String COMODIN = "*";
-	public static final String TIPO_COMBINACION = "combinacion";
-	public static final String TIPO_IGUALES = "iguales";
-	public static final String MODO_TODAS = "todas";
-	public static final String MODO_UNA = "una";
-	public static final String LIBRO = "minecraft:enchanted_book";
-	/** Recompensa especial: no es un objeto, se suma al saldo del jugador. */
 	public static final String FABITAS = "fabitas";
+	/** Versión del formato del archivo: la 2 es "el premio es el objeto que se repite". */
+	public static final int VERSION = 2;
 	public static final int MAX_SIMBOLOS = 8;
-	public static final int MAX_PREMIOS = 40;
-	public static final int MAX_RECOMPENSAS = 6;
+	public static final int MAX_CANTIDAD = 2304;
 	public static final long MAX_COBRO = 10_000L;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Gson GSON_COMPACTO = new Gson();
 
+	/** 0 si el archivo es del formato anterior (con lista de premios). */
+	public int version;
 	/** Fabitas que cuesta cada tirada. */
-	public long cobro = 1L;
+	public long cobro = 5L;
 	public List<Simbolo> simbolos = new ArrayList<>();
-	public List<Premio> premios = new ArrayList<>();
 
-	public static class Encantamiento {
-		public String id;
-		public int nivelMin = 1;
-		public int nivelMax = 1;
-
-		public Encantamiento() {
-		}
-
-		public Encantamiento(String id, int min, int max) {
-			this.id = id;
-			this.nivelMin = min;
-			this.nivelMax = max;
-		}
-	}
-
-	public static class Recompensa {
-		public String item;
-		public int cantidad = 1;
-		public int maximo = 1;
-		public int peso = 1;
-		public List<Encantamiento> encantamientos = new ArrayList<>();
-
-		public Recompensa() {
-		}
-
-		public Recompensa(String item, int cantidad) {
-			this.item = item;
-			this.cantidad = cantidad;
-			this.maximo = cantidad;
-		}
-
-		public boolean esLibro() {
-			return LIBRO.equals(item);
-		}
-
-		public boolean esFabitas() {
-			return FABITAS.equals(item);
-		}
-
-		/** Si el objeto es una moneda física, cuántas fabitas vale (1, 10 o 100); 0 si no es una moneda. */
-		public long valorMoneda() {
-			if ("fabisafio:fabita_1".equals(item)) {
-				return 1L;
-			}
-			if ("fabisafio:fabita_10".equals(item)) {
-				return 10L;
-			}
-			if ("fabisafio:fabita_100".equals(item)) {
-				return 100L;
-			}
-			return 0L;
-		}
-
-		/** Fabitas que vale cada unidad de esta recompensa: 1 si es en fabitas, lo que vale la moneda si es una moneda, 0 si es otro objeto. */
-		public long fabitasPorUnidad() {
-			return esFabitas() ? 1L : valorMoneda();
-		}
-	}
-
-	public static class Premio {
-		public String tipo = TIPO_COMBINACION;
-		public List<String> combinacion = new ArrayList<>();
-		public int iguales = 2;
-		public List<String> items = new ArrayList<>();
-		public String modo = MODO_TODAS;
-		public List<Recompensa> recompensas = new ArrayList<>();
-
-		public Premio() {
-		}
-
-		public Premio(String a, String b, String c, Recompensa... r) {
-			combinacion.add(a);
-			combinacion.add(b);
-			combinacion.add(c);
-			recompensas.addAll(List.of(r));
-		}
-	}
-
+	/** Una cara de los rodillos: cuánto sale y cuántos de ese objeto da cuando se repite 2 o 3 veces. */
 	public static class Simbolo {
 		public String item;
 		public int peso = 1;
+		public int dosMin = 1;
+		public int dosMax = 1;
+		public int tresMin = 3;
+		public int tresMax = 3;
 
 		public Simbolo() {
 		}
 
-		public Simbolo(String item, int peso) {
+		public Simbolo(String item, int peso, int dosMin, int dosMax, int tresMin, int tresMax) {
 			this.item = item;
 			this.peso = peso;
+			this.dosMin = dosMin;
+			this.dosMax = dosMax;
+			this.tresMin = tresMin;
+			this.tresMax = tresMax;
+		}
+
+		/** Si el símbolo es una moneda de fabitas, cuánto vale cada una (1, 10 o 100); 0 si es un objeto cualquiera. */
+		public long valorMoneda() {
+			return valorMoneda(item);
+		}
+
+		public int min(int iguales) {
+			return iguales >= 3 ? tresMin : dosMin;
+		}
+
+		public int max(int iguales) {
+			return iguales >= 3 ? tresMax : dosMax;
+		}
+
+		/** Cantidad que sale esta vez (entre el mínimo y el máximo). */
+		public int cantidad(int iguales, Random azar) {
+			int lo = Math.max(0, min(iguales));
+			int hi = Math.max(lo, max(iguales));
+			return hi > lo ? lo + azar.nextInt(hi - lo + 1) : lo;
 		}
 	}
 
-	private static Premio triple(String simbolo, int fabitas) {
-		return new Premio(simbolo, simbolo, simbolo, new Recompensa(FABITAS, fabitas));
+	/** Lo que pasó en una tirada: qué símbolo se repitió y cuántas veces (2 o 3). */
+	public record Resultado(Simbolo simbolo, int iguales) {
 	}
 
-	private static Premio dos(int fabitas, String... items) {
-		Premio p = new Premio();
-		p.tipo = TIPO_IGUALES;
-		p.iguales = 2;
-		p.items = new ArrayList<>(List.of(items));
-		p.recompensas.add(new Recompensa(FABITAS, fabitas));
-		return p;
+	public static long valorMoneda(String item) {
+		if ("fabisafio:fabita_1".equals(item)) {
+			return 1L;
+		}
+		if ("fabisafio:fabita_10".equals(item)) {
+			return 10L;
+		}
+		if ("fabisafio:fabita_100".equals(item)) {
+			return 100L;
+		}
+		return 0L;
+	}
+
+	private static Simbolo s(String item, int peso, int dos, int tres) {
+		return new Simbolo(item, peso, dos, dos, tres, tres);
 	}
 
 	public static ConfigTragamonedas porDefecto() {
 		ConfigTragamonedas c = new ConfigTragamonedas();
-		c.simbolos.add(new Simbolo("minecraft:iron_ingot", 30));
-		c.simbolos.add(new Simbolo("minecraft:gold_ingot", 24));
-		c.simbolos.add(new Simbolo("minecraft:emerald", 16));
-		c.simbolos.add(new Simbolo("minecraft:diamond", 10));
-		c.simbolos.add(new Simbolo("fabisafio:fabita_100", 8));
-		c.premios.add(triple("fabisafio:fabita_100", 200));
-		c.premios.add(triple("minecraft:diamond", 50));
-		c.premios.add(triple("minecraft:emerald", 20));
-		c.premios.add(triple("minecraft:gold_ingot", 8));
-		c.premios.add(triple("minecraft:iron_ingot", 4));
-		c.premios.add(dos(3, "minecraft:diamond", "fabisafio:fabita_100"));
-		c.premios.add(dos(1, "minecraft:emerald"));
+		c.version = VERSION;
+		c.cobro = 5L;
+		c.simbolos.add(s("minecraft:iron_ingot", 30, 1, 2));
+		c.simbolos.add(s("minecraft:gold_ingot", 20, 1, 2));
+		c.simbolos.add(s("minecraft:emerald", 12, 1, 3));
+		c.simbolos.add(s("minecraft:diamond", 6, 1, 3));
+		c.simbolos.add(s("fabisafio:fabita_1", 22, 1, 8));
+		c.simbolos.add(s("fabisafio:fabita_10", 9, 1, 5));
+		c.simbolos.add(s("fabisafio:fabita_100", 3, 0, 2));
 		return c;
 	}
 
@@ -182,13 +137,8 @@ public final class ConfigTragamonedas {
 	public static ConfigTragamonedas leerBorrador(String json) {
 		try {
 			ConfigTragamonedas c = GSON.fromJson(json, ConfigTragamonedas.class);
-			if (c != null) {
-				if (c.simbolos == null) {
-					c.simbolos = new ArrayList<>();
-				}
-				if (c.premios == null) {
-					c.premios = new ArrayList<>();
-				}
+			if (c != null && c.simbolos == null) {
+				c.simbolos = new ArrayList<>();
 			}
 			return c;
 		} catch (Exception e) {
@@ -197,172 +147,138 @@ public final class ConfigTragamonedas {
 	}
 
 	public static boolean itemExiste(String id) {
-		if (FABITAS.equals(id)) {
-			return true;
-		}
 		Identifier rl = id == null ? null : Identifier.tryParse(id);
 		return rl != null && Registries.ITEM.containsId(rl);
 	}
 
-	/** Tira lo que no sirve (objetos que no existen, topes) para que la tabla siempre se pueda jugar. */
+	/** Un símbolo nuevo para el editor: con la cantidad de otro objeto parecido, o 1 y 3 si es de los de siempre. */
+	public static Simbolo simboloNuevo(String item) {
+		for (Simbolo d : porDefecto().simbolos) {
+			if (d.item.equals(item)) {
+				return d;
+			}
+		}
+		return new Simbolo(item, 10, 1, 1, 3, 3);
+	}
+
+	/**
+	 * Tira lo que no sirve (objetos que no existen, repetidos, topes) para que la tabla siempre se pueda jugar.
+	 * Un archivo del formato anterior (con lista de premios) conserva el cobro y los símbolos con su peso; las cantidades
+	 * pasan a ser las de siempre para ese objeto.
+	 */
 	public static ConfigTragamonedas sanear(ConfigTragamonedas c) {
+		boolean viejo = c.version < VERSION;
 		List<Simbolo> sim = new ArrayList<>();
 		if (c.simbolos != null) {
 			for (Simbolo s : c.simbolos) {
-				if (s != null && !FABITAS.equals(s.item) && itemExiste(s.item) && sim.size() < MAX_SIMBOLOS) {
-					s.peso = Math.max(1, Math.min(1000, s.peso));
-					sim.add(s);
+				if (s == null || !itemExiste(s.item) || sim.size() >= MAX_SIMBOLOS || yaEsta(sim, s.item)) {
+					continue;
 				}
+				s.peso = Math.max(1, Math.min(1000, s.peso));
+				if (viejo) {
+					Simbolo d = simboloNuevo(s.item);
+					s.dosMin = d.dosMin;
+					s.dosMax = d.dosMax;
+					s.tresMin = d.tresMin;
+					s.tresMax = d.tresMax;
+				}
+				s.dosMin = Math.max(0, Math.min(MAX_CANTIDAD, s.dosMin));
+				s.dosMax = Math.max(s.dosMin, Math.min(MAX_CANTIDAD, s.dosMax));
+				s.tresMin = Math.max(0, Math.min(MAX_CANTIDAD, s.tresMin));
+				s.tresMax = Math.max(s.tresMin, Math.min(MAX_CANTIDAD, s.tresMax));
+				sim.add(s);
 			}
 		}
 		if (sim.isEmpty()) {
 			sim = porDefecto().simbolos;
 		}
 		c.simbolos = sim;
-		List<Premio> prem = new ArrayList<>();
-		if (c.premios != null) {
-			for (Premio p : c.premios) {
-				if (p == null || prem.size() >= MAX_PREMIOS) {
-					continue;
-				}
-				p.tipo = TIPO_IGUALES.equals(p.tipo) ? TIPO_IGUALES : TIPO_COMBINACION;
-				p.modo = MODO_UNA.equals(p.modo) ? MODO_UNA : MODO_TODAS;
-				p.iguales = p.iguales >= 3 ? 3 : 2;
-				List<String> comb = new ArrayList<>();
-				for (int i = 0; i < 3; i++) {
-					String x = p.combinacion != null && i < p.combinacion.size() ? p.combinacion.get(i) : COMODIN;
-					comb.add(!COMODIN.equals(x) && (FABITAS.equals(x) || !itemExiste(x)) ? COMODIN : x);
-				}
-				p.combinacion = comb;
-				List<String> validos = new ArrayList<>();
-				if (p.items != null) {
-					for (String it : p.items) {
-						if (!FABITAS.equals(it) && itemExiste(it) && !validos.contains(it) && validos.size() < MAX_SIMBOLOS) {
-							validos.add(it);
-						}
-					}
-				}
-				p.items = validos;
-				List<Recompensa> rec = new ArrayList<>();
-				if (p.recompensas != null) {
-					for (Recompensa r : p.recompensas) {
-						if (r == null || !itemExiste(r.item) || r.cantidad <= 0 || rec.size() >= MAX_RECOMPENSAS) {
-							continue;
-						}
-						int tope = r.esFabitas() ? 1_000_000 : r.esLibro() ? 64 : 2304;
-						r.cantidad = Math.min(tope, r.cantidad);
-						r.maximo = Math.max(r.cantidad, Math.min(tope, r.maximo));
-						r.peso = Math.max(1, Math.min(1000, r.peso));
-						List<Encantamiento> enc = new ArrayList<>();
-						if (r.esLibro() && r.encantamientos != null) {
-							for (Encantamiento e : r.encantamientos) {
-								if (e != null && e.id != null && Identifier.tryParse(e.id) != null && enc.size() < 80) {
-									e.nivelMin = Math.max(1, Math.min(255, e.nivelMin));
-									e.nivelMax = Math.max(e.nivelMin, Math.min(255, e.nivelMax));
-									enc.add(e);
-								}
-							}
-						}
-						r.encantamientos = enc;
-						rec.add(r);
-					}
-				}
-				if (!rec.isEmpty()) {
-					p.recompensas = rec;
-					prem.add(p);
-				}
-			}
-		}
-		c.premios = prem;
 		c.cobro = Math.max(1L, Math.min(MAX_COBRO, c.cobro));
+		c.version = VERSION;
 		return c;
 	}
 
-	// ---- cuentas de probabilidad (las usan el servidor y el panel) ----
-
-	private static boolean encaja(String patron, String simbolo) {
-		return COMODIN.equals(patron) || patron.equals(simbolo);
-	}
-
-	public static boolean coincide(Premio p, String a, String b, String c) {
-		if (TIPO_IGUALES.equals(p.tipo)) {
-			String repetido = null;
-			if (p.iguales >= 3) {
-				if (a.equals(b) && b.equals(c)) {
-					repetido = a;
-				}
-			} else if (a.equals(b) && !b.equals(c)) {
-				repetido = a;
-			} else if (a.equals(c) && !a.equals(b)) {
-				repetido = a;
-			} else if (b.equals(c) && !a.equals(b)) {
-				repetido = b;
+	private static boolean yaEsta(List<Simbolo> lista, String item) {
+		for (Simbolo s : lista) {
+			if (s.item.equals(item)) {
+				return true;
 			}
-			return repetido != null && (p.items.isEmpty() || p.items.contains(repetido));
 		}
-		return p.combinacion.size() == 3 && encaja(p.combinacion.get(0), a) && encaja(p.combinacion.get(1), b) && encaja(p.combinacion.get(2), c);
+		return false;
 	}
 
-	/** El premio que paga con estas tres caras (el primero de la lista que coincide), o null. */
-	public Premio premioPara(String a, String b, String c) {
-		for (Premio p : premios) {
-			if (coincide(p, a, b, c)) {
-				return p;
+	/** Qué pasó con estas tres caras: el objeto que se repite y cuántas veces, o null si no se repite ninguno. */
+	public Resultado resultadoPara(String a, String b, String c) {
+		String repetido;
+		int iguales;
+		if (a.equals(b) && b.equals(c)) {
+			repetido = a;
+			iguales = 3;
+		} else if (a.equals(b) || a.equals(c)) {
+			repetido = a;
+			iguales = 2;
+		} else if (b.equals(c)) {
+			repetido = b;
+			iguales = 2;
+		} else {
+			return null;
+		}
+		for (Simbolo s : simbolos) {
+			if (s.item.equals(repetido)) {
+				return new Resultado(s, iguales);
 			}
 		}
 		return null;
 	}
 
-	/** Probabilidad de que cada premio sea el que paga en una tirada (el primero de la lista que coincide). */
-	public double[] probabilidades() {
-		double[] res = new double[premios.size()];
-		double total = 0;
+	private double total() {
+		double t = 0;
 		for (Simbolo s : simbolos) {
-			total += Math.max(0, s.peso);
+			t += Math.max(0, s.peso);
 		}
-		if (total <= 0) {
-			return res;
-		}
-		int n = simbolos.size();
-		for (int i = 0; i < n; i++) {
-			for (int j = 0; j < n; j++) {
-				for (int k = 0; k < n; k++) {
-					double pr = Math.max(0, simbolos.get(i).peso) / total * Math.max(0, simbolos.get(j).peso) / total * Math.max(0, simbolos.get(k).peso) / total;
-					Premio ganador = premioPara(simbolos.get(i).item, simbolos.get(j).item, simbolos.get(k).item);
-					if (ganador != null) {
-						res[premios.indexOf(ganador)] += pr;
-					}
-				}
-			}
-		}
-		return res;
+		return t;
 	}
 
-	/** Fabitas que devuelve en promedio cada tirada (cuenta las recompensas en fabitas y en monedas, no los demás objetos). */
-	public double fabitasPorTirada() {
-		double[] pr = probabilidades();
-		double suma = 0;
-		for (int i = 0; i < premios.size(); i++) {
-			Premio p = premios.get(i);
-			double valor = 0;
-			if (MODO_UNA.equals(p.modo)) {
-				double pesos = 0;
-				for (Recompensa r : p.recompensas) {
-					pesos += Math.max(1, r.peso);
-				}
-				for (Recompensa r : p.recompensas) {
-					if (r.fabitasPorUnidad() > 0L) {
-						valor += Math.max(1, r.peso) / Math.max(1.0, pesos) * (r.cantidad + r.maximo) / 2.0 * r.fabitasPorUnidad();
-					}
-				}
-			} else {
-				for (Recompensa r : p.recompensas) {
-					if (r.fabitasPorUnidad() > 0L) {
-						valor += (r.cantidad + r.maximo) / 2.0 * r.fabitasPorUnidad();
-					}
-				}
+	/** Probabilidad de que salga este símbolo en un rodillo. */
+	public double probabilidad(Simbolo s) {
+		double t = total();
+		return t <= 0 ? 0 : Math.max(0, s.peso) / t;
+	}
+
+	/** Probabilidad de que el símbolo se repita en las tres. */
+	public double probabilidadTres(Simbolo s) {
+		double p = probabilidad(s);
+		return p * p * p;
+	}
+
+	/** Probabilidad de que se repita en exactamente dos. */
+	public double probabilidadDos(Simbolo s) {
+		double p = probabilidad(s);
+		return 3 * p * p * (1 - p);
+	}
+
+	/** Probabilidad de ganar algo (que se repita un símbolo que da al menos un objeto). */
+	public double probabilidadGanar() {
+		double g = 0;
+		for (Simbolo s : simbolos) {
+			if (s.max(2) > 0) {
+				g += probabilidadDos(s);
 			}
-			suma += pr[i] * valor;
+			if (s.max(3) > 0) {
+				g += probabilidadTres(s);
+			}
+		}
+		return g;
+	}
+
+	/** Fabitas que devuelve en promedio cada tirada: solo cuentan las monedas, los demás objetos no. */
+	public double fabitasPorTirada() {
+		double suma = 0;
+		for (Simbolo s : simbolos) {
+			long v = s.valorMoneda();
+			if (v > 0L) {
+				suma += v * (probabilidadDos(s) * (s.dosMin + s.dosMax) / 2.0 + probabilidadTres(s) * (s.tresMin + s.tresMax) / 2.0);
+			}
 		}
 		return suma;
 	}
