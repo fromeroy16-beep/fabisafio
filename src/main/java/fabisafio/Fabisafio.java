@@ -60,6 +60,7 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
 		Pilar.registrar();
 		Aurorita.registrar();
+		fabisafio.montana.Montana.registrar();
 		fabisafio.corazones.Corazones.registrar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
