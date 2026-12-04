@@ -9,7 +9,12 @@
     "BackgroundRendererMixin",
     "InGameHudMixin",
     "WorldRendererMixin",
-    "ArmorFeatureRendererMixin"
+    "ArmorFeatureRendererMixin",
+    "PoolCameraMixin",
+    "PoolEntityMixin",
+    "PoolMouseMixin",
+    "PoolClientMixin",
+    "PoolGameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
