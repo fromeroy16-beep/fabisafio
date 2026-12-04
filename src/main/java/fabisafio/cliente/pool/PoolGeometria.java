@@ -117,16 +117,22 @@ final class PoolGeometria {
 				caja(vq, p, x - 0.022F, Y_R, z - 0.022F, x + 0.022F, Y_R + 0.003F, z + 0.022F, luz, blanco);
 			}
 		}
-		VertexConsumer vc = buf.getBuffer(RenderLayer.getEntityCutoutNoCull(tex("cuero")));
-		VertexConsumer vn = buf.getBuffer(RenderLayer.getEntityCutoutNoCull(tex("negro")));
-		float yb = Y_R + 0.004F;
+		// una capa a la vez: pedir otra capa cierra el buffer anterior, así que no se puede intercalar
+		bocas(buf.getBuffer(RenderLayer.getEntityCutoutNoCull(tex("cuero"))), p, luz, 0.235F, 0.225F, 0.0F);
+		bocas(buf.getBuffer(RenderLayer.getEntityCutoutNoCull(tex("negro"))), p, luz, 0.2F, 0.19F, 0.002F);
+	}
+
+	private static void bocas(VertexConsumer vc, MatrixStack.Entry p, int luz, float rEsquina, float rLado, float alza) {
+		int[] blanco = {255, 255, 255};
+		float hl = (float) HL;
+		float hw = (float) HW;
+		float ez = hw + BANDA;
+		float yb = Y_R + 0.004F + alza;
 		for (int sx = -1; sx <= 1; sx += 2) {
 			for (int sz = -1; sz <= 1; sz += 2) {
-				disco(vc, p, sx * (hl + 0.06F), yb, sz * (hw + 0.06F), 0.235F, luz, blanco);
-				disco(vn, p, sx * (hl + 0.06F), yb + 0.002F, sz * (hw + 0.06F), 0.2F, luz, blanco);
+				disco(vc, p, sx * (hl + 0.06F), yb, sz * (hw + 0.06F), rEsquina, luz, blanco);
 			}
-			disco(vc, p, 0.0F, yb, sx * (ez + 0.05F), 0.225F, luz, blanco);
-			disco(vn, p, 0.0F, yb + 0.002F, sx * (ez + 0.05F), 0.19F, luz, blanco);
+			disco(vc, p, 0.0F, yb, sx * (ez + 0.05F), rLado, luz, blanco);
 		}
 	}
 
