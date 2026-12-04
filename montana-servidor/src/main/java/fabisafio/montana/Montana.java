@@ -35,18 +35,18 @@ import org.slf4j.LoggerFactory;
 
 /**
  * La montaña del spawn: aparece sola al crear el mundo, en el centro (0, 0).
- * El spawn queda en la cima, el mundo llega a 2500 bloques desde el centro y la montaña no se puede romper ni tocar
+ * El spawn queda en la cima, el mundo llega a 1500 bloques desde el centro y la montaña no se puede romper ni tocar
  * (salvo los operadores).
  */
 public final class Montana {
-	/** Radio de la montaña con su explanada, contado desde el centro. */
-	public static final int RADIO = 170;
-	/** Hasta dónde llega la protección (no se rompe ni se pone nada): donde empieza la subida. Más afuera, la explanada queda libre. */
-	public static final int PROTEGIDO = 110;
-	/** Rampa que une la explanada con el terreno de siempre. */
+	/** Radio de la montaña, contado desde el centro: es lo único que se reemplaza del terreno (sin explanada de sobra). */
+	public static final int RADIO = 110;
+	/** Hasta dónde llega la protección (no se rompe ni se pone nada): igual que la montaña. */
+	public static final int PROTEGIDO = RADIO;
+	/** Rampa que une el pie de la montaña con el terreno de siempre (se cuenta hacia afuera desde el radio). */
 	public static final int FALDA = 32;
 	/** Hasta dónde llega el mundo, desde el centro. */
-	public static final int BORDE = 2500;
+	public static final int BORDE = 1500;
 	/** Altura mínima y máxima del suelo de la montaña (se apoya en el terreno que haya en el centro). */
 	public static final int BASE_MIN = 64, BASE_MAX = 120;
 
@@ -137,7 +137,7 @@ public final class Montana {
 		return base(w, w.getChunkManager().getChunkGenerator(), w.getChunkManager().getNoiseConfig());
 	}
 
-	/** Al abrir un mundo con la montaña: spawn en la cima, borde a 2500 (una sola vez) y protección encendida. */
+	/** Al abrir un mundo con la montaña: spawn en la cima, borde a 1500 (una sola vez) y protección encendida. */
 	private static void alIniciar(MinecraftServer s) {
 		try {
 			ServerWorld w = s.getOverworld();
@@ -145,6 +145,14 @@ public final class Montana {
 			if (Files.exists(marca)) {
 				baseY = base(w);
 				activa = true;
+				// mundos hechos con el borde anterior (2500): se pasa una sola vez al actual; si después alguien lo cambia a mano, se respeta
+				if (!Files.readString(marca, StandardCharsets.UTF_8).contains("borde=" + BORDE)) {
+					WorldBorder b = w.getWorldBorder();
+					b.setCenter(0.0, 0.0);
+					b.setSize(2.0 * BORDE);
+					Files.writeString(marca, "ok\nborde=" + BORDE + "\n", StandardCharsets.UTF_8);
+					LOG.info("[montana] borde del mundo puesto a {} bloques desde el centro", BORDE);
+				}
 				LOG.info("[montana] activa: suelo en Y={}, protegida hasta {} bloques, sin aparición natural de hostiles hasta {}", baseY, PROTEGIDO, RADIO);
 				return;
 			}
@@ -160,7 +168,7 @@ public final class Montana {
 			WorldBorder b = w.getWorldBorder();
 			b.setCenter(0.0, 0.0);
 			b.setSize(2.0 * BORDE);
-			Files.writeString(marca, "ok\n", StandardCharsets.UTF_8);
+			Files.writeString(marca, "ok\nborde=" + BORDE + "\n", StandardCharsets.UTF_8);
 			baseY = base;
 			activa = true;
 			LOG.info("[montana] spawn en la cima (0, {}, 0), borde a {} bloques, montaña protegida", base + d.cima, BORDE);

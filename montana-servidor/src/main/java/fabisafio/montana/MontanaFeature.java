@@ -64,6 +64,11 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 		super(DefaultFeatureConfig.CODEC);
 	}
 
+	/** ¿Esta columna cae dentro del círculo de la montaña? Lo de afuera (losas, barandas, faroles del boceto) no se pone. */
+	private static boolean dentro(int x, int z) {
+		return (long) x * x + (long) z * z <= (long) Montana.RADIO * Montana.RADIO;
+	}
+
 	private static int clave(int x, int y, int z) {
 		return ((x + 512) & 0x3FF) << 20 | ((y + 512) & 0x3FF) << 10 | ((z + 512) & 0x3FF);
 	}
@@ -73,7 +78,9 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 		if (s == null) {
 			s = new HashSet<>();
 			for (int[] c : d.cercos) {
-				s.add(clave(c[0], MontanaDatos.bloqueY(c[1]), c[2]));
+				if (dentro(c[0], c[2])) {
+					s.add(clave(c[0], MontanaDatos.bloqueY(c[1]), c[2]));
+				}
 			}
 			barandas = s;
 		}
@@ -111,7 +118,7 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 				if (r2 <= radio2) {
 					columna(d, ch, p, x, z, lx, lz, base, fondo, tope);
 				} else if (r2 <= alcance * alcance) {
-					falda(w, gen, ruido, ch, p, x, z, lx, lz, base, fondo, tope, Math.sqrt(r2));
+					falda(d, w, gen, ruido, ch, p, x, z, lx, lz, base, fondo, tope, Math.sqrt(r2));
 				}
 			}
 		}
@@ -137,8 +144,24 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 		}
 	}
 
-	/** Rampa suave desde la explanada (a la altura de la base) hasta el terreno natural. */
-	private static void falda(StructureWorldAccess w, ChunkGenerator gen, NoiseConfig ruido, Chunk ch, BlockPos.Mutable p,
+	/** Y del primer aire sobre la montaña en su borde, en la dirección de (x, z): de ahí arranca la rampa, sin escalón. */
+	private static int inicioFalda(MontanaDatos d, int x, int z, double r, int base) {
+		double k = Montana.RADIO / r;
+		int bx = (int) Math.round(x * k), bz = (int) Math.round(z * k);
+		if (bx < -d.n || bx > d.n || bz < -d.n || bz > d.n) {
+			return base;
+		}
+		int off = ((bx + d.n) * d.sx + (bz + d.n)) * d.sy;
+		for (int g = d.sy - 1; g >= 0; g--) {
+			if (d.celdas[off + g] != 0) {
+				return base + d.y0 + g + 1;
+			}
+		}
+		return base;
+	}
+
+	/** Rampa suave desde el pie de la montaña hasta el terreno natural. */
+	private static void falda(MontanaDatos d, StructureWorldAccess w, ChunkGenerator gen, NoiseConfig ruido, Chunk ch, BlockPos.Mutable p,
 			int x, int z, int lx, int lz, int base, int fondo, int tope, double r) {
 		int nat;
 		try {
@@ -148,7 +171,8 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 		}
 		double t = Math.min(1.0, (r - Montana.RADIO) / Montana.FALDA);
 		double s = t * t * (3 - 2 * t);
-		int meta = (int) Math.round(base + (nat - base) * s);
+		int inicio = inicioFalda(d, x, z, r, base);
+		int meta = (int) Math.round(inicio + (nat - inicio) * s);
 		if (meta > nat) {
 			for (int y = Math.max(nat, fondo); y < meta && y < tope; y++) {
 				ch.setBlockState(p.set(x, y, z), y == meta - 1 ? PASTO : TIERRA, false);
@@ -168,10 +192,15 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 	private static void extras(MontanaDatos d, Chunk ch, BlockPos.Mutable p, int cx, int cz, int base, int fondo, int tope) {
 		BlockState losa = Blocks.STONE_BRICK_SLAB.getDefaultState();
 		for (int[] e : d.losas) {
-			poner(ch, p, cx, cz, e[0], base + MontanaDatos.bloqueY(e[1]), e[2], losa, fondo, tope);
+			if (dentro(e[0], e[2])) {
+				poner(ch, p, cx, cz, e[0], base + MontanaDatos.bloqueY(e[1]), e[2], losa, fondo, tope);
+			}
 		}
 		Set<Integer> hay = barandas(d);
 		for (int[] e : d.cercos) {
+			if (!dentro(e[0], e[2])) {
+				continue;
+			}
 			int y = MontanaDatos.bloqueY(e[1]);
 			BlockState poste = Blocks.SPRUCE_FENCE.getDefaultState()
 				.with(FenceBlock.NORTH, hay.contains(clave(e[0], y, e[2] - 1)))
@@ -182,7 +211,9 @@ public final class MontanaFeature extends Feature<DefaultFeatureConfig> {
 		}
 		BlockState farol = Blocks.LANTERN.getDefaultState();
 		for (int[] e : d.faroles) {
-			poner(ch, p, cx, cz, e[0], base + MontanaDatos.bloqueY(e[1]), e[2], farol, fondo, tope);
+			if (dentro(e[0], e[2])) {
+				poner(ch, p, cx, cz, e[0], base + MontanaDatos.bloqueY(e[1]), e[2], farol, fondo, tope);
+			}
 		}
 	}
 
