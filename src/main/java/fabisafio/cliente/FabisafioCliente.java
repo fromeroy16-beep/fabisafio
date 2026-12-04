@@ -10,14 +10,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.render.RenderLayer;
 import fabisafio.cliente.ruleta.RuletaHud;
 import fabisafio.cliente.ui.PantallaOpciones;
-import fabisafio.cliente.ui.Selector;
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
 import fabisafio.red.CambiosS2C;
 import fabisafio.cambios.Recursos;
 import java.util.Set;
 import fabisafio.cliente.baile.Baile;
-import fabisafio.red.PanelS2C;
 import fabisafio.red.RuletaS2C;
 import fabisafio.red.SkinS2C;
 import net.fabricmc.api.ClientModInitializer;
@@ -38,6 +36,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class FabisafioCliente implements ClientModInitializer {
 	public static final KeyBinding ABRIR = new KeyBinding("key.fabisafio.ruleta", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.fabisafio");
+	/** Lo pone el panel de operador (otro jar) si está instalado; sin él, todos ven solo las opciones. */
+	public static java.util.function.Supplier<net.minecraft.client.gui.screen.Screen> panelOperador;
 	private static final SoundEvent CAMPANA = SoundEvent.of(Identifier.of("fabisafio", "notificacion_mensaje"));
 
 	@Override
@@ -91,7 +91,6 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(BaileS2C.ID, (p, ctx) -> Baile.empezar(p));
 		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));
 		ClientPlayNetworking.registerGlobalReceiver(SkinS2C.ID, (p, ctx) -> SkinsCliente.recibir(p));
-		ClientPlayNetworking.registerGlobalReceiver(PanelS2C.ID, (p, ctx) -> ClienteDatos.recibir(p));
 		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> {
 			Pintor.precargar();
 			MuerteCliente.precargar();
@@ -124,7 +123,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			}
 			while (ABRIR.wasPressed()) {
 				if (c.currentScreen == null && c.player != null) {
-					c.setScreen(c.player.hasPermissionLevel(2) ? new Selector() : new PantallaOpciones(null));
+					c.setScreen(panelOperador != null && c.player.hasPermissionLevel(2) ? panelOperador.get() : new PantallaOpciones(null));
 				}
 			}
 		});

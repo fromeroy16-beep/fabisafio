@@ -1,0 +1,22 @@
+package fabisafio.red;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+
+/** Los paquetes del panel de operador (solo los usa quien lo tiene: el servidor y el jar del panel). */
+public final class PanelRed {
+	private static boolean listo;
+
+	private PanelRed() {
+	}
+
+	public static synchronized void registrar() {
+		if (listo) {
+			return;
+		}
+		listo = true;
+		PayloadTypeRegistry.playS2C().register(PanelS2C.ID, PanelS2C.CODEC);
+		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
+		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
+		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
+	}
+}

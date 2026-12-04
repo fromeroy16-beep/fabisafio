@@ -1,6 +1,6 @@
 package fabisafio.cliente;
 
-import fabisafio.momento.Momentos;
+import fabisafio.momento.Visuales;
 import fabisafio.red.PenisS2C;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -471,7 +471,7 @@ public final class MomentoCliente {
 
 	public static boolean vidaOculta() {
 		for (String id : momentos) {
-			if (Momentos.ocultaVida(id)) {
+			if (Visuales.ocultaVida(id)) {
 				return true;
 			}
 		}

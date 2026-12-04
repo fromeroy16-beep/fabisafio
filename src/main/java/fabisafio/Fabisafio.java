@@ -50,14 +50,11 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(RuletaS2C.ID, RuletaS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(AvisoS2C.ID, AvisoS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(SkinS2C.ID, SkinS2C.CODEC);
-		PayloadTypeRegistry.playS2C().register(PanelS2C.ID, PanelS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(BaileS2C.ID, BaileS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(CambiosS2C.ID, CambiosS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisS2C.ID, fabisafio.red.PenisS2C.CODEC);
 		Ojos.cargar();
-		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
-		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
-		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
+		fabisafio.red.PanelRed.registrar();
 		Pilar.registrar();
 		Aurorita.registrar();
 		fabisafio.corazones.Corazones.registrar();

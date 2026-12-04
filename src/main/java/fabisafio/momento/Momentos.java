@@ -7,10 +7,10 @@ import java.util.List;
 public final class Momentos {
 	public static final String GAS_ARRIBA = "gas_arriba";
 	public static final String GAS_ABAJO = "gas_abajo";
-	public static final String VIDA_OCULTA = "vida_oculta";
+	public static final String VIDA_OCULTA = Visuales.VIDA_OCULTA;
 	public static final String SIN_REGENERACION = "sin_regeneracion";
 	public static final String CREEPERS = "creepers";
-	public static final String VIDA_OCULTA_CREEPERS = "vida_oculta_creepers";
+	public static final String VIDA_OCULTA_CREEPERS = Visuales.VIDA_OCULTA_CREEPERS;
 	public static final String CEGUERA_CREEPERS = "ceguera_creepers";
 	public static final String LUNA = "luna";
 	public static final String TODOS_CREEPERS = "todos_creepers";
@@ -143,7 +143,7 @@ public final class Momentos {
 	}
 
 	public static boolean ocultaVida(String id) {
-		return VIDA_OCULTA.equals(id) || VIDA_OCULTA_CREEPERS.equals(id);
+		return Visuales.ocultaVida(id);
 	}
 
 	/** La Luna necesita el cielo de noche a la vista: con ella no hay cielo rojo. */

@@ -10,7 +10,7 @@
   "environment": "*",
   "entrypoints": {
     "main": ["fabisafio.Fabisafio"],
-    "client": ["fabisafio.cliente.FabisafioCliente"]
+    "client": ["fabisafio.cliente.FabisafioCliente", "fabisafio.cliente.ui.FabisafioPanel"]
   },
   "mixins": [
     "fabisafio.mixins.json"
