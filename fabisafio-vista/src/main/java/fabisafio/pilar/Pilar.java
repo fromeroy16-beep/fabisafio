@@ -37,5 +37,12 @@ public final class Pilar {
 		BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID, BlockEntityType.Builder.create(PilarBE::new, BLOQUE).build(null));
 		Registry.register(Registries.SOUND_EVENT, SONIDO.getId(), SONIDO);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.OPERATOR).register(e -> e.add(ITEM));
+		// también en "Bloques funcionales", pero solo para operadores (la pestaña de operador viene apagada por defecto)
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(e -> {
+			net.minecraft.client.network.ClientPlayerEntity jugador = net.minecraft.client.MinecraftClient.getInstance().player;
+			if (e.shouldShowOpRestrictedItems() || (jugador != null && jugador.hasPermissionLevel(2))) {
+				e.add(ITEM);
+			}
+		});
 	}
 }
