@@ -71,6 +71,9 @@ public class Selector extends Screen {
 		boolean hovStop = Ui.sobre(mx, my, x0 + 528, y0 + 8, 100, 19);
 		Ui.rrb(c, x0 + 528, y0 + 8, 100, 19, 9, hovStop ? 0xFF5E1A23 : 0xFF4A141B, 0xFF9E2B38);
 		Ui.txc(c, "Detener ruleta", x0 + 578, y0 + 18, 0xFFFFC4CA, Ui.SEMI);
+		boolean hovMesas = Ui.sobre(mx, my, x0 + 160, y0 + 8, 68, 19);
+		Ui.rrb(c, x0 + 160, y0 + 8, 68, 19, 9, hovMesas ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
+		Ui.txc(c, "Apuestas", x0 + 194, y0 + 18, Ui.TXT, Ui.SEMI);
 		boolean hovCas = Ui.sobre(mx, my, x0 + 236, y0 + 8, 100, 19);
 		Ui.rrb(c, x0 + 236, y0 + 8, 100, 19, 9, hovCas ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
 		Ui.txc(c, "Tragamonedas", x0 + 286, y0 + 18, Ui.TXT, Ui.SEMI);
@@ -171,6 +174,10 @@ public class Selector extends Screen {
 			}
 			if (Ui.sobre(mx, my, ox + 236, oy + 8, 100, 19)) {
 				PantallaTragamonedas.pedir();
+				return true;
+			}
+			if (Ui.sobre(mx, my, ox + 160, oy + 8, 68, 19)) {
+				PantallaApuestas.pedir();
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 344, oy + 8, 88, 19) && client != null) {

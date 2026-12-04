@@ -31,6 +31,10 @@ public final class Economia {
 		Fabitas.registrar();
 		Cajero.registrar();
 		Tragamonedas.registrar();
+		fabisafio.economia.mesa.Mesa.registrar();
+		fabisafio.economia.mesa.Apuestas.registrar();
+		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.ApuestasPedirC2S.ID, (m, ctx) -> apuestasEnviar(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.ApuestasGuardarC2S.ID, (m, ctx) -> apuestasGuardar(ctx.player(), m.json()));
 		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoPedirC2S.ID, (m, ctx) -> casinoEnviar(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoGuardarC2S.ID, (m, ctx) -> casinoGuardar(ctx.player(), m.json()));
 		ServerPlayNetworking.registerGlobalReceiver(CajeroRed.AccionC2S.ID, (m, ctx) -> CajeroServidor.accion(ctx.player(), m));
@@ -43,6 +47,24 @@ public final class Economia {
 	private static void casinoEnviar(ServerPlayerEntity p) {
 		if (p.hasPermissionLevel(2) && ServerPlayNetworking.canSend(p, fabisafio.red.CasinoDatosS2C.ID)) {
 			ServerPlayNetworking.send(p, new fabisafio.red.CasinoDatosS2C(fabisafio.economia.casino.ArchivoCasino.get().aJsonCompacto()));
+		}
+	}
+
+	/** Los límites y pagos de las mesas también solo salen hacia operadores con el panel. */
+	private static void apuestasEnviar(ServerPlayerEntity p) {
+		if (p.hasPermissionLevel(2) && ServerPlayNetworking.canSend(p, fabisafio.red.ApuestasDatosS2C.ID)) {
+			ServerPlayNetworking.send(p, new fabisafio.red.ApuestasDatosS2C(fabisafio.economia.mesa.ArchivoApuestas.get().aJson()));
+		}
+	}
+
+	private static void apuestasGuardar(ServerPlayerEntity p, String json) {
+		if (!p.hasPermissionLevel(2)) {
+			return;
+		}
+		fabisafio.economia.mesa.ConfigApuestas c = fabisafio.economia.mesa.ConfigApuestas.desdeJson(json);
+		if (c != null) {
+			fabisafio.economia.mesa.ArchivoApuestas.guardar(c);
+			apuestasEnviar(p);
 		}
 	}
 

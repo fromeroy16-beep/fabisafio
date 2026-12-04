@@ -25,6 +25,24 @@ public final class Pago {
 		return total;
 	}
 
+	/** Le entrega {@code cantidad} fabitas en monedas (las que no caben en el inventario caen al suelo). */
+	public static void dar(ServerPlayerEntity jugador, long cantidad) {
+		if (cantidad <= 0L) {
+			return;
+		}
+		Item[] fichas = Fabitas.fichas();
+		long[] partes = Fabitas.partes(cantidad);
+		for (int i = 0; i < 3; i++) {
+			long n = partes[i];
+			while (n > 0L) {
+				int k = (int) Math.min(n, 64L * 36L);
+				CajeroServidor.dar(jugador, fichas[i], k);
+				n -= k;
+			}
+		}
+		jugador.currentScreenHandler.sendContentUpdates();
+	}
+
 	/** Quita monedas por {@code cantidad} (de las chicas a las grandes) y devuelve el vuelto en monedas. false si no alcanzan. */
 	public static boolean cobrar(ServerPlayerEntity jugador, long cantidad) {
 		if (cantidad < 0L || enInventario(jugador) < cantidad) {

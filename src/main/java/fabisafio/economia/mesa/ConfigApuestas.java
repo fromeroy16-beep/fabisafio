@@ -1,0 +1,92 @@
+package fabisafio.economia.mesa;
+
+import com.google.gson.Gson;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Límites y pagos de las mesas. Los pagos se guardan en décimas (23 = ×2,3). Vive en el servidor
+ * (config/fabisafio_apuestas.json) y los operadores lo editan desde el panel.
+ */
+public final class ConfigApuestas {
+	public static final long LIMITE_MAXIMO = 1_000_000L;
+	private static final Gson GSON = new Gson();
+
+	public static class Limites {
+		public long min = 1L;
+		public long max = 500L;
+	}
+
+	public Map<String, Limites> limites = new LinkedHashMap<>();
+	/** Lo que paga cada color de la ruleta, en décimas (70 = ×7). Mismo orden que los colores de la rueda. */
+	public int[] color = {70, 70, 70, 70, 70, 70, 70, 70};
+	public int dadosBajo = 23;
+	public int dadosAlto = 23;
+	public int dadosSiete = 55;
+	public int dadosDobles = 55;
+	public int monedaPago = 20;
+	/** Probabilidad (en %) de que la moneda caiga de canto: pierde quien apostó. */
+	public int monedaCanto = 2;
+
+	public static ConfigApuestas porDefecto() {
+		return sanear(new ConfigApuestas());
+	}
+
+	public Limites de(JuegoMesa j) {
+		Limites l = limites.get(j.id);
+		return l == null ? new Limites() : l;
+	}
+
+	public static ConfigApuestas sanear(ConfigApuestas c) {
+		if (c.limites == null) {
+			c.limites = new LinkedHashMap<>();
+		}
+		Map<String, Limites> nuevos = new LinkedHashMap<>();
+		for (JuegoMesa j : JuegoMesa.VALORES) {
+			Limites l = c.limites.get(j.id);
+			if (l == null) {
+				l = new Limites();
+			}
+			l.min = Math.max(1L, Math.min(LIMITE_MAXIMO, l.min));
+			l.max = Math.max(l.min, Math.min(LIMITE_MAXIMO, l.max));
+			nuevos.put(j.id, l);
+		}
+		c.limites = nuevos;
+		int[] col = new int[8];
+		for (int i = 0; i < 8; i++) {
+			int v = c.color != null && i < c.color.length ? c.color[i] : 70;
+			col[i] = Math.max(11, Math.min(1000, v));
+		}
+		c.color = col;
+		c.dadosBajo = Math.max(11, Math.min(1000, c.dadosBajo));
+		c.dadosAlto = Math.max(11, Math.min(1000, c.dadosAlto));
+		c.dadosSiete = Math.max(11, Math.min(1000, c.dadosSiete));
+		c.dadosDobles = Math.max(11, Math.min(1000, c.dadosDobles));
+		c.monedaPago = Math.max(11, Math.min(1000, c.monedaPago));
+		c.monedaCanto = Math.max(0, Math.min(50, c.monedaCanto));
+		return c;
+	}
+
+	public String aJson() {
+		return GSON.toJson(this);
+	}
+
+	public static ConfigApuestas desdeJson(String json) {
+		try {
+			ConfigApuestas c = GSON.fromJson(json, ConfigApuestas.class);
+			return c == null ? null : sanear(c);
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/** Lo que se devuelve (apuesta incluida) por una apuesta que paga {@code decimas}/10. */
+	public static long pago(long apuesta, int decimas) {
+		return apuesta * decimas / 10L;
+	}
+
+	/** Cuánto devuelve en promedio por cada fabita una apuesta de dados que gana en {@code casos} de 36 y paga {@code decimas}/10. */
+	public static double retorno(int casos, int decimas) {
+		return casos / 36.0 * decimas / 10.0;
+	}
+}

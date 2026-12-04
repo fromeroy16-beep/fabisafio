@@ -25,5 +25,11 @@
   "item.fabisafio.fabita_10": "Fabita (10)",
   "item.fabisafio.fabita_100": "Fabita (100)",
   "block.fabisafio.cajero": "Teller",
-  "block.fabisafio.tragamonedas": "Slot machine"
+  "block.fabisafio.tragamonedas": "Slot machine",
+  "block.fabisafio.mesa_blackjack": "Blackjack table",
+  "block.fabisafio.mesa_color": "Colour table",
+  "block.fabisafio.mesa_moneda": "Coin toss table",
+  "block.fabisafio.mesa_dados": "Dice table",
+  "block.fabisafio.mesa_mayor": "Higher or lower table",
+  "block.fabisafio.mesa_ruleta_rusa": "Russian roulette table"
 }

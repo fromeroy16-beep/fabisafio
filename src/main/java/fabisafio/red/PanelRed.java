@@ -22,5 +22,8 @@ public final class PanelRed {
 		PayloadTypeRegistry.playC2S().register(CasinoPedirC2S.ID, CasinoPedirC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(CasinoGuardarC2S.ID, CasinoGuardarC2S.CODEC);
 		PayloadTypeRegistry.playS2C().register(CasinoDatosS2C.ID, CasinoDatosS2C.CODEC);
+		PayloadTypeRegistry.playC2S().register(ApuestasPedirC2S.ID, ApuestasPedirC2S.CODEC);
+		PayloadTypeRegistry.playC2S().register(ApuestasGuardarC2S.ID, ApuestasGuardarC2S.CODEC);
+		PayloadTypeRegistry.playS2C().register(ApuestasDatosS2C.ID, ApuestasDatosS2C.CODEC);
 	}
 }

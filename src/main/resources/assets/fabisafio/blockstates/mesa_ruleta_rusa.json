@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "fabisafio:block/mesa_ruleta_rusa"
+  },
+  "facing=east": {
+   "model": "fabisafio:block/mesa_ruleta_rusa",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "fabisafio:block/mesa_ruleta_rusa",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "fabisafio:block/mesa_ruleta_rusa",
+   "y": 270
+  }
+ }
+}

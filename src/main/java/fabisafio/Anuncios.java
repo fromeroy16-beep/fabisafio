@@ -36,6 +36,11 @@ public final class Anuncios {
 	private Anuncios() {
 	}
 
+	/** La ruleta está girando: todavía no se anuncia lo que salió. */
+	public static boolean girando() {
+		return en >= 0L;
+	}
+
 	public static boolean ocupado() {
 		return en >= 0L || !despues.isEmpty();
 	}
@@ -97,6 +102,13 @@ public final class Anuncios {
 
 	public static void lanzar(MinecraftServer server, Color c, String quienLanza, String tit, String txt, boolean mini, List<ServerPlayerEntity> destino,
 		Runnable accion, int secuencia, String cine) {
+		// al anunciarse lo que salió, se pagan las apuestas al color (la ruleta chica no cuenta)
+		Runnable accionFinal = mini ? accion : () -> {
+			fabisafio.economia.mesa.Apuestas.resolverColor(server, c);
+			if (accion != null) {
+				accion.run();
+			}
+		};
 		ThreadLocalRandom rnd = ThreadLocalRandom.current();
 		RuletaS2C p = new RuletaS2C(c.ordinal(), rnd.nextFloat() * 360.0F, 0, (rnd.nextFloat() * 2.0F - 1.0F) * 15.0F, quienLanza, mini,
 			secuencia, cine == null ? "" : cine);
@@ -105,7 +117,7 @@ public final class Anuncios {
 		texto = txt;
 		quien = quienLanza;
 		para = destino == null ? null : destino.stream().map(ServerPlayerEntity::getUuid).toList();
-		alAnunciar = accion;
+		alAnunciar = accionFinal;
 		en = tick + TICKS_MENSAJE;
 		enviar(server, p);
 	}

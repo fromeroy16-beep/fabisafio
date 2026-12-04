@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "fabisafio:block/mesa_dados"
+  },
+  "facing=east": {
+   "model": "fabisafio:block/mesa_dados",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "fabisafio:block/mesa_dados",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "fabisafio:block/mesa_dados",
+   "y": 270
+  }
+ }
+}
