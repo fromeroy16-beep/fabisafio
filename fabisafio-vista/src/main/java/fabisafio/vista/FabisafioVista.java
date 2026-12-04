@@ -1,5 +1,6 @@
 package fabisafio.vista;
 
+import fabisafio.aldeano.Aldeano;
 import fabisafio.aurorita.Aurorita;
 import fabisafio.cambios.Ojos;
 import fabisafio.corazones.Corazones;
@@ -39,6 +40,7 @@ public class FabisafioVista implements ModInitializer {
 		Tragamonedas.registrar();
 		MesaRed.registrarTipos();
 		Mesa.registrar();
+		Aldeano.registrar();
 		PestanasEconomia.registrar();
 	}
 }
