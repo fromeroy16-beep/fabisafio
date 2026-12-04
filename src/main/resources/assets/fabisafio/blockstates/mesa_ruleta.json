@@ -1,18 +1,243 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "fabisafio:block/mesa_ruleta"
+  "facing=north,i=0,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_0_0"
   },
-  "facing=east": {
-   "model": "fabisafio:block/mesa_ruleta",
+  "facing=north,i=0,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_0_1"
+  },
+  "facing=north,i=0,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_0_2"
+  },
+  "facing=north,i=0,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_0_3"
+  },
+  "facing=north,i=1,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_1_0"
+  },
+  "facing=north,i=1,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_1_1"
+  },
+  "facing=north,i=1,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_1_2"
+  },
+  "facing=north,i=1,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_1_3"
+  },
+  "facing=north,i=2,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_2_0"
+  },
+  "facing=north,i=2,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_2_1"
+  },
+  "facing=north,i=2,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_2_2"
+  },
+  "facing=north,i=2,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_2_3"
+  },
+  "facing=north,i=3,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_3_0"
+  },
+  "facing=north,i=3,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_3_1"
+  },
+  "facing=north,i=3,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_3_2"
+  },
+  "facing=north,i=3,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_3_3"
+  },
+  "facing=east,i=0,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_0_0",
    "y": 90
   },
-  "facing=south": {
-   "model": "fabisafio:block/mesa_ruleta",
+  "facing=east,i=0,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_0_1",
+   "y": 90
+  },
+  "facing=east,i=0,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_0_2",
+   "y": 90
+  },
+  "facing=east,i=0,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_0_3",
+   "y": 90
+  },
+  "facing=east,i=1,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_1_0",
+   "y": 90
+  },
+  "facing=east,i=1,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_1_1",
+   "y": 90
+  },
+  "facing=east,i=1,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_1_2",
+   "y": 90
+  },
+  "facing=east,i=1,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_1_3",
+   "y": 90
+  },
+  "facing=east,i=2,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_2_0",
+   "y": 90
+  },
+  "facing=east,i=2,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_2_1",
+   "y": 90
+  },
+  "facing=east,i=2,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_2_2",
+   "y": 90
+  },
+  "facing=east,i=2,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_2_3",
+   "y": 90
+  },
+  "facing=east,i=3,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_3_0",
+   "y": 90
+  },
+  "facing=east,i=3,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_3_1",
+   "y": 90
+  },
+  "facing=east,i=3,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_3_2",
+   "y": 90
+  },
+  "facing=east,i=3,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_3_3",
+   "y": 90
+  },
+  "facing=south,i=0,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_0_0",
    "y": 180
   },
-  "facing=west": {
-   "model": "fabisafio:block/mesa_ruleta",
+  "facing=south,i=0,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_0_1",
+   "y": 180
+  },
+  "facing=south,i=0,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_0_2",
+   "y": 180
+  },
+  "facing=south,i=0,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_0_3",
+   "y": 180
+  },
+  "facing=south,i=1,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_1_0",
+   "y": 180
+  },
+  "facing=south,i=1,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_1_1",
+   "y": 180
+  },
+  "facing=south,i=1,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_1_2",
+   "y": 180
+  },
+  "facing=south,i=1,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_1_3",
+   "y": 180
+  },
+  "facing=south,i=2,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_2_0",
+   "y": 180
+  },
+  "facing=south,i=2,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_2_1",
+   "y": 180
+  },
+  "facing=south,i=2,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_2_2",
+   "y": 180
+  },
+  "facing=south,i=2,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_2_3",
+   "y": 180
+  },
+  "facing=south,i=3,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_3_0",
+   "y": 180
+  },
+  "facing=south,i=3,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_3_1",
+   "y": 180
+  },
+  "facing=south,i=3,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_3_2",
+   "y": 180
+  },
+  "facing=south,i=3,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_3_3",
+   "y": 180
+  },
+  "facing=west,i=0,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_0_0",
+   "y": 270
+  },
+  "facing=west,i=0,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_0_1",
+   "y": 270
+  },
+  "facing=west,i=0,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_0_2",
+   "y": 270
+  },
+  "facing=west,i=0,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_0_3",
+   "y": 270
+  },
+  "facing=west,i=1,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_1_0",
+   "y": 270
+  },
+  "facing=west,i=1,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_1_1",
+   "y": 270
+  },
+  "facing=west,i=1,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_1_2",
+   "y": 270
+  },
+  "facing=west,i=1,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_1_3",
+   "y": 270
+  },
+  "facing=west,i=2,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_2_0",
+   "y": 270
+  },
+  "facing=west,i=2,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_2_1",
+   "y": 270
+  },
+  "facing=west,i=2,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_2_2",
+   "y": 270
+  },
+  "facing=west,i=2,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_2_3",
+   "y": 270
+  },
+  "facing=west,i=3,j=0": {
+   "model": "fabisafio:block/mesa_ruleta_3_0",
+   "y": 270
+  },
+  "facing=west,i=3,j=1": {
+   "model": "fabisafio:block/mesa_ruleta_3_1",
+   "y": 270
+  },
+  "facing=west,i=3,j=2": {
+   "model": "fabisafio:block/mesa_ruleta_3_2",
+   "y": 270
+  },
+  "facing=west,i=3,j=3": {
+   "model": "fabisafio:block/mesa_ruleta_3_3",
    "y": 270
   }
  }

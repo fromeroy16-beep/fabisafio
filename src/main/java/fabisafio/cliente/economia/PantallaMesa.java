@@ -162,10 +162,12 @@ public class PantallaMesa extends Screen {
 				if (primera) {
 					apuesta = l(o, "apuesta");
 				} else if (n > nPrevio) {
-					dur = 2900L;
+					dur = 7000L;
 					netoPendiente = l(o, "recibido") - l(o, "apuesta");
 				}
 				nPrevio = n;
+				// otro jugador está girando: las apuestas esperan a que termine
+				bloqueo = Math.max(bloqueo, t + l(o, "resto"));
 			}
 			case DADOS -> {
 				int n = (int) l(o, "n");
@@ -209,7 +211,7 @@ public class PantallaMesa extends Screen {
 			animIni = t;
 			animDur = dur;
 			revelar = t + dur;
-			bloqueo = revelar;
+			bloqueo = Math.max(revelar, bloqueo);
 			sonidoPendiente = true;
 			if (juego == JuegoMesa.MONEDA) {
 				sonar(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 0.7F);

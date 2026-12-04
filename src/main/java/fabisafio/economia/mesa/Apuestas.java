@@ -30,6 +30,11 @@ public final class Apuestas {
 	private static final Gson GSON = new Gson();
 	private static final Map<UUID, Sesion> SESIONES = new HashMap<>();
 	private static long reloj;
+	/** Mensajes que salen cuando termina algo que el jugador estaba mirando (el resultado de un giro). */
+	private static final List<Aviso> AVISOS = new ArrayList<>();
+
+	private record Aviso(long cuando, UUID jugador, String texto, boolean bueno) {
+	}
 
 	private Apuestas() {
 	}
@@ -39,6 +44,7 @@ public final class Apuestas {
 		ServerPlayNetworking.registerGlobalReceiver(MesaRed.AccionC2S.ID, (m, ctx) -> accion(ctx.player(), m));
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			SESIONES.clear();
+			AVISOS.clear();
 			Saldos.get(s).devolverPendientes();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> cerrar(h.player.getUuid()));
@@ -246,8 +252,25 @@ public final class Apuestas {
 		}
 	}
 
+	/** Dentro de {@code ticks} le llega al jugador este mensaje sobre la barra de objetos. */
+	static void avisarDespues(UUID jugador, int ticks, String texto, boolean bueno) {
+		AVISOS.add(new Aviso(reloj + ticks, jugador, texto, bueno));
+	}
+
 	private static void tick(MinecraftServer server) {
 		reloj++;
+		if (!AVISOS.isEmpty()) {
+			for (Iterator<Aviso> it = AVISOS.iterator(); it.hasNext();) {
+				Aviso a = it.next();
+				if (a.cuando() <= reloj) {
+					it.remove();
+					ServerPlayerEntity p = server.getPlayerManager().getPlayer(a.jugador());
+					if (p != null) {
+						p.sendMessage(net.minecraft.text.Text.literal(a.texto()).formatted(a.bueno() ? net.minecraft.util.Formatting.GREEN : net.minecraft.util.Formatting.RED), true);
+					}
+				}
+			}
+		}
 		if (reloj % 20L != 0L || SESIONES.isEmpty()) {
 			return;
 		}

@@ -12,6 +12,7 @@ public final class MesaCliente {
 
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(MesaRed.EstadoS2C.ID, (m, ctx) -> recibir(m));
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.mesa.Mesa.BE_RULETA, RuletaRender::new);
 	}
 
 	private static void recibir(MesaRed.EstadoS2C m) {
