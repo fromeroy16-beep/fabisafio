@@ -53,6 +53,25 @@ public class ModEntities {
 		);
 	}
 
+	/**
+	 * Los huevos no salen en la pestaña de huevos de los jugadores (así no se ve qué criaturas existen); solo los ven los operadores
+	 * (o quien tenga activada la pestaña de operador), para ponerlos sin escribir /give.
+	 */
+	private static void huevosParaOperadores() {
+		net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.item.ItemGroups.SPAWN_EGGS).register(entries -> {
+			net.minecraft.client.network.ClientPlayerEntity jugador = net.minecraft.client.MinecraftClient.getInstance().player;
+			if (!entries.shouldShowOpRestrictedItems() && (jugador == null || !jugador.hasPermissionLevel(2))) {
+				return;
+			}
+			Item[] todos = {SALTARINA_HUEVO, ESCORPION_HUEVO, ESCARABAJO_HUEVO, CIEMPIES_HUEVO, MEDUSA_HUEVO, LANZAHUESOS_HUEVO, FANTASMA_HUEVO, FLASHBANG_HUEVO, ENCADENADO_HUEVO};
+			for (Item h : todos) {
+				if (h != null) {
+					entries.add(h);
+				}
+			}
+		});
+	}
+
 	public static void init() {
 		SALTARINA = Registry.register(Registries.ENTITY_TYPE, SALTARINA_ID,
 			EntityType.Builder.create(SaltarinaEntity::new, SpawnGroup.MONSTER).dimensions(0.7F, 0.45F).maxTrackingRange(8).build(SALTARINA_ID.toString()));
@@ -101,5 +120,7 @@ public class ModEntities {
 			EntityType.Builder.create(EncadenadoEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 2.0F).maxTrackingRange(10).build(ENCADENADO_ID.toString()));
 		FabricDefaultAttributeRegistry.register(ENCADENADO, EncadenadoEntity.atributos());
 		ENCADENADO_HUEVO = huevo("encadenado", ENCADENADO, 9081502, 8006190);
+
+		huevosParaOperadores();
 	}
 }

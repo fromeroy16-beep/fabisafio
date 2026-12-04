@@ -48,6 +48,25 @@ public class ModEntities {
 		);
 	}
 
+	/**
+	 * Los huevos no salen en la pestaña de huevos de los jugadores (así no se ve qué criaturas existen); solo los ven los operadores
+	 * (o quien tenga activada la pestaña de operador), para ponerlos sin escribir /give.
+	 */
+	private static void huevosParaOperadores() {
+		net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.item.ItemGroups.SPAWN_EGGS).register(entries -> {
+			net.minecraft.client.network.ClientPlayerEntity jugador = net.minecraft.client.MinecraftClient.getInstance().player;
+			if (!entries.shouldShowOpRestrictedItems() && (jugador == null || !jugador.hasPermissionLevel(2))) {
+				return;
+			}
+			Item[] todos = {NUCLEAR_HUEVO, RAIZ_HUEVO, PASTEL_HUEVO, MATRIOSKA_HUEVO, RESORTE_HUEVO, DRON_HUEVO, TELARANA_HUEVO, RACIMO_HUEVO};
+			for (Item h : todos) {
+				if (h != null) {
+					entries.add(h);
+				}
+			}
+		});
+	}
+
 	public static void init() {
 		NUCLEAR = Registry.register(Registries.ENTITY_TYPE, NUCLEAR_ID,
 			EntityType.Builder.create(NuclearCreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.5F).maxTrackingRange(10).build(NUCLEAR_ID.toString()));
@@ -88,5 +107,7 @@ public class ModEntities {
 			EntityType.Builder.create(RacimoCreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8).build(RACIMO_ID.toString()));
 		FabricDefaultAttributeRegistry.register(RACIMO, RacimoCreeperEntity.atributos());
 		RACIMO_HUEVO = huevo("racimo_creeper", RACIMO, 6063158, 15764012);
+
+		huevosParaOperadores();
 	}
 }
