@@ -37,6 +37,8 @@ import net.minecraft.world.gen.noise.NoiseConfig;
 public final class Montana {
 	/** Radio de la montaña con su explanada, contado desde el centro. */
 	public static final int RADIO = 170;
+	/** Hasta dónde llega la protección (no se rompe ni se pone nada): donde empieza la subida. Más afuera, la explanada queda libre. */
+	public static final int PROTEGIDO = 110;
 	/** Rampa que une la explanada con el terreno de siempre. */
 	public static final int FALDA = 32;
 	/** Hasta dónde llega el mundo, desde el centro. */
@@ -87,7 +89,7 @@ public final class Montana {
 			return false;
 		}
 		long x = p.getX(), z = p.getZ();
-		return x * x + z * z <= (long) RADIO * RADIO;
+		return x * x + z * z <= (long) PROTEGIDO * PROTEGIDO;
 	}
 
 	/**
@@ -96,7 +98,11 @@ public final class Montana {
 	 * la ruleta, los comandos o los huevos no pasa por aquí.
 	 */
 	public static boolean sinSpawnNatural(World w, BlockPos p) {
-		return protegido(w, p) && p.getY() >= baseY - 6;
+		if (!activa || w == null || w.getRegistryKey() != World.OVERWORLD) {
+			return false;
+		}
+		long x = p.getX(), z = p.getZ();
+		return x * x + z * z <= (long) RADIO * RADIO && p.getY() >= baseY - 6;
 	}
 
 	/** Y del suelo de la montaña: el del terreno natural en el centro, entre 64 y 120. Siempre da lo mismo para un mundo. */
