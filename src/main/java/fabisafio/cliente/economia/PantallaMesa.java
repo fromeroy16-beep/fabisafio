@@ -531,7 +531,8 @@ public class PantallaMesa extends Screen {
 			letra = 0xFFFFFFFF;
 		}
 		MesaDibujo.cajaBorde(g, x, y, w, h, fondo, borde);
-		MesaDibujo.textoC(g, textRenderer, texto, x + w / 2.0F, y + h / 2.0F + 0.5F, letra, 0.8F);
+		float esc = Math.min(0.8F, (w - 4) / (float) Math.max(1, textRenderer.getWidth(texto)));
+		MesaDibujo.textoC(g, textRenderer, texto, x + w / 2.0F, y + h / 2.0F + 0.5F, letra, esc);
 		if (activo) {
 			botones.add(new Boton(x, y, w, h, () -> {
 				click();
@@ -607,8 +608,9 @@ public class PantallaMesa extends Screen {
 
 	private void mesaDados(DrawContext g, long t) {
 		boolean animando = animIni >= 0L && t < revelar;
-		int d1 = (int) l(e, "d1");
-		int d2 = (int) l(e, "d2");
+		// antes de la primera tirada los dados esperan con una cara cualquiera
+		int d1 = b(e, "jugado") ? (int) l(e, "d1") : 3;
+		int d2 = b(e, "jugado") ? (int) l(e, "d2") : 4;
 		int x1 = 84;
 		int x2 = 136;
 		int y = 38;
@@ -634,7 +636,7 @@ public class PantallaMesa extends Screen {
 		boolean[] acierta = {suma <= 6, suma == 7, suma >= 8, d1 == d2};
 		for (int i = 0; i < 4; i++) {
 			int x = 7 + i * 62;
-			int y0 = 92;
+			int y0 = 90;
 			boolean mostrarGana = !animando && b(e, "jugado") && acierta[i] && i < ap.size() && ap.get(i).getAsLong() > 0L;
 			boolean hover = !ocupado() && sobre(x, y0, 56, 46);
 			int borde = mostrarGana ? VERDE : (hover ? ORO_CLARO : ORO);
