@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_montana",
+  "version": "${version}",
+  "name": "Fabisafio: montaña (servidor)",
+  "description": "La montaña del spawn: se genera sola en mundos nuevos, con borde, spawn en la cima y protección. Solo servidor.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["fabisafio.montana.FabisafioMontana"],
+    "fabisafio:proteccion": ["fabisafio.montana.ProteccionMontana"]
+  },
+  "mixins": ["fabisafio_montana.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

@@ -1,0 +1,19 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fabisafio.montana.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MontanaItemMixin",
+    "MontanaCuboMixin",
+    "MontanaExplosionMixin",
+    "MontanaFuegoMixin",
+    "MontanaFluidoMixin",
+    "MontanaSpawnMixin",
+    "MontanaEndermanRecogerMixin",
+    "MontanaEndermanPonerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

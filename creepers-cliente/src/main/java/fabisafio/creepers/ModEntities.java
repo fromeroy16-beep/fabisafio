@@ -1,11 +1,9 @@
 package fabisafio.creepers;
 
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -13,7 +11,8 @@ import net.minecraft.util.Identifier;
 
 /**
  * Registra lo mismo que el servidor (mismos nombres, tamaños y huevos) para que el
- * cliente pueda entrar. Aquí no hay aparición ni lógica: eso vive en el servidor.
+ * cliente pueda entrar. Aquí no hay aparición ni lógica: eso vive en el servidor. Los huevos no se muestran en la pestaña
+ * de creativo (así no se ve qué creepers existen); se obtienen con /give.
  */
 public class ModEntities {
 	public static final Identifier NUCLEAR_ID = Identifier.of("fabisafio_creepers", "nuclear_creeper");
@@ -89,16 +88,5 @@ public class ModEntities {
 			EntityType.Builder.create(RacimoCreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8).build(RACIMO_ID.toString()));
 		FabricDefaultAttributeRegistry.register(RACIMO, RacimoCreeperEntity.atributos());
 		RACIMO_HUEVO = huevo("racimo_creeper", RACIMO, 6063158, 15764012);
-
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(e -> {
-			e.add(NUCLEAR_HUEVO);
-			e.add(RAIZ_HUEVO);
-			e.add(PASTEL_HUEVO);
-			e.add(MATRIOSKA_HUEVO);
-			e.add(RESORTE_HUEVO);
-			e.add(DRON_HUEVO);
-			e.add(TELARANA_HUEVO);
-			e.add(RACIMO_HUEVO);
-		});
 	}
 }
