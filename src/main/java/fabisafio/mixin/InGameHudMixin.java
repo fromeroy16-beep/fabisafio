@@ -35,4 +35,11 @@ public abstract class InGameHudMixin {
 			ci.cancel();
 		}
 	}
+
+	@Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
+	private void fabisafio$poolSinMira(DrawContext ctx, RenderTickCounter tiempo, CallbackInfo ci) {
+		if (fabisafio.cliente.pool.PoolCamara.activo()) {
+			ci.cancel();
+		}
+	}
 }

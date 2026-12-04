@@ -96,6 +96,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		fabisafio.cliente.aldeano.AldeanoCliente.registrar();
 		fabisafio.cliente.economia.MesaCliente.registrar();
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.Tragamonedas.BE, fabisafio.cliente.economia.TragamonedasRenderer::new);
+		fabisafio.cliente.pool.PoolCliente.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisS2C.ID, (p, ctx) -> MomentoCliente.recibir(p));
 		ClientPlayNetworking.registerGlobalReceiver(BaileS2C.ID, (p, ctx) -> Baile.empezar(p));
 		ClientPlayNetworking.registerGlobalReceiver(CambiosS2C.ID, (p, ctx) -> Recursos.activosCliente = Set.copyOf(p.ids()));

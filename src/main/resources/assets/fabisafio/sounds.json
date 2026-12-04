@@ -112,5 +112,49 @@
       "fabisafio:aldeano_fabisafio/voz2",
       "fabisafio:aldeano_fabisafio/voz3"
     ]
+  },
+  "pool.bola": {
+    "sounds": [
+      {
+        "name": "fabisafio:pool/bola_1",
+        "preload": true
+      },
+      {
+        "name": "fabisafio:pool/bola_2",
+        "preload": true
+      }
+    ]
+  },
+  "pool.banda": {
+    "sounds": [
+      {
+        "name": "fabisafio:pool/banda_1",
+        "preload": true
+      },
+      {
+        "name": "fabisafio:pool/banda_2",
+        "preload": true
+      }
+    ]
+  },
+  "pool.tronera": {
+    "sounds": [
+      {
+        "name": "fabisafio:pool/tronera_1",
+        "preload": true
+      }
+    ]
+  },
+  "pool.taco": {
+    "sounds": [
+      {
+        "name": "fabisafio:pool/taco_1",
+        "preload": true
+      },
+      {
+        "name": "fabisafio:pool/taco_2",
+        "preload": true
+      }
+    ]
   }
 }
