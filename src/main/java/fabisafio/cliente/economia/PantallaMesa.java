@@ -157,6 +157,16 @@ public class PantallaMesa extends Screen {
 				}
 				nPrevio = n;
 			}
+			case RULETA -> {
+				int n = (int) l(o, "n");
+				if (primera) {
+					apuesta = l(o, "apuesta");
+				} else if (n > nPrevio) {
+					dur = 2900L;
+					netoPendiente = l(o, "recibido") - l(o, "apuesta");
+				}
+				nPrevio = n;
+			}
 			case DADOS -> {
 				int n = (int) l(o, "n");
 				JsonArray ap = a(o, "apuestas");
@@ -417,6 +427,7 @@ public class PantallaMesa extends Screen {
 		long t = ahora();
 		switch (juego) {
 			case MONEDA -> mesaMoneda(g, t);
+			case RULETA -> mesaRuleta(g, t);
 			case DADOS -> mesaDados(g, t);
 			case COLOR -> mesaColor(g);
 			case BLACKJACK -> mesaBlackjack(g, t);
@@ -497,6 +508,12 @@ public class PantallaMesa extends Screen {
 				boton(g, 152, 165, 46, 14, "Cara", ok, true, () -> enviar("tirar:cara:" + apuesta));
 				boton(g, 202, 165, 46, 14, "Cruz", ok, true, () -> enviar("tirar:cruz:" + apuesta));
 			}
+			case RULETA -> {
+				boolean ok = libre && apuesta >= min() && apuesta <= dispo();
+				botonColor(g, 152, "Rojo", 0xFFC62828, ok, () -> enviar("girar:rojo:" + apuesta));
+				botonColor(g, 184, "Negro", 0xFF1E1E22, ok, () -> enviar("girar:negro:" + apuesta));
+				botonColor(g, 216, "Verde", 0xFF1B9A48, ok, () -> enviar("girar:verde:" + apuesta));
+			}
 			case DADOS -> {
 				boolean ok = libre && totalZonas() > 0L && totalZonas() <= dispo();
 				boton(g, 152, 165, 96, 14, "Tirar los dados", ok, true,
@@ -535,6 +552,20 @@ public class PantallaMesa extends Screen {
 		MesaDibujo.textoC(g, textRenderer, texto, x + w / 2.0F, y + h / 2.0F + 0.5F, letra, esc);
 		if (activo) {
 			botones.add(new Boton(x, y, w, h, () -> {
+				click();
+				accion.run();
+			}, null));
+		}
+	}
+
+	/** Un botón de color (rojo, negro o verde) de 30 de ancho en la fila de abajo. */
+	private void botonColor(DrawContext g, int x, String texto, int color, boolean activo, Runnable accion) {
+		boolean hover = activo && sobre(x, 165, 30, 14);
+		int fondo = !activo ? 0xFF1A3324 : (hover ? MesaDibujo.mezcla(color, 0xFFFFFFFF, 0.25F) : color);
+		MesaDibujo.cajaBorde(g, x, 165, 30, 14, fondo, activo ? ORO_CLARO : 0xFF4A5E50);
+		MesaDibujo.textoC(g, textRenderer, texto, x + 15.0F, 172.5F, activo ? 0xFFFFFFFF : 0xFF72857A, 0.75F);
+		if (activo) {
+			botones.add(new Boton(x, 165, 30, 14, () -> {
 				click();
 				accion.run();
 			}, null));
@@ -600,6 +631,81 @@ public class PantallaMesa extends Screen {
 			txt = "Elige cara o cruz";
 		}
 		mensajeFila(g, txt, col);
+	}
+
+	// ---- ruleta de casino ----
+
+	private static double suave(double x) {
+		double v = Math.max(0.0, Math.min(1.0, x));
+		return v * v * (3.0 - 2.0 * v);
+	}
+
+	private void mesaRuleta(DrawContext g, long t) {
+		String rueda = s(e, "rueda");
+		if (rueda.isEmpty()) {
+			rueda = "VRNRNRNRNRVNRNRNRNRN";
+		}
+		int n = rueda.length();
+		double cas = Math.PI * 2.0 / n;
+		int idx = (int) l(e, "casilla");
+		String res = s(e, "resultado");
+		boolean animando = animIni >= 0L && t < revelar && idx >= 0;
+		double giro = 0.0;
+		boolean bola = false;
+		double bAng = 0.0;
+		double hund = 1.0;
+		if (animando) {
+			double p = (t - animIni) / (double) animDur;
+			double q = 1.0 - p;
+			giro = 4.0 * Math.PI * (1.0 - q * q);
+			bAng = (idx + 0.5) * cas - 12.0 * Math.PI * q * q;
+			hund = suave((p - 0.72) / 0.28);
+			bola = true;
+		} else if (idx >= 0) {
+			bola = true;
+			bAng = (idx + 0.5) * cas;
+		}
+		MesaDibujo.ruedaCasino(g, MesaDibujo.CASINO_X, MesaDibujo.CASINO_Y, MesaDibujo.CASINO_R, rueda, giro, bola, bAng, hund, !animando ? idx : -1);
+		int[] cuenta = new int[3];
+		for (int i = 0; i < n; i++) {
+			char c = rueda.charAt(i);
+			cuenta[c == 'R' ? 0 : (c == 'N' ? 1 : 2)]++;
+		}
+		String[] nom = {"Rojo", "Negro", "Verde"};
+		String[] clave = {"rojo", "negro", "verde"};
+		int[] col = {0xFFC62828, 0xFF161618, 0xFF1B9A48};
+		long[] pago = {l(e, "pagoRN"), l(e, "pagoRN"), l(e, "pagoV")};
+		String elegido = s(e, "eleccion");
+		for (int i = 0; i < 3; i++) {
+			int y = 30 + i * 30;
+			boolean marca = !animando && !res.isEmpty() && elegido.equals(clave[i]);
+			MesaDibujo.cajaBorde(g, 158, y, 92, 26, 0xFF174026, marca ? ORO_CLARO : ORO);
+			g.fill(163, y + 5, 177, y + 21, 0xFF000000 | col[i]);
+			g.fill(163, y + 5, 177, y + 6, 0xFFD2A93A);
+			g.fill(163, y + 20, 177, y + 21, 0xFFD2A93A);
+			MesaDibujo.texto(g, textRenderer, nom[i], 182.0F, y + 9.0F, 0xFFFFFFFF, 0.9F);
+			MesaDibujo.texto(g, textRenderer, "paga " + mult(pago[i]) + " · " + (cuenta[i] * 100 / n) + " %", 182.0F, y + 19.0F, GRIS, 0.7F);
+		}
+		String hist = s(e, "historial");
+		MesaDibujo.texto(g, textRenderer, "Últimos", 158.0F, 121.0F, GRIS, 0.7F);
+		int hs = animando ? Math.max(0, hist.length() - 1) : hist.length();
+		for (int i = 0; i < hs && i < 14; i++) {
+			int x = 158 + i * 6;
+			g.fill(x, 126, x + 5, 132, MesaDibujo.colorCasilla(hist.charAt(hist.length() - hs + i)));
+		}
+		String txt = null;
+		int cc = GRIS;
+		if (animando) {
+			txt = "Gira…";
+			cc = ORO_CLARO;
+		} else if (!res.isEmpty()) {
+			long neto = l(e, "recibido") - l(e, "apuesta");
+			txt = "Salió " + res.toUpperCase(Locale.ROOT) + " · " + (neto > 0L ? "ganaste +" + fmt(neto) : "perdiste " + fmt(l(e, "apuesta")));
+			cc = neto > 0L ? VERDE : ROJO;
+		} else {
+			txt = "Elige cuánto apostar y a qué color";
+		}
+		mensajeFila(g, txt, cc);
 	}
 
 	// ---- dados ----
@@ -882,6 +988,13 @@ public class PantallaMesa extends Screen {
 		if (t >= revelar) {
 			saldoVis = l(e, "saldo");
 			monedasVis = l(e, "monedas");
+		}
+		if (animIni >= 0L && t < revelar && juego == JuegoMesa.RULETA) {
+			double p = (t - animIni) / (double) animDur;
+			if (t - golpe > 50.0 + 360.0 * p * p) {
+				golpe = t;
+				sonar(SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.0F + (float) (1.0 - p) * 0.4F, 0.55F);
+			}
 		}
 		if (animIni >= 0L && t < revelar && juego == JuegoMesa.DADOS && t - golpe > 110L) {
 			golpe = t;

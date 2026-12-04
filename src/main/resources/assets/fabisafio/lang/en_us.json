@@ -37,5 +37,6 @@
   "entity.fabisafio.aldeano_fabisafio": "Fabisafío Villager",
   "subtitles.fabisafio.aldeano_activar": "The Fabisafío Villager wakes up",
   "subtitles.fabisafio.aldeano_voz": "Fabisafío Villager",
-  "block.fabisafio.pool_mesa": "Pool table"
+  "block.fabisafio.pool_mesa": "Pool table",
+  "block.fabisafio.mesa_ruleta": "Roulette table"
 }

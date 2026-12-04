@@ -84,6 +84,7 @@ public final class Apuestas {
 			case DADOS -> new JuegoDados(s);
 			case COLOR -> new JuegoColor(s);
 			case BLACKJACK -> new JuegoBlackjack(s);
+			case RULETA -> new JuegoRuleta(s);
 			default -> throw new IllegalStateException("juego sin abrir: " + s.juego);
 		};
 	}

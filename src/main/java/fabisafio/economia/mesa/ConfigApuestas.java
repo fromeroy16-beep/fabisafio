@@ -27,6 +27,12 @@ public final class ConfigApuestas {
 	public int monedaPago = 20;
 	/** Probabilidad (en %) de que la moneda caiga de canto: pierde quien apostó. */
 	public int monedaCanto = 2;
+	/** Ruleta de casino: lo que paga rojo o negro y lo que paga verde, en décimas (20 = ×2). */
+	public int ruletaRojoNegro = 20;
+	public int ruletaVerde = 50;
+	/** Cuántas de las 20 casillas de la rueda son verdes (par; el resto se reparte mitad rojas, mitad negras). */
+	public int ruletaVerdes = 2;
+	public static final int CASILLAS = 20;
 
 	public static ConfigApuestas porDefecto() {
 		return sanear(new ConfigApuestas());
@@ -64,6 +70,9 @@ public final class ConfigApuestas {
 		c.dadosDobles = Math.max(11, Math.min(1000, c.dadosDobles));
 		c.monedaPago = Math.max(11, Math.min(1000, c.monedaPago));
 		c.monedaCanto = Math.max(0, Math.min(50, c.monedaCanto));
+		c.ruletaRojoNegro = Math.max(11, Math.min(1000, c.ruletaRojoNegro));
+		c.ruletaVerde = Math.max(11, Math.min(1000, c.ruletaVerde));
+		c.ruletaVerdes = Math.max(2, Math.min(6, c.ruletaVerdes)) & ~1;
 		return c;
 	}
 
@@ -88,5 +97,21 @@ public final class ConfigApuestas {
 	/** Cuánto devuelve en promedio por cada fabita una apuesta de dados que gana en {@code casos} de 36 y paga {@code decimas}/10. */
 	public static double retorno(int casos, int decimas) {
 		return casos / 36.0 * decimas / 10.0;
+	}
+
+	/** Las 20 casillas de la ruleta de casino, en orden: R rojo, N negro, V verde (los verdes repartidos parejo). */
+	public static String casillas(int verdes) {
+		char[] r = new char[CASILLAS];
+		int paso = CASILLAS / Math.max(1, verdes);
+		boolean rojo = true;
+		for (int i = 0; i < CASILLAS; i++) {
+			if (i % paso == 0 && i / paso < verdes) {
+				r[i] = 'V';
+			} else {
+				r[i] = rojo ? 'R' : 'N';
+				rojo = !rojo;
+			}
+		}
+		return new String(r);
 	}
 }

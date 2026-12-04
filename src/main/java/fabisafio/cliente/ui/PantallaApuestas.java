@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screen.Screen;
 
 /** Editor de las mesas de apuestas (solo operadores): límites de cada juego y cuánto paga cada apuesta. */
 public class PantallaApuestas extends PantallaEditor {
-	private static final String[] PESTANAS = {"Límites", "Color de la ruleta", "Dados y moneda"};
+	private static final String[] PESTANAS = {"Límites", "Color de la ruleta", "Dados y moneda", "Ruleta de casino"};
 	private ConfigApuestas cfg;
 	private String guardado;
 	private int pestana;
@@ -93,7 +93,8 @@ public class PantallaApuestas extends PantallaEditor {
 		switch (pestana) {
 			case 0 -> limites(c, mx, my);
 			case 1 -> colores(c, mx, my);
-			default -> dadosMoneda(c, mx, my);
+			case 2 -> dadosMoneda(c, mx, my);
+			default -> casino(c, mx, my);
 		}
 		pieAviso(c, ox + ancho - 300, oy + 57);
 	}
@@ -189,5 +190,40 @@ public class PantallaApuestas extends PantallaEditor {
 		Ui.tx(c, "Cae de canto (pierde quien apostó), en %", ox + 30, y2 + 14, Ui.TXT, Ui.SEMI);
 		numero(c, mx, my, ox + 300, y2 + 2, 70, 24, "canto", cfg.monedaCanto, 0, 50, false, v -> cfg.monedaCanto = v);
 		Ui.tx(c, "Blackjack paga 3 a 2 en blackjack natural y 1 a 1 el resto. No se cambia.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
+	}
+
+	// ---- ruleta de casino ----
+
+	private void casino(DrawContext c, int mx, int my) {
+		Ui.tx(c, "La rueda tiene 20 casillas. Rojo y negro se reparten lo que no es verde. El pago va en décimas: 20 = ×2.", ox + 16, oy + 90, Ui.GRIS, Ui.CHICA);
+		int verdes = cfg.ruletaVerdes;
+		int rn = (ConfigApuestas.CASILLAS - verdes) / 2;
+		int[][] filas = {{0, rn}, {1, rn}, {2, verdes}};
+		String[] nombres = {"Rojo", "Negro", "Verde"};
+		int[] colores = {0xFFC62828, 0xFF2A2A2E, 0xFF1B9A48};
+		for (int i = 0; i < 3; i++) {
+			int y = oy + 108 + i * 38;
+			int casos = filas[i][1];
+			int dec = i == 2 ? cfg.ruletaVerde : cfg.ruletaRojoNegro;
+			Ui.rrb(c, ox + 16, y, ancho - 32, 32, 7, Ui.CARTA, Ui.LINEA);
+			Ui.rr(c, ox + 28, y + 9, 14, 14, 4, colores[i]);
+			Ui.tx(c, nombres[i], ox + 52, y + 16, Ui.TXT, Ui.SEMI);
+			Ui.tx(c, casos + " de " + ConfigApuestas.CASILLAS + " casillas", ox + 130, y + 16, Ui.GRIS, Ui.CHICA);
+			if (i == 0) {
+				numero(c, mx, my, ox + 300, y + 4, 70, 24, "casinoRN", dec, 11, 1000, false, v -> cfg.ruletaRojoNegro = v);
+			} else if (i == 2) {
+				numero(c, mx, my, ox + 300, y + 4, 70, 24, "casinoV", dec, 11, 1000, false, v -> cfg.ruletaVerde = v);
+			} else {
+				Ui.tx(c, "igual que el rojo", ox + 300, y + 16, Ui.TENUE, Ui.CHICA);
+			}
+			Ui.tx(c, "= " + mult(dec), ox + 384, y + 16, Ui.ORO, Ui.SEMI);
+			double r = casos / (double) ConfigApuestas.CASILLAS * dec / 10.0;
+			Ui.tx(c, "devuelve " + porcentaje(r), ox + 450, y + 16, colorRetorno(r), Ui.CHICA);
+		}
+		int y = oy + 226;
+		Ui.rrb(c, ox + 16, y, ancho - 32, 32, 7, Ui.CARTA, Ui.LINEA);
+		Ui.tx(c, "Casillas verdes (2, 4 o 6)", ox + 30, y + 16, Ui.TXT, Ui.SEMI);
+		numero(c, mx, my, ox + 300, y + 4, 70, 24, "casinoVerdes", cfg.ruletaVerdes, 2, 6, false, v -> cfg.ruletaVerdes = v & ~1);
+		Ui.tx(c, "Más verdes = sale más seguido y el rojo y el negro pierden casillas.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
 	}
 }

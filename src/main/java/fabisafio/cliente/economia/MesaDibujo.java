@@ -263,4 +263,82 @@ final class MesaDibujo {
 		int bl = (int) ((a & 255) * (1.0F - k) + (b & 255) * k);
 		return 0xFF000000 | r << 16 | gg << 8 | bl;
 	}
+
+	// ---- ruleta de casino ----
+
+	static final int CASINO_X = 92;
+	static final int CASINO_Y = 84;
+	static final int CASINO_R = 48;
+
+	/** El color de una casilla de la ruleta de casino (R rojo, N negro, V verde). */
+	static int colorCasilla(char c) {
+		return c == 'R' ? 0xFFC62828 : (c == 'N' ? 0xFF161618 : 0xFF1B9A48);
+	}
+
+	/**
+	 * La rueda de la ruleta de casino. {@code giro} es cuánto ha girado la rueda (radianes, hacia la derecha);
+	 * la bola se dibuja en el ángulo absoluto {@code bolaAng} (desde arriba, hacia la derecha) y a una
+	 * distancia que va de la pista (0) a la casilla (1). {@code resalta} marca una casilla (-1 ninguna).
+	 */
+	static void ruedaCasino(DrawContext g, int cx, int cy, int r, String rueda, double giro, boolean bola, double bolaAng, double hundida, int resalta) {
+		int n = rueda.length();
+		double dos = Math.PI * 2.0;
+		double sector = dos / n;
+		int[] fila = new int[2 * r + 1];
+		for (int dy = -r; dy <= r; dy++) {
+			for (int dx = -r; dx <= r; dx++) {
+				double d = Math.sqrt(dx * dx + dy * dy);
+				int col = 0;
+				if (d <= r) {
+					double a = Math.atan2(dx, -dy);
+					double rel = ((a - giro) % dos + dos) % dos;
+					if (d >= r - 0.9) {
+						col = 0xFFD2A93A;
+					} else if (d >= r - 3.0) {
+						col = 0xFF5A381E;
+					} else if (d >= r * 0.80) {
+						col = 0xFF0F3A22;
+					} else if (d >= r * 0.55) {
+						int k = (int) (rel / sector) % n;
+						double f = rel / sector - Math.floor(rel / sector);
+						col = f < 0.05 || f > 0.95 ? 0xFF8A6A22 : colorCasilla(rueda.charAt(k));
+						if (k == resalta) {
+							col = mezcla(col, 0xFFFFFFFF, 0.35F);
+						}
+					} else if (d >= r * 0.31) {
+						col = 0xFF1C1C1E;
+						double q = ((a - giro) % (Math.PI / 2.0) + Math.PI / 2.0) % (Math.PI / 2.0);
+						if (d < r * 0.5 && (q < 0.07 || q > Math.PI / 2.0 - 0.07)) {
+							col = 0xFFB8912E;
+						}
+					} else if (d >= r * 0.26) {
+						col = 0xFF8A6A22;
+					} else {
+						col = 0xFFD2A93A;
+					}
+				}
+				fila[dx + r] = col;
+			}
+			int ini = 0;
+			while (ini < fila.length) {
+				int fin = ini;
+				while (fin + 1 < fila.length && fila[fin + 1] == fila[ini]) {
+					fin++;
+				}
+				if (fila[ini] != 0) {
+					g.fill(cx - r + ini, cy + dy, cx - r + fin + 1, cy + dy + 1, fila[ini]);
+				}
+				ini = fin + 1;
+			}
+		}
+		if (bola) {
+			double rp = r * (0.89 + (0.675 - 0.89) * hundida);
+			int bx = (int) Math.round(cx + rp * Math.sin(bolaAng));
+			int by = (int) Math.round(cy - rp * Math.cos(bolaAng));
+			elipse(g, bx + 1, by + 1, 3, 3, 0x66000000);
+			elipse(g, bx, by, 3, 3, 0xFFF4F4F4);
+		}
+		// el marcador de arriba (de dónde se lee el resultado)
+		g.fill(cx - 1, cy - r - 3, cx + 1, cy - r + 1, 0xFFF2C94C);
+	}
 }
