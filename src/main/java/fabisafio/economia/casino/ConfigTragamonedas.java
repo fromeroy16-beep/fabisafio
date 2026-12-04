@@ -163,11 +163,12 @@ public final class ConfigTragamonedas {
 
 	/**
 	 * Tira lo que no sirve (objetos que no existen, repetidos, topes) para que la tabla siempre se pueda jugar.
-	 * Un archivo del formato anterior (con lista de premios) conserva el cobro y los símbolos con su peso; las cantidades
-	 * pasan a ser las de siempre para ese objeto.
+	 * Un archivo del formato anterior (con lista de premios) se reemplaza por la tabla por defecto: ArchivoCasino deja antes una copia.
 	 */
 	public static ConfigTragamonedas sanear(ConfigTragamonedas c) {
-		boolean viejo = c.version < VERSION;
+		if (c.version < VERSION) {
+			return porDefecto();
+		}
 		List<Simbolo> sim = new ArrayList<>();
 		if (c.simbolos != null) {
 			for (Simbolo s : c.simbolos) {
@@ -175,13 +176,6 @@ public final class ConfigTragamonedas {
 					continue;
 				}
 				s.peso = Math.max(1, Math.min(1000, s.peso));
-				if (viejo) {
-					Simbolo d = simboloNuevo(s.item);
-					s.dosMin = d.dosMin;
-					s.dosMax = d.dosMax;
-					s.tresMin = d.tresMin;
-					s.tresMax = d.tresMax;
-				}
 				s.dosMin = Math.max(0, Math.min(MAX_CANTIDAD, s.dosMin));
 				s.dosMax = Math.max(s.dosMin, Math.min(MAX_CANTIDAD, s.dosMax));
 				s.tresMin = Math.max(0, Math.min(MAX_CANTIDAD, s.tresMin));

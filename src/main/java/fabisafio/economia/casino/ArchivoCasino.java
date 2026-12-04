@@ -64,7 +64,7 @@ public final class ArchivoCasino {
 			} catch (IOException e) {
 				Fabisafio.LOG.error("No se pudo copiar el archivo viejo del tragamonedas", e);
 			}
-			Fabisafio.LOG.info("[tragamonedas] archivo del formato anterior: se conserva el cobro y los símbolos; el premio ahora es el objeto que se repite");
+			Fabisafio.LOG.info("[tragamonedas] archivo del formato anterior: queda una copia en fabisafio_tragamonedas.viejo.json y se usa la tabla nueva (el premio es el objeto que se repite)");
 			porGuardar = true;
 		}
 		if (c.simbolos == null) {
