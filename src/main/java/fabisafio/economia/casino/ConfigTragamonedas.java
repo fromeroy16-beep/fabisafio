@@ -70,6 +70,25 @@ public final class ConfigTragamonedas {
 		public boolean esFabitas() {
 			return FABITAS.equals(item);
 		}
+
+		/** Si el objeto es una moneda física, cuántas fabitas vale (1, 10 o 100); 0 si no es una moneda. */
+		public long valorMoneda() {
+			if ("fabisafio:fabita_1".equals(item)) {
+				return 1L;
+			}
+			if ("fabisafio:fabita_10".equals(item)) {
+				return 10L;
+			}
+			if ("fabisafio:fabita_100".equals(item)) {
+				return 100L;
+			}
+			return 0L;
+		}
+
+		/** Fabitas que vale cada unidad de esta recompensa: 1 si es en fabitas, lo que vale la moneda si es una moneda, 0 si es otro objeto. */
+		public long fabitasPorUnidad() {
+			return esFabitas() ? 1L : valorMoneda();
+		}
 	}
 
 	public static class Premio {
@@ -319,7 +338,7 @@ public final class ConfigTragamonedas {
 		return res;
 	}
 
-	/** Fabitas que devuelve en promedio cada tirada (solo cuenta las recompensas en fabitas, no los objetos). */
+	/** Fabitas que devuelve en promedio cada tirada (cuenta las recompensas en fabitas y en monedas, no los demás objetos). */
 	public double fabitasPorTirada() {
 		double[] pr = probabilidades();
 		double suma = 0;
@@ -332,14 +351,14 @@ public final class ConfigTragamonedas {
 					pesos += Math.max(1, r.peso);
 				}
 				for (Recompensa r : p.recompensas) {
-					if (r.esFabitas()) {
-						valor += Math.max(1, r.peso) / Math.max(1.0, pesos) * (r.cantidad + r.maximo) / 2.0;
+					if (r.fabitasPorUnidad() > 0L) {
+						valor += Math.max(1, r.peso) / Math.max(1.0, pesos) * (r.cantidad + r.maximo) / 2.0 * r.fabitasPorUnidad();
 					}
 				}
 			} else {
 				for (Recompensa r : p.recompensas) {
-					if (r.esFabitas()) {
-						valor += (r.cantidad + r.maximo) / 2.0;
+					if (r.fabitasPorUnidad() > 0L) {
+						valor += (r.cantidad + r.maximo) / 2.0 * r.fabitasPorUnidad();
 					}
 				}
 			}

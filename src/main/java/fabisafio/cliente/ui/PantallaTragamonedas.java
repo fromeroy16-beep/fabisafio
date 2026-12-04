@@ -169,15 +169,16 @@ public class PantallaTragamonedas extends PantallaEditor {
 			if (mostradas > 0) {
 				sb.append(una ? " o " : " + ");
 			}
-			String cant = r.maximo > r.cantidad ? num(r.cantidad) + "–" + num(r.maximo) : num(r.cantidad);
-			sb.append(cant).append(r.esFabitas() ? " fabitas" : " " + PantallaObjeto.nombre(r.item));
+			long v = r.fabitasPorUnidad();
+			String cant = r.maximo > r.cantidad ? num(r.cantidad * Math.max(1L, v)) + "–" + num(r.maximo * Math.max(1L, v)) : num(r.cantidad * Math.max(1L, v));
+			sb.append(cant).append(v > 0L ? " fabitas" : " " + PantallaObjeto.nombre(r.item));
 			mostradas++;
 		}
 		return sb.length() == 0 ? "Sin recompensas" : sb.toString();
 	}
 
 	private void premios(DrawContext c, int mx, int my) {
-		Ui.tx(c, "Gana el primero de la lista que coincida: el orden importa.", ox + 16, oy + 86, Ui.GRIS, Ui.CHICA);
+		Ui.tx(c, "Cada tirada paga un solo premio: el de más arriba que coincida. Pon arriba los más difíciles.", ox + 16, oy + 86, Ui.GRIS, Ui.CHICA);
 		int n = cfg.premios.size();
 		abrirLista(c, ox + 16, oy + 96, ancho - 40, alto - 96 - 56, n * 40 + 40);
 		for (int i = 0; i < n; i++) {

@@ -1,10 +1,19 @@
 package fabisafio.economia;
 
+import fabisafio.Fabisafio;
 import fabisafio.economia.casino.ArchivoCasino;
 import fabisafio.economia.casino.ConfigTragamonedas;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
@@ -163,13 +172,14 @@ public final class Maquina {
 		for (ConfigTragamonedas.Recompensa r : dar) {
 			int max = Math.max(r.cantidad, r.maximo);
 			int n = r.cantidad + (max > r.cantidad ? level.random.nextInt(max - r.cantidad + 1) : 0);
-			if (r.esFabitas()) {
-				fabitas += n;
+			if (r.fabitasPorUnidad() > 0L) {
+				fabitas += n * r.fabitasPorUnidad();
 			} else {
 				darObjeto(level, r, n, salida, f);
 			}
 		}
 		final long ganado = fabitas;
+		anotar(level, be, p, ganado);
 		if (fabitas > 0L) {
 			if (be.pagoFisico) {
 				soltarMonedas(level, be, fabitas, salida, f);
@@ -184,6 +194,23 @@ public final class Maquina {
 				level.getServer().getPlayerManager().broadcast(Text.literal(jugador.getName().getString() + " ganó " + Economia.formato(ganado)
 					+ " fabitas en el tragamonedas").formatted(Formatting.GOLD), false);
 			}
+		}
+	}
+
+	/** Deja una línea por cada premio en config/fabisafio_tragamonedas.log (quién, cómo pagó, qué cayó y cuántas monedas de cada una). */
+	private static void anotar(ServerWorld level, TragamonedasBE be, ConfigTragamonedas.Premio p, long fabitas) {
+		ServerPlayerEntity jugador = be.jugador == null ? null : level.getServer().getPlayerManager().getPlayer(be.jugador);
+		String nombre = jugador != null ? jugador.getName().getString() : String.valueOf(be.jugador);
+		long[] m = Fabitas.partes(fabitas);
+		String linea = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + " | " + nombre
+			+ " | " + (be.pagoFisico ? "monedas" : "saldo")
+			+ " | premio " + (ArchivoCasino.get().premios.indexOf(p) + 1)
+			+ " | " + fabitas + " fabitas = " + m[0] + "×100 + " + m[1] + "×10 + " + m[2] + "×1" + System.lineSeparator();
+		Path ruta = FabricLoader.getInstance().getConfigDir().resolve("fabisafio_tragamonedas.log");
+		try {
+			Files.writeString(ruta, linea, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+		} catch (IOException e) {
+			Fabisafio.LOG.error("No se pudo escribir {}", ruta, e);
 		}
 	}
 
