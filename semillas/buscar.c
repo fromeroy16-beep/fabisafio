@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 #include "generator.h"
 #include "finders.h"
 #include "biomes.h"
@@ -139,9 +140,19 @@ int main(int argc, char **argv) {
     uint64_t ini = strtoull(argv[2], 0, 10), n = strtoull(argv[3], 0, 10);
     int A = atoi(argv[4]), B = atoi(argv[5]);
     double eroMinPedida = argc > 6 ? atoi(argv[6]) / 1000.0 : 0.05;
+    double limiteS = argc > 7 ? atof(argv[7]) : 1e9;
+    struct timespec t0; clock_gettime(CLOCK_MONOTONIC, &t0);
+    uint64_t hechas = 0;
     Generator g; setupGenerator(&g, MC, 0);
     long pasa0 = 0, pasaA = 0, pasaB = 0, pasaC = 0, pasaE = 0;
     for (uint64_t i = 0; i < n; i++) {
+        if ((i & 0xFFFF) == 0xFFFF) {
+            struct timespec t1; clock_gettime(CLOCK_MONOTONIC, &t1);
+            if ((t1.tv_sec - t0.tv_sec) + (t1.tv_nsec - t0.tv_nsec) / 1e9 > limiteS) break;
+            if ((i & 0xFFFFF) == 0xFFFFF)
+                fprintf(stderr, "... %llu semillas  centro:%ld A:%ld B:%ld clima:%ld estructuras:%ld\n", (unsigned long long)i, pasa0, pasaA, pasaB, pasaC, pasaE);
+        }
+        hechas = i + 1;
         uint64_t seed = ini + i;
         applySeed(&g, DIM_OVERWORLD, seed);
         int b0 = biomaEn(&g, 0, 0);
@@ -172,6 +183,6 @@ int main(int argc, char **argv) {
         printf("SEMILLA %lld  puro=%d  erosion[%.2f,%.2f]  cont>=%.2f\n", (long long)seed, pr, e0, e1, c0);
         fflush(stdout);
     }
-    fprintf(stderr, "centro:%ld  A:%ld  B:%ld  clima:%ld  estructuras:%ld\n", pasa0, pasaA, pasaB, pasaC, pasaE);
+    fprintf(stderr, "FIN %llu semillas  centro:%ld  A:%ld  B:%ld  clima:%ld  estructuras:%ld\n", (unsigned long long)hechas, pasa0, pasaA, pasaB, pasaC, pasaE);
     return 0;
 }

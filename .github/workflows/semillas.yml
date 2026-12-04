@@ -25,16 +25,15 @@ jobs:
           T0=$(date +%s.%N); ./buscar 0 1 200000 260 400 50 > /dev/null 2>/tmp/out/bench.txt; T1=$(date +%s.%N)
           RATE=$(awk -v a=$T0 -v b=$T1 'BEGIN{printf "%d", 200000/(b-a)}')
           echo "nucleos=$NP semillas_por_segundo_por_nucleo=$RATE" | tee /tmp/out/estado.txt
-          N=$(awk -v r=$RATE 'BEGIN{printf "%d", r*200}')
-          [ "$N" -gt 1000000 ] || N=1000000
-          for cfg in "estricto 320 480 100" "medio 260 400 50" "suave 200 320 0"; do
+          N=100000000
+          for cfg in "estricto 260 400 50" "medio 220 340 0" "suave 190 300 -100"; do
             set -- $cfg
             for p in $(seq 0 $((NP-1))); do
-              ( timeout 300 ./buscar 0 $((1 + p*N)) $N $2 $3 $4 > /tmp/out/res_$1_$p.txt 2> /tmp/out/err_$1_$p.txt ) &
+              ( timeout 330 ./buscar 0 $((1 + p*N)) $N $2 $3 $4 220 > /tmp/out/res_$1_$p.txt 2> /tmp/out/err_$1_$p.txt ) &
             done
             wait
             echo "== $1 (A=$2 B=$3 erosion>=$4/1000) ==" | tee -a /tmp/out/resumen.txt
-            cat /tmp/out/err_$1_*.txt | tee -a /tmp/out/resumen.txt
+            tail -qn1 /tmp/out/err_$1_*.txt | tee -a /tmp/out/resumen.txt
             cat /tmp/out/res_$1_*.txt | awk '{split($3,a,"="); print a[2], "'$1'", $0}' | sort -rn | head -25 | tee -a /tmp/out/resumen.txt
           done
           cat /tmp/out/res_*_*.txt | awk '{split($3,a,"="); print a[2], $2}' | sort -rn | awk '!v[$2]++' | head -8 > /tmp/out/mejores.txt
