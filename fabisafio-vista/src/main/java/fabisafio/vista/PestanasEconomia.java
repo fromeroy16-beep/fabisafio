@@ -1,5 +1,6 @@
 package fabisafio.vista;
 
+import fabisafio.aldeano.Aldeano;
 import fabisafio.economia.Cajero;
 import fabisafio.economia.Fabitas;
 import fabisafio.economia.Tragamonedas;
@@ -10,7 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemGroups;
 
-/** Las monedas y el cajero también salen en "Bloques funcionales", pero solo para operadores. */
+/** Las monedas, el cajero y el aldeano también salen en "Bloques funcionales", pero solo para operadores. */
 final class PestanasEconomia {
 	private PestanasEconomia() {
 	}
@@ -21,6 +22,8 @@ final class PestanasEconomia {
 			if (e.shouldShowOpRestrictedItems() || (jugador != null && jugador.hasPermissionLevel(2))) {
 				e.add(Cajero.ITEM);
 				e.add(Tragamonedas.ITEM);
+				e.add(Aldeano.ITEM);
+				e.add(Aldeano.LLAVE);
 				for (JuegoMesa j : JuegoMesa.VALORES) {
 					if (j.disponible) {
 						e.add(Mesa.ITEMS.get(j));
