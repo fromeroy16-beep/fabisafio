@@ -103,6 +103,8 @@ public class Formulario extends Screen {
 		int cine = -1;
 		String contador = "05:00";
 		String autoTexto = "";
+		/** Amarillo: cuál de las frases ya escritas se usa. */
+		int frase;
 		/** Bloque maldito y palabra prohibida. */
 		Item bloque = Items.OAK_LOG;
 		String palabra = "Peñis";
@@ -335,7 +337,7 @@ public class Formulario extends Screen {
 			Ui.rr(c, ox + 511 - r, oy + 338 - r / 2, r * 2, r, r / 2, (Math.max(0, 6 - i / 2) << 24) | col);
 		}
 		cabecera(c, mx, my);
-		izquierda(c);
+		izquierda(c, mx, my);
 		int y = oy + 56;
 		switch (color) {
 			case MORADO -> {
@@ -425,10 +427,20 @@ public class Formulario extends Screen {
 		zona(ox + 599, oy + 11, 27, 24, this::close);
 	}
 
-	private void izquierda(DrawContext c) {
+	private void izquierda(DrawContext c, int mx, int my) {
 		int x = ox + 14, y = oy + 56;
 		Ui.rrb(c, x, y, 250, 290, 12, Ui.CARTA, Ui.LINEA);
 		Ui.etiqueta(c, "ANUNCIO", x + 12, y + 13);
+		if (color == Color.AMARILLO && !e.elegidos.isEmpty()) {
+			int bx = x + 158, bw = 80;
+			boolean hov = Ui.sobre(mx, my, bx, y + 5, bw, 16);
+			Ui.rrb(c, bx, y + 5, bw, 16, 6, hov ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
+			Ui.txc(c, "Otra frase", bx + bw / 2, y + 13, hov ? Ui.BLANCO : Ui.GRIS, Ui.CHICA);
+			zona(bx, y + 5, bw, 16, () -> {
+				e.frase++;
+				refrescarAviso(true);
+			});
+		}
 		Ui.rrb(c, x + 12, y + 24, 226, 20, 7, 0xFF0E0D0F, titulo != null && titulo.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
 		Ui.rrb(c, x + 12, y + 50, 226, 226, 7, 0xFF0E0D0F, mensaje != null && mensaje.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
 		String n = e.mensaje.length() + " / " + MAX_MENSAJE;
@@ -528,11 +540,7 @@ public class Formulario extends Screen {
 			Ui.tx(c, cam.nombre(), cx + 20, cy + 9, elegido ? Ui.BLANCO : activo ? Ui.TENUE : Ui.TXT, elegido ? Ui.SEMI : Ui.MEDIO);
 			if (!activo) {
 				String id = cam.id();
-				zona(cx, cy, cw, 18, () -> {
-					if (!e.elegidos.remove(id)) {
-						e.elegidos.add(id);
-					}
-				});
+				zona(cx, cy, cw, 18, () -> alternarAviso(id));
 			}
 		}
 		// probabilidad de los corazones, solo si ese cambio está elegido
@@ -548,7 +556,7 @@ public class Formulario extends Screen {
 	/** Amarillo: mobs nuevos de los mods Fabisafio (una pestaña por mod). Los encendidos salen con ✓ verde. */
 	private void tarjetaMobs(DrawContext c, int mx, int my, int y) {
 		int x2 = ox + 274, w2 = 352;
-		List<MobsNuevos.Grupo> grupos = MobsNuevos.grupos();
+		List<MobsNuevos.Grupo> grupos = ClienteDatos.gruposMobs();
 		carta(c, y, 200);
 		int col = Ui.argb(color.rgb);
 		Ui.etiqueta(c, "ENCENDER MOBS NUEVOS", x2 + 12, y + 13);
@@ -601,16 +609,43 @@ public class Formulario extends Screen {
 			}
 			Ui.tx(c, nombreMob(id), cx + 20, cy + 9, elegido ? Ui.BLANCO : activo ? Ui.TENUE : Ui.TXT, elegido ? Ui.SEMI : Ui.MEDIO);
 			if (!activo) {
-				zona(cx, cy, cw, 18, () -> {
-					if (!e.elegidos.remove(id)) {
-						e.elegidos.add(id);
-					}
-				});
+				zona(cx, cy, cw, 18, () -> alternarAviso(id));
 			}
 		}
 	}
 
+	/** Elegir o quitar un cambio / mob: el anuncio ya escrito se arma solo (si no se escribió otro). */
+	private void alternarAviso(String id) {
+		if (!e.elegidos.remove(id)) {
+			e.elegidos.add(id);
+		}
+		refrescarAviso(false);
+	}
+
+	/** Amarillo y naranja: pone en el anuncio el texto ya escrito de lo elegido. forzar = aunque se haya escrito otro. */
+	private void refrescarAviso(boolean forzar) {
+		guardarCampos();
+		if (!forzar && !e.mensaje.isBlank() && !e.mensaje.equals(e.autoTexto)) {
+			return;
+		}
+		List<String> ids = new ArrayList<>(e.elegidos);
+		String t = color == Color.AMARILLO ? fabisafio.mobs.TextosAviso.mobs(ids, e.frase, Formulario::nombreMob)
+			: fabisafio.mobs.TextosAviso.cambios(ids);
+		if (t.length() > MAX_MENSAJE) {
+			t = t.substring(0, MAX_MENSAJE);
+		}
+		e.autoTexto = t;
+		e.mensaje = t;
+		if (mensaje != null) {
+			mensaje.setText(t);
+		}
+	}
+
 	private static String nombreMob(String id) {
+		String propio = fabisafio.mobs.TextosAviso.nombre(id);
+		if (propio != null) {
+			return propio;
+		}
 		Identifier i = Identifier.tryParse(id);
 		return i != null && Registries.ENTITY_TYPE.containsId(i) ? Registries.ENTITY_TYPE.get(i).getName().getString() : id;
 	}

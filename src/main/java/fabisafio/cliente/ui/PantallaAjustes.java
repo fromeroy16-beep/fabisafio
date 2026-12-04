@@ -125,7 +125,7 @@ public class PantallaAjustes extends Screen {
 		}
 		// mobs nuevos por mod
 		y = listaTop - scroll;
-		for (MobsNuevos.Grupo g : MobsNuevos.grupos()) {
+		for (MobsNuevos.Grupo g : ClienteDatos.gruposMobs()) {
 			Ui.tx(c, g.nombre().toUpperCase(), x2 + 2, y + 6, Ui.TENUE, Ui.CHICA);
 			y += 14;
 			for (String id : g.ids()) {
@@ -150,7 +150,7 @@ public class PantallaAjustes extends Screen {
 			a += 20 + Catalogo.cuantos(p) * FILA;
 		}
 		int b = 0;
-		for (MobsNuevos.Grupo g : MobsNuevos.grupos()) {
+		for (MobsNuevos.Grupo g : ClienteDatos.gruposMobs()) {
 			b += 20 + g.ids().size() * FILA;
 		}
 		return Math.max(a, b);

@@ -33,6 +33,6 @@ public final class Panel {
 			titulos.add(Text.Serialization.toJsonString(Misiones.tituloLogro(a), s.getRegistryManager()));
 		}
 		ServerPlayNetworking.send(p, new PanelS2C(Misiones.get(s).pilaresTexto(), ids, titulos, fabisafio.cambios.Cambios.activos(), fabisafio.mobs.MobsNuevos.encendidos(),
-			fabisafio.mobs.MobsVida.texto()));
+			fabisafio.mobs.MobsVida.texto(), fabisafio.mobs.MobsNuevos.gruposTexto()));
 	}
 }

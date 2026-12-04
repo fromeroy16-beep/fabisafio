@@ -117,7 +117,7 @@ public class Selector extends Screen {
 		Ui.txc(c, "Terminar Momento Peñis", cx + cw / 2, cy + ch + 45, 0xFFFFC4CA, Ui.SEMI);
 		boolean hovMus = Ui.sobre(mx, my, cx, cy + ch + 60, cw, 21);
 		Ui.rrb(c, cx, cy + ch + 60, cw, 21, 9, hovMus ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
-		Ui.txc(c, "Quitar música", cx + cw / 2, cy + ch + 71, Ui.TXT, Ui.SEMI);
+		Ui.txc(c, "Quitar música y efectos", cx + cw / 2, cy + ch + 71, Ui.TXT, Ui.SEMI);
 
 		// atajos 1-8
 		for (int i = 0; i < 8; i++) {

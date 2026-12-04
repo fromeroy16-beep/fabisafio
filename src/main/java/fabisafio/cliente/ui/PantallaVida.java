@@ -59,7 +59,7 @@ public class PantallaVida extends Screen {
 		grupos.add(filas(HOSTILES, true));
 		grupos.add(filas(JEFES, true));
 		List<String> nuevos = new ArrayList<>();
-		MobsNuevos.grupos().forEach(g -> nuevos.addAll(g.ids()));
+		ClienteDatos.gruposMobs().forEach(g -> nuevos.addAll(g.ids()));
 		grupos.add(filas(nuevos.toArray(String[]::new), false));
 	}
 

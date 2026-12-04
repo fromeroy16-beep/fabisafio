@@ -43,8 +43,10 @@ public final class MomentoCliente {
 	private static final int TINTE = 0xD92828;
 
 	private static boolean activo;
-	/** "Quitar música" del panel: el cielo, la lluvia y los efectos siguen; la música no vuelve hasta el próximo momento. */
+	/** "Quitar música" del panel: el cielo, la lluvia y los momentos siguen; la música y los efectos de pantalla no vuelven hasta el próximo momento. */
 	private static boolean silencio;
+	/** Cuándo se quitaron los efectos de pantalla (filtro, tinte, temblor y cinemática) con "Quitar música"; -1 = están. */
+	private static long efectosFuera = -1L;
 	private static final fabisafio.cliente.baile.FiltroPantalla FALLA = new fabisafio.cliente.baile.FiltroPantalla(
 		Identifier.of("fabisafio", "shaders/post/momento_penis_falla.json"));
 	private static long fallaDesde = System.nanoTime();
@@ -157,6 +159,7 @@ public final class MomentoCliente {
 			return;
 		}
 		silencio = false;
+		efectosFuera = -1L;
 		pendiente = tipo;
 	}
 
@@ -164,7 +167,7 @@ public final class MomentoCliente {
 	private static void soloCinematica(String cinematica) {
 		String c = cinematica == null || cinematica.isEmpty() ? cine : cinematica;
 		pendiente = 0;
-		if (!c.isEmpty()) {
+		if (!c.isEmpty() && efectosFuera < 0L) {
 			fabisafio.cliente.cine.Cine.empezar(c, System.nanoTime());
 		}
 	}
@@ -187,14 +190,23 @@ public final class MomentoCliente {
 		return secuenciaDesde >= 0L && (secuencia != null || silencio);
 	}
 
-	/** Quitar solo la música: todo lo demás sigue igual. */
+	/**
+	 * Quitar la música y los efectos de pantalla, como al terminar el Momento Peñis (la música baja suave y el filtro y el
+	 * tinte se van solos); el cielo, la lluvia, el contador y los momentos siguen.
+	 */
 	private static void silenciar() {
 		silencio = true;
+		efectosFuera = System.nanoTime();
 		for (SoundInstance s : new SoundInstance[] {entrada, tema, temaCielo, secuencia}) {
-			if (s != null) {
+			if (s instanceof SonidoMovil m) {
+				m.salir(SALE * 0.7F);
+			} else if (s != null) {
 				sonidos().stop(s);
 			}
 		}
+		fabisafio.cliente.cine.Cine.parar();
+		temblorDesde = -1L;
+		temblorHasta = -1L;
 		entrada = null;
 		tema = null;
 		temaCielo = null;
@@ -245,6 +257,7 @@ public final class MomentoCliente {
 	/** Otro Momento Peñis encima (sin animación): el cielo sigue y la canción vuelve a empezar. */
 	private static void temaDeNuevo() {
 		silencio = false;
+		efectosFuera = -1L;
 		soltarMusica();
 		tema();
 	}
@@ -279,16 +292,16 @@ public final class MomentoCliente {
 			// la pista y la cinemática empiezan juntas
 			empezarPista(pendiente, ahora);
 			pendiente = 0;
-			fabisafio.cliente.cine.Cine.empezar(c, ahora);
-			temblorDesde = ahora;
-			temblorHasta = ahora + (long) ((dura + 1.0F) * 1.0E9F);
-			tinteDesde = -1L;
+			if (efectosFuera < 0L) {
+				fabisafio.cliente.cine.Cine.empezar(c, ahora);
+				temblorDesde = ahora;
+				temblorHasta = ahora + (long) ((dura + 1.0F) * 1.0E9F);
+				tinteDesde = -1L;
+			}
 			return;
 		}
 		if (silencio) {
-			if (!c.isEmpty()) {
-				fabisafio.cliente.cine.Cine.empezar(c, ahora);
-			}
+			// sin música ni efectos de pantalla (los quitó el panel): la animación no sale
 			return;
 		}
 		soltarMusica();
@@ -375,6 +388,7 @@ public final class MomentoCliente {
 		if (!activo && finDesde >= 0L && seg(finDesde) > SALE + 0.5F) {
 			finDesde = -1L;
 			silencio = false;
+			efectosFuera = -1L;
 			tema = null;
 			temaDesde = -1L;
 			temaCielo = null;
@@ -439,6 +453,9 @@ public final class MomentoCliente {
 			fuerza = 1.0F;
 		} else if (finDesde >= 0L) {
 			fuerza = 1.0F - suave(seg(finDesde) / SALE);
+		}
+		if (efectosFuera >= 0L) {
+			fuerza *= 1.0F - suave(seg(efectosFuera) / SALE);
 		}
 		if (fuerza <= 0.0F || fabisafio.cliente.cine.Cine.enPantalla() || !FALLA.preparar()) {
 			return;

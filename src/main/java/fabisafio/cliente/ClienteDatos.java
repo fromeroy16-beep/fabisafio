@@ -13,6 +13,8 @@ public final class ClienteDatos {
 	public static List<Text> titulos = List.of();
 	public static List<String> activos = List.of();
 	public static List<String> mobs = List.of();
+	/** Mobs nuevos que existen en el servidor (el panel no los lee de los mods del cliente). */
+	public static List<fabisafio.mobs.MobsNuevos.Grupo> grupos = List.of();
 	/** id → {vida, daño, velocidad}, -1 = vanilla. */
 	public static java.util.Map<String, double[]> vida = java.util.Map.of();
 
@@ -24,6 +26,7 @@ public final class ClienteDatos {
 		logros = p.logros();
 		activos = p.activos();
 		mobs = p.mobs();
+		grupos = fabisafio.mobs.MobsNuevos.gruposDeTexto(p.grupos());
 		java.util.Map<String, double[]> v = new java.util.HashMap<>();
 		for (String l : p.vida()) {
 			String[] x = l.split(" ");
@@ -48,6 +51,11 @@ public final class ClienteDatos {
 			t.add(x == null ? Text.literal("?") : x);
 		}
 		titulos = t;
+	}
+
+	/** Los grupos de mobs nuevos: los del servidor; si todavía no llegaron, los de los mods de este cliente. */
+	public static List<fabisafio.mobs.MobsNuevos.Grupo> gruposMobs() {
+		return grupos.isEmpty() ? fabisafio.mobs.MobsNuevos.grupos() : grupos;
 	}
 
 	public static Text tituloLogro(String id) {

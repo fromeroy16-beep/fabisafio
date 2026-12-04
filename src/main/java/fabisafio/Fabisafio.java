@@ -363,7 +363,11 @@ public class Fabisafio implements ModInitializer {
 				for (JsonElement el : datos.getAsJsonArray("momentos")) {
 					String id = el.getAsString();
 					fabisafio.momento.Momentos.Momento mo = fabisafio.momento.Momentos.de(id);
-					if (mo == null || momentos.contains(id)) {
+					if (mo == null) {
+						error(jugador, "Este servidor no conoce el momento «" + id + "»: el mod Fabisafío del servidor no es la misma versión que el tuyo.");
+						return;
+					}
+					if (momentos.contains(id)) {
 						continue;
 					}
 					if (!mo.listo()) {

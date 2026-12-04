@@ -83,7 +83,42 @@ public final class MobsNuevos extends PersistentState {
 	private static String nombre(String n) {
 		int i = n.lastIndexOf(':');
 		String s = (i >= 0 ? n.substring(i + 1) : n).trim();
+		for (String cola : new String[] {" (servidor)", " (imagen y sonido)"}) {
+			if (s.endsWith(cola)) {
+				s = s.substring(0, s.length() - cola.length()).trim();
+			}
+		}
 		return s.isEmpty() ? n : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
+	}
+
+	/** Los grupos para mandarlos al panel: "Nombre|id,id". El cliente no los saca de sus mods (los "vista" no traen la lista). */
+	public static List<String> gruposTexto() {
+		List<String> l = new ArrayList<>();
+		for (Grupo g : grupos()) {
+			l.add(g.nombre() + "|" + String.join(",", g.ids()));
+		}
+		return l;
+	}
+
+	/** Lo contrario de {@link #gruposTexto()}. */
+	public static List<Grupo> gruposDeTexto(List<String> lineas) {
+		List<Grupo> g = new ArrayList<>();
+		for (String l : lineas) {
+			int i = l.indexOf('|');
+			if (i <= 0) {
+				continue;
+			}
+			List<String> ids = new ArrayList<>();
+			for (String id : l.substring(i + 1).split(",")) {
+				if (!id.isBlank()) {
+					ids.add(id.trim());
+				}
+			}
+			if (!ids.isEmpty()) {
+				g.add(new Grupo(l.substring(0, i), List.copyOf(ids)));
+			}
+		}
+		return List.copyOf(g);
 	}
 
 	public static boolean esNuevo(String id) {

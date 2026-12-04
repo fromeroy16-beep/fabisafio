@@ -269,7 +269,7 @@ public final class MomentoPenis {
 		todos(server, new PenisS2C("activo", 0));
 	}
 
-	/** Quitar música (panel): solo la música; el cielo, la lluvia, los efectos y los momentos siguen. */
+	/** Quitar música (panel): la música y los efectos de pantalla; el cielo, la lluvia, el contador y los momentos siguen. */
 	public static void quitarMusica(MinecraftServer server) {
 		sinMusica = true;
 		todos(server, new PenisS2C("silencio", 0));
@@ -327,6 +327,9 @@ public final class MomentoPenis {
 			ServerPlayNetworking.send(p, new PenisS2C("contador", (int) ((finContador - tick + 19L) / 20L)));
 		}
 		ServerPlayNetworking.send(p, momentos());
+		if (sinMusica) {
+			ServerPlayNetworking.send(p, new PenisS2C("silencio", 0));
+		}
 	}
 
 	public static void tick(MinecraftServer server) {

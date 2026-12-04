@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -28,6 +29,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 /**
  * Maldiciones como la de la Luna: duran hasta que el primer jugador hace lo prohibido. Ese muere (ni el tótem lo salva), la
@@ -104,11 +106,18 @@ public final class Maldiciones {
 			}
 		});
 		UseBlockCallback.EVENT.register((jugador, w, mano, golpe) -> {
-			if (!w.isClient() && mano == Hand.MAIN_HAND && jugador instanceof ServerPlayerEntity p && MomentoPenis.activo(Momentos.PUERTA)) {
+			if (!w.isClient() && mano == Hand.MAIN_HAND && jugador instanceof ServerPlayerEntity p) {
 				BlockPos pos = golpe.getBlockPos();
 				BlockState s = w.getBlockState(pos);
-				if (s.getBlock() instanceof DoorBlock d && d.getBlockSetType().canOpenByHand() && !s.get(DoorBlock.OPEN)) {
+				if (MomentoPenis.activo(Momentos.PUERTA) && s.getBlock() instanceof DoorBlock d && d.getBlockSetType().canOpenByHand()
+					&& !s.get(DoorBlock.OPEN)) {
 					puertas.add(new Object[] {p, w, pos});
+				}
+				// la cama maldita cae también al intentar acostarse de día (en el Overworld la cama sí deja acostarse de noche)
+				if (MomentoPenis.activo(Momentos.CAMA) && s.getBlock() instanceof BedBlock && w.getRegistryKey() == World.OVERWORLD
+					&& (!p.shouldCancelInteraction() || p.getMainHandStack().isEmpty() && p.getOffHandStack().isEmpty())
+					&& p.getServer() != null) {
+					p.getServer().execute(() -> caer(p, Momentos.CAMA));
 				}
 			}
 			return ActionResult.PASS;
