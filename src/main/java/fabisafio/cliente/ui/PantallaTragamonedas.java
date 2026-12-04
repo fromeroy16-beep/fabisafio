@@ -103,8 +103,13 @@ public class PantallaTragamonedas extends PantallaEditor {
 		String t = "Devuelve en promedio " + String.format(Locale.forLanguageTag("es-CL"), "%.2f", devuelve) + " fabitas por cada " + num(cfg.cobro) + " que cobra ("
 			+ porcentaje(ratio) + ")";
 		Ui.tx(c, t, ox + 16, py + 4, ratio > 1.0 ? ROJO : (ratio >= 0.8 ? VERDE : Ui.ORO), Ui.MEDIO);
-		Ui.tx(c, ratio > 1.0 ? "¡Paga más de lo que cobra!" : "Los premios en objetos no cuentan en esta cuenta", ox + 16, py + 17, Ui.GRIS, Ui.CHICA);
-		pieAviso(c, ox + ancho - 260, py + 10);
+		double gana = 0;
+		for (double x : prob) {
+			gana += x;
+		}
+		Ui.tx(c, (ratio > 1.0 ? "¡Paga más de lo que cobra! " : "Los premios en objetos no cuentan en esta cuenta. ") + "Se gana en el " + porcentaje(gana)
+			+ " de las tiradas", ox + 16, py + 17, Ui.GRIS, Ui.CHICA);
+		pieAviso(c, ox + ancho - 300, oy + 57);
 	}
 
 	// ---- rodillos ----

@@ -25,6 +25,9 @@ public class PantallaObjeto extends PantallaEditor {
 	private final List<Item> todos = new ArrayList<>();
 	private List<Item> vista = new ArrayList<>();
 	private TextFieldWidget busqueda;
+	/** Para filtrar por mod: "" son todos. */
+	private final List<String> mods = new ArrayList<>();
+	private int modElegido;
 
 	public PantallaObjeto(Screen padre, String titulo, boolean comodin, boolean fabitas, Consumer<String> alElegir) {
 		super(titulo, padre, 560, 380);
@@ -37,6 +40,16 @@ public class PantallaObjeto extends PantallaEditor {
 			}
 		}
 		vista = todos;
+		mods.add("");
+		List<String> espacios = new ArrayList<>();
+		for (Item i : todos) {
+			String ns = Registries.ITEM.getId(i).getNamespace();
+			if (!espacios.contains(ns)) {
+				espacios.add(ns);
+			}
+		}
+		espacios.sort((a, b) -> a.equals("minecraft") ? -1 : b.equals("minecraft") ? 1 : a.compareTo(b));
+		mods.addAll(espacios);
 	}
 
 	/** El objeto (o la moneda de fabitas) que representa un id del editor. */
@@ -76,13 +89,17 @@ public class PantallaObjeto extends PantallaEditor {
 
 	private void filtrar(String texto) {
 		String q = texto.trim().toLowerCase(Locale.ROOT);
-		if (q.isEmpty()) {
+		String mod = mods.get(modElegido);
+		if (q.isEmpty() && mod.isEmpty()) {
 			vista = todos;
 		} else {
 			List<Item> l = new ArrayList<>();
 			for (Item i : todos) {
-				String nombre = new ItemStack(i).getName().getString().toLowerCase(Locale.ROOT);
-				if (nombre.contains(q) || Registries.ITEM.getId(i).toString().contains(q)) {
+				Identifier id = Registries.ITEM.getId(i);
+				if (!mod.isEmpty() && !id.getNamespace().equals(mod)) {
+					continue;
+				}
+				if (q.isEmpty() || new ItemStack(i).getName().getString().toLowerCase(Locale.ROOT).contains(q) || id.toString().contains(q)) {
 					l.add(i);
 				}
 			}
@@ -109,6 +126,13 @@ public class PantallaObjeto extends PantallaEditor {
 		if (fabitas) {
 			chip(c, mx, my, x, oy + 44, 100, 24, "Fabitas", false, Ui.ORO, false, () -> elegir(ConfigTragamonedas.FABITAS));
 			c.drawItem(new ItemStack(Fabitas.DE_100), x + 4, oy + 48);
+		}
+		if (mods.size() > 2) {
+			String mod = mods.get(modElegido);
+			chip(c, mx, my, ox + ancho - 136, oy + 44, 120, 24, mod.isEmpty() ? "Mod: todos" : "Mod: " + mod, !mod.isEmpty(), Ui.ORO, false, () -> {
+				modElegido = (modElegido + 1) % mods.size();
+				filtrar(busqueda.getText());
+			});
 		}
 		int columnas = (ancho - 40) / CELDA;
 		int filas = (vista.size() + columnas - 1) / columnas;

@@ -43,12 +43,14 @@ public final class Maquina {
 			return;
 		}
 		ConfigTragamonedas cfg = ArchivoCasino.get();
-		if (!Cuenta.restar(jugador, cfg.cobro)) {
+		if (Cuenta.saldo(jugador) < cfg.cobro) {
 			jugador.sendMessage(Text.literal("Saldo insuficiente").formatted(Formatting.RED), true);
 			return;
 		}
+		// primero se sortea y se deja la máquina girando; recién entonces se descuenta (así nunca se cobra sin girar)
 		be.jugador = jugador.getUuid();
 		girar(level, be, cfg);
+		Cuenta.restar(jugador, cfg.cobro);
 	}
 
 	private static void girar(ServerWorld level, TragamonedasBE be, ConfigTragamonedas cfg) {

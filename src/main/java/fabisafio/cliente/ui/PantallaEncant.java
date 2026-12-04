@@ -51,7 +51,16 @@ public class PantallaEncant extends PantallaEditor {
 		cabecera(c, "ENCANTAMIENTOS DEL LIBRO", recompensa.encantamientos.isEmpty() ? "Ninguno elegido: sale uno cualquiera, con nivel al azar"
 			: "Sale uno de los elegidos, con nivel entre el mínimo y el máximo");
 		boton(c, mx, my, ox + ancho - 84, oy + 8, 68, 19, "Listo", false, this::close);
-		abrirLista(c, ox + 16, oy + 46, ancho - 40, alto - 46 - 14, filas.size() * 28);
+		boton(c, mx, my, ox + 16, oy + 44, 190, 22, "Marcar todos (nivel completo)", false, () -> {
+			recompensa.encantamientos.clear();
+			for (Fila f : filas) {
+				if (recompensa.encantamientos.size() < 80) {
+					recompensa.encantamientos.add(new ConfigTragamonedas.Encantamiento(f.id.toString(), 1, f.maximo));
+				}
+			}
+		});
+		boton(c, mx, my, ox + 212, oy + 44, 120, 22, "Quitar todos", false, () -> recompensa.encantamientos.clear());
+		abrirLista(c, ox + 16, oy + 74, ancho - 40, alto - 74 - 14, filas.size() * 28);
 		int desde = Math.max(0, (int) scroll / 28);
 		int hasta = Math.min(filas.size(), desde + vh / 28 + 2);
 		for (int i = desde; i < hasta; i++) {
