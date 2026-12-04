@@ -41,6 +41,7 @@ public class FabisafioVista implements ModInitializer {
 		MesaRed.registrarTipos();
 		Mesa.registrar();
 		Aldeano.registrar();
+		fabisafio.pool.Pool.registrar();
 		PestanasEconomia.registrar();
 	}
 }

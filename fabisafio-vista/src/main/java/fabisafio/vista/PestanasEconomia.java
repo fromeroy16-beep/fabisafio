@@ -24,6 +24,7 @@ final class PestanasEconomia {
 				e.add(Tragamonedas.ITEM);
 				e.add(Aldeano.ITEM);
 				e.add(Aldeano.LLAVE);
+				e.add(fabisafio.pool.Pool.ITEM);
 				for (JuegoMesa j : JuegoMesa.VALORES) {
 					if (j.disponible) {
 						e.add(Mesa.ITEMS.get(j));
