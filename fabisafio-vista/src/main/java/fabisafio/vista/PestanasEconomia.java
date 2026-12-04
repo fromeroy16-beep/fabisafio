@@ -2,6 +2,7 @@ package fabisafio.vista;
 
 import fabisafio.economia.Cajero;
 import fabisafio.economia.Fabitas;
+import fabisafio.economia.Tragamonedas;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -17,6 +18,7 @@ final class PestanasEconomia {
 			ClientPlayerEntity jugador = MinecraftClient.getInstance().player;
 			if (e.shouldShowOpRestrictedItems() || (jugador != null && jugador.hasPermissionLevel(2))) {
 				e.add(Cajero.ITEM);
+				e.add(Tragamonedas.ITEM);
 				e.add(Fabitas.DE_1);
 				e.add(Fabitas.DE_10);
 				e.add(Fabitas.DE_100);
