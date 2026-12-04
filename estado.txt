@@ -1,0 +1,2 @@
+nucleos=2 semillas_por_segundo_por_nucleo=35718
+listo 39bc0c139da7faee61258b3029f998e10c5526ea

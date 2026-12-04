@@ -1,0 +1,1 @@
+SEMILLA 103308976  puro=272  erosion[0.20,0.44]  cont>=0.00

@@ -1,0 +1,1 @@
+FIN 200000 semillas  centro:22072  A:0  B:0  clima:0  estructuras:0

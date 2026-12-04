@@ -1,0 +1,5 @@
+... 1048575 semillas  centro:117093 A:43 B:36 clima:17 estructuras:7
+... 2097151 semillas  centro:233794 A:81 B:64 clima:26 estructuras:9
+... 3145727 semillas  centro:350745 A:123 B:99 clima:39 estructuras:13
+... 4194303 semillas  centro:467781 A:165 B:136 clima:61 estructuras:20
+FIN 4653055 semillas  centro:519433  A:177  B:146  clima:66  estructuras:23

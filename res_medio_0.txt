@@ -1,0 +1,5 @@
+SEMILLA 248439  puro=208  erosion[0.08,0.32]  cont>=0.14
+SEMILLA 552733  puro=240  erosion[0.22,0.40]  cont>=-0.04
+SEMILLA 1587387  puro=208  erosion[0.02,0.36]  cont>=0.14
+SEMILLA 2279288  puro=224  erosion[0.24,0.34]  cont>=0.27
+SEMILLA 3492878  puro=208  erosion[0.16,0.30]  cont>=0.17

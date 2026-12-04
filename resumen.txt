@@ -1,0 +1,46 @@
+== estricto (A=260 B=420 erosion>=50/1000) ==
+FIN 4784127 semillas  centro:533855  A:2  B:2  clima:1  estructuras:0
+FIN 4784127 semillas  centro:532387  A:3  B:2  clima:1  estructuras:1
+272 estricto SEMILLA 103308976  puro=272  erosion[0.20,0.44]  cont>=0.00
+== medio (A=220 B=380 erosion>=0/1000) ==
+FIN 4718591 semillas  centro:526607  A:51  B:46  clima:19  estructuras:5
+FIN 4718591 semillas  centro:525192  A:51  B:39  clima:20  estructuras:6
+272 medio SEMILLA 103308976  puro=272  erosion[0.24,0.44]  cont>=0.01
+240 medio SEMILLA 552733  puro=240  erosion[0.22,0.40]  cont>=-0.04
+240 medio SEMILLA 104659999  puro=240  erosion[0.22,0.38]  cont>=0.11
+224 medio SEMILLA 2279288  puro=224  erosion[0.24,0.34]  cont>=0.27
+224 medio SEMILLA 101256419  puro=224  erosion[0.08,0.33]  cont>=0.30
+208 medio SEMILLA 3492878  puro=208  erosion[0.16,0.30]  cont>=0.17
+208 medio SEMILLA 248439  puro=208  erosion[0.08,0.32]  cont>=0.14
+208 medio SEMILLA 1587387  puro=208  erosion[0.02,0.36]  cont>=0.14
+208 medio SEMILLA 103720674  puro=208  erosion[0.21,0.41]  cont>=0.01
+208 medio SEMILLA 103520388  puro=208  erosion[0.15,0.35]  cont>=0.02
+208 medio SEMILLA 102964775  puro=208  erosion[0.06,0.30]  cont>=0.06
+== suave (A=190 B=340 erosion>=-100/1000) ==
+FIN 4653055 semillas  centro:519433  A:177  B:146  clima:66  estructuras:23
+FIN 4718591 semillas  centro:525192  A:143  B:121  clima:66  estructuras:21
+272 suave SEMILLA 103308976  puro=272  erosion[0.26,0.44]  cont>=0.01
+240 suave SEMILLA 552733  puro=240  erosion[0.22,0.38]  cont>=-0.02
+240 suave SEMILLA 2173194  puro=240  erosion[0.00,0.26]  cont>=0.01
+240 suave SEMILLA 104659999  puro=240  erosion[0.26,0.38]  cont>=0.14
+224 suave SEMILLA 2279288  puro=224  erosion[0.25,0.34]  cont>=0.33
+224 suave SEMILLA 104602214  puro=224  erosion[0.20,0.33]  cont>=-0.02
+224 suave SEMILLA 101256419  puro=224  erosion[0.11,0.32]  cont>=0.33
+208 suave SEMILLA 4402273  puro=208  erosion[0.22,0.40]  cont>=0.30
+208 suave SEMILLA 4085757  puro=208  erosion[0.26,0.36]  cont>=0.34
+208 suave SEMILLA 3492878  puro=208  erosion[0.16,0.30]  cont>=0.22
+208 suave SEMILLA 3366645  puro=208  erosion[0.05,0.18]  cont>=0.15
+208 suave SEMILLA 248439  puro=208  erosion[0.08,0.31]  cont>=0.14
+208 suave SEMILLA 220735  puro=208  erosion[0.16,0.34]  cont>=0.23
+208 suave SEMILLA 1867176  puro=208  erosion[0.06,0.37]  cont>=-0.01
+208 suave SEMILLA 182840  puro=208  erosion[0.10,0.36]  cont>=0.07
+208 suave SEMILLA 1587387  puro=208  erosion[0.05,0.36]  cont>=0.14
+208 suave SEMILLA 103720674  puro=208  erosion[0.22,0.40]  cont>=0.01
+208 suave SEMILLA 103712618  puro=208  erosion[-0.01,0.29]  cont>=0.09
+208 suave SEMILLA 103520388  puro=208  erosion[0.18,0.35]  cont>=0.02
+208 suave SEMILLA 1033876  puro=208  erosion[0.07,0.29]  cont>=0.11
+208 suave SEMILLA 102964775  puro=208  erosion[0.09,0.30]  cont>=0.12
+208 suave SEMILLA 101499736  puro=208  erosion[0.09,0.23]  cont>=0.16
+208 suave SEMILLA 1009544  puro=208  erosion[0.06,0.24]  cont>=-0.04
+208 suave SEMILLA 100388451  puro=208  erosion[0.07,0.26]  cont>=0.11
+192 suave SEMILLA 4523442  puro=192  erosion[0.13,0.31]  cont>=-0.01
