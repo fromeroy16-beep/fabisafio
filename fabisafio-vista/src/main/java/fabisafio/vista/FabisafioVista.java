@@ -7,6 +7,8 @@ import fabisafio.economia.Cajero;
 import fabisafio.economia.CajeroRed;
 import fabisafio.economia.Tragamonedas;
 import fabisafio.economia.Fabitas;
+import fabisafio.economia.mesa.Mesa;
+import fabisafio.economia.mesa.MesaRed;
 import fabisafio.pilar.Pilar;
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
@@ -35,6 +37,8 @@ public class FabisafioVista implements ModInitializer {
 		Fabitas.registrar();
 		Cajero.registrar();
 		Tragamonedas.registrar();
+		MesaRed.registrarTipos();
+		Mesa.registrar();
 		PestanasEconomia.registrar();
 	}
 }
