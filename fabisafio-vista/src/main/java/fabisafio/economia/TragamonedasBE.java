@@ -39,6 +39,8 @@ public class TragamonedasBE extends BlockEntity {
 	public int[] duracion = DURACION.clone();
 	public long inicio = -100000L;
 	public boolean pagoPendiente;
+	/** Quien jugó pagó con monedas físicas: el premio en fabitas sale también en monedas. */
+	public boolean pagoFisico;
 	public boolean iniciado;
 	public boolean sonidoGiroPendiente;
 	public UUID jugador;
@@ -98,6 +100,7 @@ public class TragamonedasBE extends BlockEntity {
 		if (jugador != null) {
 			tag.putString("Jugador", jugador.toString());
 		}
+		tag.putBoolean("Fisico", pagoFisico);
 	}
 
 	@Override
@@ -123,6 +126,7 @@ public class TragamonedasBE extends BlockEntity {
 			inicio = tag.getLong("Inicio");
 		}
 		pagoPendiente = tag.getBoolean("Pago");
+		pagoFisico = tag.getBoolean("Fisico");
 		try {
 			jugador = tag.contains("Jugador") ? UUID.fromString(tag.getString("Jugador")) : null;
 		} catch (IllegalArgumentException e) {
