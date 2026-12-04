@@ -24,13 +24,12 @@ static int okA(int modo, int b) {
 }
 // zona B (más lejos): nada de agua ni montes (los bosques se aceptan)
 static int malB(int b) {
-    if (isOceanic(b)) return 1;
+    // lejos del centro solo importan los montes (cortarían la mitad de una montaña) y los biomas raros; ríos, bosques y mar se aceptan
     switch (b) {
-    case river: case frozen_river: case beach: case stone_shore: case snowy_beach: case swamp: case mangrove_swamp:
     case jagged_peaks: case frozen_peaks: case stony_peaks: case snowy_slopes: case grove:
     case mountains: case wooded_mountains: case gravelly_mountains: case shattered_savanna: case shattered_savanna_plateau:
     case badlands: case eroded_badlands: case wooded_badlands_plateau: case badlands_plateau:
-    case mushroom_fields: case jungle: case bamboo_jungle: case dark_forest:
+    case mushroom_fields:
         return 1;
     }
     return 0;
@@ -40,8 +39,8 @@ static int biomaEn(const Generator *g, int x, int z) { return getBiomeAt(g, 4, x
 
 typedef struct { int tipo; int dist; } Est;
 static const Est ESTRUCTURAS[] = {
-    { Village, 420 }, { Outpost, 420 }, { Mansion, 500 }, { Ruined_Portal, 260 }, { Ruined_Portal_N, 260 },
-    { Monument, 300 }, { Trail_Ruins, 300 },
+    { Village, 320 }, { Outpost, 320 }, { Mansion, 300 }, { Ruined_Portal, 200 }, { Ruined_Portal_N, 200 },
+    { Monument, 200 }, { Trail_Ruins, 200 },
 };
 
 // ¿hay una estructura grande cerca del centro? devuelve su tipo o 0

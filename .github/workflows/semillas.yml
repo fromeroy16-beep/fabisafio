@@ -26,7 +26,7 @@ jobs:
           RATE=$(awk -v a=$T0 -v b=$T1 'BEGIN{printf "%d", 200000/(b-a)}')
           echo "nucleos=$NP semillas_por_segundo_por_nucleo=$RATE" | tee /tmp/out/estado.txt
           N=100000000
-          for cfg in "estricto 260 400 50" "medio 220 340 0" "suave 190 300 -100"; do
+          for cfg in "estricto 260 420 50" "medio 220 380 0" "suave 190 340 -100"; do
             set -- $cfg
             for p in $(seq 0 $((NP-1))); do
               ( timeout 330 ./buscar 0 $((1 + p*N)) $N $2 $3 $4 220 > /tmp/out/res_$1_$p.txt 2> /tmp/out/err_$1_$p.txt ) &
