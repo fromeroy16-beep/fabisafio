@@ -141,7 +141,7 @@ public final class Maquina {
 	/** El premio es el objeto que se repite en la pantalla; solo si es una moneda de fabitas da fabitas. */
 	private static void repartir(ServerWorld level, BlockState estado, TragamonedasBE be, ConfigTragamonedas.Resultado r) {
 		ConfigTragamonedas.Simbolo simbolo = r.simbolo();
-		int n = simbolo.cantidad(r.iguales(), level.random);
+		int n = simbolo.cantidad(r.iguales(), level.random::nextInt);
 		if (n <= 0) {
 			return;
 		}

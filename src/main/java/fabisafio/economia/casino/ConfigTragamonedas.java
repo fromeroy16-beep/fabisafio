@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import java.util.function.IntUnaryOperator;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
@@ -54,7 +54,7 @@ public final class ConfigTragamonedas {
 
 		/** Si el símbolo es una moneda de fabitas, cuánto vale cada una (1, 10 o 100); 0 si es un objeto cualquiera. */
 		public long valorMoneda() {
-			return valorMoneda(item);
+			return ConfigTragamonedas.valorMoneda(item);
 		}
 
 		public int min(int iguales) {
@@ -66,10 +66,10 @@ public final class ConfigTragamonedas {
 		}
 
 		/** Cantidad que sale esta vez (entre el mínimo y el máximo). */
-		public int cantidad(int iguales, Random azar) {
+		public int cantidad(int iguales, IntUnaryOperator azar) {
 			int lo = Math.max(0, min(iguales));
 			int hi = Math.max(lo, max(iguales));
-			return hi > lo ? lo + azar.nextInt(hi - lo + 1) : lo;
+			return hi > lo ? lo + azar.applyAsInt(hi - lo + 1) : lo;
 		}
 	}
 
