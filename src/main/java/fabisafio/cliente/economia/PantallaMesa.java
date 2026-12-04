@@ -597,7 +597,7 @@ public class PantallaMesa extends Screen {
 
 	private void mesaMoneda(DrawContext g, long t) {
 		long pago = l(e, "pago");
-		MesaDibujo.textoC(g, textRenderer, "Acierta el lado y cobras " + mult(pago) + " · de canto (" + l(e, "canto") + "%) pierdes", W / 2.0F, 32.0F, GRIS, 0.8F);
+		MesaDibujo.textoC(g, textRenderer, "Acierta el lado y cobras " + mult(pago) + " · si cae de canto pierdes", W / 2.0F, 32.0F, GRIS, 0.8F);
 		String res = s(e, "resultado");
 		int cx = 128;
 		int cy = 82;
@@ -689,7 +689,7 @@ public class PantallaMesa extends Screen {
 			g.fill(163, y + 5, 177, y + 6, 0xFFD2A93A);
 			g.fill(163, y + 20, 177, y + 21, 0xFFD2A93A);
 			MesaDibujo.texto(g, textRenderer, nom[i], 182.0F, y + 9.0F, 0xFFFFFFFF, 0.9F);
-			MesaDibujo.texto(g, textRenderer, "paga " + mult(pago[i]) + " · " + (cuenta[i] * 100 / n) + " %", 182.0F, y + 19.0F, GRIS, 0.7F);
+			MesaDibujo.texto(g, textRenderer, "paga " + mult(pago[i]), 182.0F, y + 19.0F, GRIS, 0.7F);
 		}
 		String hist = s(e, "historial");
 		MesaDibujo.texto(g, textRenderer, "Últimos", 158.0F, 121.0F, GRIS, 0.7F);

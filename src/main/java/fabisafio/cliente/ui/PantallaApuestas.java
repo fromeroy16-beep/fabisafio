@@ -195,20 +195,18 @@ public class PantallaApuestas extends PantallaEditor {
 	// ---- ruleta de casino ----
 
 	private void casino(DrawContext c, int mx, int my) {
-		Ui.tx(c, "La rueda tiene 20 casillas. Rojo y negro se reparten lo que no es verde. El pago va en décimas: 20 = ×2.", ox + 16, oy + 90, Ui.GRIS, Ui.CHICA);
-		int verdes = cfg.ruletaVerdes;
-		int rn = (ConfigApuestas.CASILLAS - verdes) / 2;
-		int[][] filas = {{0, rn}, {1, rn}, {2, verdes}};
+		Ui.tx(c, "El color sale por probabilidad. Rojo y negro se reparten lo que no es verde. El pago va en décimas: 20 = ×2.", ox + 16, oy + 90, Ui.GRIS, Ui.CHICA);
+		double pv = cfg.ruletaVerdePct;
+		double[] prob = {(100.0 - pv) / 2.0, (100.0 - pv) / 2.0, pv};
 		String[] nombres = {"Rojo", "Negro", "Verde"};
 		int[] colores = {0xFFC62828, 0xFF2A2A2E, 0xFF1B9A48};
 		for (int i = 0; i < 3; i++) {
 			int y = oy + 108 + i * 38;
-			int casos = filas[i][1];
 			int dec = i == 2 ? cfg.ruletaVerde : cfg.ruletaRojoNegro;
 			Ui.rrb(c, ox + 16, y, ancho - 32, 32, 7, Ui.CARTA, Ui.LINEA);
 			Ui.rr(c, ox + 28, y + 9, 14, 14, 4, colores[i]);
 			Ui.tx(c, nombres[i], ox + 52, y + 16, Ui.TXT, Ui.SEMI);
-			Ui.tx(c, casos + " de " + ConfigApuestas.CASILLAS + " casillas", ox + 130, y + 16, Ui.GRIS, Ui.CHICA);
+			Ui.tx(c, (prob[i] == Math.rint(prob[i]) ? String.valueOf((int) prob[i]) : String.valueOf(prob[i])) + " % de salir", ox + 120, y + 16, Ui.GRIS, Ui.CHICA);
 			if (i == 0) {
 				numero(c, mx, my, ox + 300, y + 4, 70, 24, "casinoRN", dec, 11, 1000, false, v -> cfg.ruletaRojoNegro = v);
 			} else if (i == 2) {
@@ -217,13 +215,13 @@ public class PantallaApuestas extends PantallaEditor {
 				Ui.tx(c, "igual que el rojo", ox + 300, y + 16, Ui.TENUE, Ui.CHICA);
 			}
 			Ui.tx(c, "= " + mult(dec), ox + 384, y + 16, Ui.ORO, Ui.SEMI);
-			double r = casos / (double) ConfigApuestas.CASILLAS * dec / 10.0;
+			double r = prob[i] / 100.0 * dec / 10.0;
 			Ui.tx(c, "devuelve " + porcentaje(r), ox + 450, y + 16, colorRetorno(r), Ui.CHICA);
 		}
 		int y = oy + 226;
 		Ui.rrb(c, ox + 16, y, ancho - 32, 32, 7, Ui.CARTA, Ui.LINEA);
-		Ui.tx(c, "Casillas verdes (2, 4 o 6)", ox + 30, y + 16, Ui.TXT, Ui.SEMI);
-		numero(c, mx, my, ox + 300, y + 4, 70, 24, "casinoVerdes", cfg.ruletaVerdes, 2, 6, false, v -> cfg.ruletaVerdes = v & ~1);
-		Ui.tx(c, "Más verdes = sale más seguido y el rojo y el negro pierden casillas.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
+		Ui.tx(c, "Probabilidad de verde (%)", ox + 30, y + 16, Ui.TXT, Ui.SEMI);
+		numero(c, mx, my, ox + 300, y + 4, 70, 24, "casinoVerdePct", cfg.ruletaVerdePct, 1, 20, false, v -> cfg.ruletaVerdePct = v);
+		Ui.tx(c, "Los jugadores no ven las probabilidades. Con verde al 2 %, un pago de ×40 deja la casa ganando.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
 	}
 }

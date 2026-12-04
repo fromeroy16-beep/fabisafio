@@ -48,7 +48,24 @@ final class JuegoRuleta extends Partida {
 		}
 		ConfigApuestas cfg = ArchivoApuestas.get();
 		String rueda = ConfigApuestas.casillas(cfg.ruletaVerdes);
-		int idx = ThreadLocalRandom.current().nextInt(rueda.length());
+		// el color sale por probabilidad (verde poco seguido); la bola cae en una casilla de ese color
+		ThreadLocalRandom azar = ThreadLocalRandom.current();
+		int tirada = azar.nextInt(10000);
+		char salio = tirada < cfg.ruletaVerdePct * 100 ? 'V' : (azar.nextBoolean() ? 'R' : 'N');
+		int cuantas = 0;
+		for (int i = 0; i < rueda.length(); i++) {
+			if (rueda.charAt(i) == salio) {
+				cuantas++;
+			}
+		}
+		int elegida = azar.nextInt(Math.max(1, cuantas));
+		int idx = 0;
+		for (int i = 0; i < rueda.length(); i++) {
+			if (rueda.charAt(i) == salio && elegida-- == 0) {
+				idx = i;
+				break;
+			}
+		}
 		be.girar(mundo.getTime(), idx, rueda);
 		String res = nombre(rueda.charAt(idx));
 		boolean gana = res.equals(t[1]);

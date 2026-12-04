@@ -29,7 +29,9 @@ public final class ConfigApuestas {
 	public int monedaCanto = 2;
 	/** Ruleta de casino: lo que paga rojo o negro y lo que paga verde, en décimas (20 = ×2). */
 	public int ruletaRojoNegro = 20;
-	public int ruletaVerde = 50;
+	public int ruletaVerde = 400;
+	/** Probabilidad (en %) de que salga verde; el resto se reparte mitad rojo, mitad negro. */
+	public int ruletaVerdePct = 2;
 	/** Cuántas de las 20 casillas de la rueda son verdes (par; el resto se reparte mitad rojas, mitad negras). */
 	public int ruletaVerdes = 2;
 	public static final int CASILLAS = 20;
@@ -72,6 +74,7 @@ public final class ConfigApuestas {
 		c.monedaCanto = Math.max(0, Math.min(50, c.monedaCanto));
 		c.ruletaRojoNegro = Math.max(11, Math.min(1000, c.ruletaRojoNegro));
 		c.ruletaVerde = Math.max(11, Math.min(1000, c.ruletaVerde));
+		c.ruletaVerdePct = Math.max(1, Math.min(20, c.ruletaVerdePct));
 		c.ruletaVerdes = Math.max(2, Math.min(6, c.ruletaVerdes)) & ~1;
 		return c;
 	}
