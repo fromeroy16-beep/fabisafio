@@ -172,6 +172,9 @@ public class PantallaPool extends Screen {
 				int f = i;
 				boton(cx, y0 + 150, 18, 14, "", FIELTROS[i], true, () -> PoolCliente.accion("fieltro:" + f));
 			}
+			if (fase == 0) {
+				boton(x0 + 10, y0 + 170, 232, 16, "Práctica en solitario, sin apuesta (operador)", ORO, true, () -> PoolCliente.accion("practica"));
+			}
 			if (fase != 0) {
 				boton(x0 + 10, y0 + 170, 232, 16, this.confirmarReinicio ? "¿Seguro? Devuelve las apuestas. Tocar otra vez" : "Reiniciar la mesa (operador)", ROJO, true, () -> {
 					if (this.confirmarReinicio) {

@@ -80,6 +80,8 @@ public class PoolBE extends BlockEntity {
 	private float golpeFuerza;
 	private int antesPropias;
 	private boolean saque;
+	/** Partida de práctica de un operador: juega contra sí mismo, sin apuesta. */
+	private boolean practica;
 	private long pozo;
 	private long premioFin;
 	private String msg = "";
@@ -183,6 +185,9 @@ public class PoolBE extends BlockEntity {
 	}
 
 	private int indice(UUID id) {
+		if (practica && id.equals(jug[0])) {
+			return turno;
+		}
 		for (int i = 0; i < 2; i++) {
 			if (id.equals(jug[i])) {
 				return i;
@@ -309,6 +314,10 @@ public class PoolBE extends BlockEntity {
 			if (monto > 0L) {
 				retar(p, monto);
 			}
+		} else if (a.equals("practica")) {
+			if (p.hasPermissionLevel(2) && fase == LIBRE) {
+				empezarPractica(p);
+			}
 		} else if (a.equals("aceptar")) {
 			aceptar(p);
 		} else if (a.equals("cancelar")) {
@@ -382,6 +391,22 @@ public class PoolBE extends BlockEntity {
 		enviarATodos();
 	}
 
+	/** Un operador prueba la mesa solo: tira por los dos lados y no se cobra ni se paga nada. */
+	private void empezarPractica(ServerPlayerEntity p) {
+		practica = true;
+		jug[0] = p.getUuid();
+		jug[1] = p.getUuid();
+		nombre[0] = p.getName().getString();
+		nombre[1] = nombre[0] + " (2)";
+		fisico[0] = false;
+		fisico[1] = false;
+		apuesta[0] = 0L;
+		apuesta[1] = 0L;
+		pozo = 0L;
+		ACTIVAS.add(this);
+		iniciar();
+	}
+
 	private void aceptar(ServerPlayerEntity p) {
 		if (fase != RETO || p.getUuid().equals(jug[0])) {
 			return;
@@ -412,7 +437,11 @@ public class PoolBE extends BlockEntity {
 		saque = true;
 		ganador = -1;
 		msg = "Empieza " + nombre[0] + " (lisas). " + nombre[1] + " lleva las rayadas";
-		cerca(Text.literal("Pool: " + nombre[0] + " contra " + nombre[1] + " por " + pozo + " fabitas. " + nombre[0] + " saca.").formatted(Formatting.GOLD));
+		if (practica) {
+			msg = "Práctica sin apuesta: tiras por los dos. Empiezan las lisas";
+		} else {
+			cerca(Text.literal("Pool: " + nombre[0] + " contra " + nombre[1] + " por " + pozo + " fabitas. " + nombre[0] + " saca.").formatted(Formatting.GOLD));
+		}
 		guardar();
 		enviarBolas(false, 0.0F, 0.0F);
 		enviarATodos();
@@ -640,7 +669,7 @@ public class PoolBE extends BlockEntity {
 		finTicks = 120;
 		golpePend = -1;
 		fis.mov = false;
-		long premio = pozo - comisionDe(pozo);
+		long premio = practica ? 0L : pozo - comisionDe(pozo);
 		premioFin = premio;
 		for (int i = 0; i < 2; i++) {
 			if (jug[i] != null && apuesta[i] > 0L) {
@@ -649,8 +678,12 @@ public class PoolBE extends BlockEntity {
 			}
 		}
 		pagarA(gan, premio);
-		msg = nombre[gan] + " gana " + premio + " fabitas (" + motivo + ")";
-		cerca(Text.literal("Pool: " + msg).formatted(Formatting.GOLD));
+		if (practica) {
+			msg = "Fin de la práctica (" + motivo + ")";
+		} else {
+			msg = nombre[gan] + " gana " + premio + " fabitas (" + motivo + ")";
+			cerca(Text.literal("Pool: " + msg).formatted(Formatting.GOLD));
+		}
 		copiar();
 		guardar();
 		enviarBolas(false, 0.0F, 0.0F);
@@ -661,6 +694,7 @@ public class PoolBE extends BlockEntity {
 		UUID a = jug[0];
 		UUID b = jug[1];
 		fase = LIBRE;
+		practica = false;
 		jug[0] = null;
 		jug[1] = null;
 		nombre[0] = "";
@@ -704,6 +738,7 @@ public class PoolBE extends BlockEntity {
 			}
 		}
 		fase = LIBRE;
+		practica = false;
 		jug[0] = null;
 		jug[1] = null;
 		nombre[0] = "";
