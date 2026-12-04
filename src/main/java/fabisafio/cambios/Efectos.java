@@ -338,7 +338,7 @@ public final class Efectos {
 	}
 
 	private static void telarana(World w, BlockPos pos) {
-		if (w.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && !fabisafio.montana.Montana.protegido(w, pos)) {
+		if (w.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && !Proteccion.protegido(w, pos)) {
 			BlockState actual = w.getBlockState(pos);
 			if ((actual.isAir() || actual.isReplaceable()) && actual.getFluidState().isEmpty()) {
 				w.setBlockState(pos, Blocks.COBWEB.getDefaultState());
@@ -650,7 +650,7 @@ public final class Efectos {
 	}
 
 	private static void romper(ServerWorld w, MobEntity m, BlockPos pos) {
-		if (fabisafio.montana.Montana.protegido(w, pos)) {
+		if (Proteccion.protegido(w, pos)) {
 			return;
 		}
 		BlockState s = w.getBlockState(pos);
@@ -661,7 +661,7 @@ public final class Efectos {
 	}
 
 	private static void colocar(ServerWorld w, BlockPos pos, BlockState s) {
-		if (fabisafio.montana.Montana.protegido(w, pos)) {
+		if (Proteccion.protegido(w, pos)) {
 			return;
 		}
 		BlockState actual = w.getBlockState(pos);

@@ -24,14 +24,6 @@
     "UsarTotemAccess",
     "AngelesMuerteMixin",
     "ServerEntityManagerMixin",
-    "TotemAvisoMixin",
-    "MontanaItemMixin",
-    "MontanaCuboMixin",
-    "MontanaExplosionMixin",
-    "MontanaFuegoMixin",
-    "MontanaFluidoMixin",
-    "MontanaSpawnMixin",
-    "MontanaEndermanRecogerMixin",
-    "MontanaEndermanPonerMixin"
+    "TotemAvisoMixin"
   ]
 }
