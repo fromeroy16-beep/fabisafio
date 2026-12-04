@@ -46,6 +46,8 @@ public final class Montana {
 
 	/** Verdadero cuando este mundo tiene la montaña: recién ahí se protege. */
 	public static volatile boolean activa;
+	/** Y del suelo de la montaña en este mundo (se calcula una vez al abrirlo). */
+	public static volatile int baseY = Integer.MIN_VALUE;
 
 	private Montana() {
 	}
@@ -61,7 +63,10 @@ public final class Montana {
 			RegistryKey.of(RegistryKeys.PLACED_FEATURE, id()));
 		PlayerBlockBreakEvents.BEFORE.register((w, p, pos, estado, be) -> !(protegido(w, pos) && !puedeEditar(p)));
 		ServerLifecycleEvents.SERVER_STARTED.register(Montana::alIniciar);
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> activa = false);
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			activa = false;
+			baseY = Integer.MIN_VALUE;
+		});
 	}
 
 	/** Operadores (y el dueño de un mundo de un jugador) sí pueden tocar la montaña. */
@@ -85,6 +90,15 @@ public final class Montana {
 		return x * x + z * z <= (long) RADIO * RADIO;
 	}
 
+	/**
+	 * ¿Aquí no deben aparecer mobs hostiles por sí solos? Vale para la montaña y su explanada, desde un poco bajo el suelo hacia
+	 * arriba (las cuevas profundas de abajo siguen igual). Solo frena la aparición natural: lo que hacen aparecer los eventos de
+	 * la ruleta, los comandos o los huevos no pasa por aquí.
+	 */
+	public static boolean sinSpawnNatural(World w, BlockPos p) {
+		return protegido(w, p) && p.getY() >= baseY - 6;
+	}
+
 	/** Y del suelo de la montaña: el del terreno natural en el centro, entre 64 y 120. Siempre da lo mismo para un mundo. */
 	public static int base(HeightLimitView w, ChunkGenerator g, NoiseConfig ruido) {
 		try {
@@ -105,6 +119,7 @@ public final class Montana {
 			ServerWorld w = s.getOverworld();
 			Path marca = s.getSavePath(WorldSavePath.ROOT).resolve("fabisafio_montana.txt");
 			if (Files.exists(marca)) {
+				baseY = base(w);
 				activa = true;
 				return;
 			}
@@ -121,6 +136,7 @@ public final class Montana {
 			b.setCenter(0.0, 0.0);
 			b.setSize(2.0 * BORDE);
 			Files.writeString(marca, "ok\n", StandardCharsets.UTF_8);
+			baseY = base;
 			activa = true;
 			Fabisafio.LOG.info("[montana] spawn en la cima (0, {}, 0), borde a {} bloques, montaña protegida", base + d.cima, BORDE);
 		} catch (IOException | RuntimeException e) {
