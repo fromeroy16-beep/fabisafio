@@ -85,7 +85,7 @@ public final class CajeroServidor {
 		return n;
 	}
 
-	private static void quitar(ServerPlayerEntity jugador, Item item, int cantidad) {
+	public static void quitar(ServerPlayerEntity jugador, Item item, int cantidad) {
 		int falta = cantidad;
 		PlayerInventory inv = jugador.getInventory();
 		for (ItemStack s : inv.main) {

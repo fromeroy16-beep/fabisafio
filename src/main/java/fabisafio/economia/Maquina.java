@@ -33,6 +33,8 @@ import net.minecraft.world.World;
 public final class Maquina {
 	/** Desde cuántas fabitas ganadas se avisa a todo el servidor. */
 	public static final long ANUNCIO_DESDE = 100L;
+	/** Lo más que suelta la bandeja en monedas de una vez (9 pilas); el resto va al saldo. */
+	public static final long MAX_MONEDAS = 576L;
 
 	private Maquina() {
 	}
@@ -43,14 +45,22 @@ public final class Maquina {
 			return;
 		}
 		ConfigTragamonedas cfg = ArchivoCasino.get();
-		if (Cuenta.saldo(jugador) < cfg.cobro) {
-			jugador.sendMessage(Text.literal("Saldo insuficiente").formatted(Formatting.RED), true);
+		// con una moneda en la mano se paga con monedas; si no, con el saldo
+		boolean fisico = Pago.monedaEnMano(jugador);
+		long tiene = fisico ? Pago.enInventario(jugador) : Cuenta.saldo(jugador);
+		if (tiene < cfg.cobro) {
+			jugador.sendMessage(Text.literal(fisico ? "No te alcanzan las fabitas" : "Saldo insuficiente").formatted(Formatting.RED), true);
 			return;
 		}
-		// primero se sortea y se deja la máquina girando; recién entonces se descuenta (así nunca se cobra sin girar)
+		// primero se sortea y se deja la máquina girando; recién entonces se cobra (así nunca se cobra sin girar)
 		be.jugador = jugador.getUuid();
+		be.pagoFisico = fisico;
 		girar(level, be, cfg);
-		Cuenta.restar(jugador, cfg.cobro);
+		if (fisico) {
+			Pago.cobrar(jugador, cfg.cobro);
+		} else {
+			Cuenta.restar(jugador, cfg.cobro);
+		}
 	}
 
 	private static void girar(ServerWorld level, TragamonedasBE be, ConfigTragamonedas cfg) {
@@ -159,14 +169,49 @@ public final class Maquina {
 				darObjeto(level, r, n, salida, f);
 			}
 		}
-		if (fabitas > 0L && be.jugador != null) {
-			Cuenta.sumar(level.getServer(), be.jugador, fabitas);
-			ServerPlayerEntity jugador = level.getServer().getPlayerManager().getPlayer(be.jugador);
-			if (jugador != null) {
-				jugador.sendMessage(Text.literal("+" + Economia.formato(fabitas) + (fabitas == 1L ? " fabita" : " fabitas")).formatted(Formatting.GOLD), true);
-				if (fabitas >= ANUNCIO_DESDE) {
-					level.getServer().getPlayerManager().broadcast(Text.literal(jugador.getName().getString() + " ganó " + Economia.formato(fabitas)
-						+ " fabitas en el tragamonedas").formatted(Formatting.GOLD), false);
+		final long ganado = fabitas;
+		if (fabitas > 0L) {
+			if (be.pagoFisico) {
+				soltarMonedas(level, be, fabitas, salida, f);
+			} else if (be.jugador != null) {
+				Cuenta.sumar(level.getServer(), be.jugador, fabitas);
+			}
+		}
+		ServerPlayerEntity jugador = be.jugador == null ? null : level.getServer().getPlayerManager().getPlayer(be.jugador);
+		if (jugador != null && ganado > 0L) {
+			jugador.sendMessage(Text.literal("+" + Economia.formato(ganado) + (ganado == 1L ? " fabita" : " fabitas")).formatted(Formatting.GOLD), true);
+			if (ganado >= ANUNCIO_DESDE) {
+				level.getServer().getPlayerManager().broadcast(Text.literal(jugador.getName().getString() + " ganó " + Economia.formato(ganado)
+					+ " fabitas en el tragamonedas").formatted(Formatting.GOLD), false);
+			}
+		}
+	}
+
+	/** Las monedas del premio salen por la bandeja. Lo que pasa del tope (muchas pilas) va al saldo de quien jugó. */
+	private static void soltarMonedas(ServerWorld level, TragamonedasBE be, long fabitas, Vec3d salida, Direction f) {
+		long[] partes = Fabitas.partes(fabitas);
+		Item[] fichas = Fabitas.fichas();
+		long presupuesto = MAX_MONEDAS;
+		long sobrante = 0L;
+		for (int i = 0; i < 3; i++) {
+			long n = Math.min(partes[i], presupuesto);
+			presupuesto -= n;
+			sobrante += (partes[i] - n) * Fabitas.VALOR[i];
+			while (n > 0L) {
+				int k = (int) Math.min(n, 64L);
+				soltar(level, new ItemStack(fichas[i], k), salida, f);
+				n -= k;
+			}
+		}
+		if (sobrante > 0L && (be.jugador == null || !Cuenta.sumar(level.getServer(), be.jugador, sobrante))) {
+			// no hay a quién abonarle: sale todo en monedas
+			long[] resto = Fabitas.partes(sobrante);
+			for (int i = 0; i < 3; i++) {
+				long n = resto[i];
+				while (n > 0L) {
+					int k = (int) Math.min(n, 64L);
+					soltar(level, new ItemStack(fichas[i], k), salida, f);
+					n -= k;
 				}
 			}
 		}
