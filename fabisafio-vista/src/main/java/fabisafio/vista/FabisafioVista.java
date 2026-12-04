@@ -3,6 +3,9 @@ package fabisafio.vista;
 import fabisafio.aurorita.Aurorita;
 import fabisafio.cambios.Ojos;
 import fabisafio.corazones.Corazones;
+import fabisafio.economia.Cajero;
+import fabisafio.economia.CajeroRed;
+import fabisafio.economia.Fabitas;
 import fabisafio.pilar.Pilar;
 import fabisafio.red.AvisoS2C;
 import fabisafio.red.BaileS2C;
@@ -27,5 +30,9 @@ public class FabisafioVista implements ModInitializer {
 		Pilar.registrar();
 		Aurorita.registrar();
 		Corazones.registrar();
+		CajeroRed.registrarTipos();
+		Fabitas.registrar();
+		Cajero.registrar();
+		PestanasEconomia.registrar();
 	}
 }
