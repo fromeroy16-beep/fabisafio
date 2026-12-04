@@ -18,7 +18,8 @@ public abstract class MontanaEndermanRecogerMixin {
 	@Final
 	private EndermanEntity enderman;
 
-	@Inject(method = "canStart", at = @At("HEAD"), cancellable = true, require = 0)
+	// nombre intermediario a propósito: este método se hereda y el compilador no lo traduce solo en una clase interna
+	@Inject(method = "method_6264", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
 	private void fabisafio$montana(CallbackInfoReturnable<Boolean> cir) {
 		if (Montana.activa && Montana.protegido(enderman.getWorld(), enderman.getBlockPos())) {
 			cir.setReturnValue(false);
