@@ -45,6 +45,7 @@ public class FabisafioVista implements ModInitializer {
 		Mesa.registrar();
 		Aldeano.registrar();
 		fabisafio.pool.Pool.registrar();
+		fabisafio.meteoritos.Meteoritos.registrar();
 		PestanasEconomia.registrar();
 	}
 }
