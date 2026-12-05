@@ -19,20 +19,31 @@ final class MesaDibujo {
 
 	// ---- texto ----
 
+	/** El texto con la letra que eligió el jugador. */
+	static net.minecraft.text.Text texto(String s) {
+		net.minecraft.util.Identifier f = EstiloMesa.fuente();
+		return f == null ? net.minecraft.text.Text.literal(s)
+			: net.minecraft.text.Text.literal(s).setStyle(net.minecraft.text.Style.EMPTY.withFont(f));
+	}
+
+	static int ancho(TextRenderer tr, String s) {
+		return tr.getWidth(texto(s));
+	}
+
 	static void texto(DrawContext g, TextRenderer tr, String s, float x, float cy, int color, float sc) {
 		g.getMatrices().push();
 		g.getMatrices().translate(x, cy - 4.0F * sc, 0.0F);
 		g.getMatrices().scale(sc, sc, 1.0F);
-		g.drawText(tr, s, 0, 0, color, true);
+		g.drawText(tr, texto(s), 0, 0, color, true);
 		g.getMatrices().pop();
 	}
 
 	static void textoC(DrawContext g, TextRenderer tr, String s, float cx, float cy, int color, float sc) {
-		texto(g, tr, s, cx - tr.getWidth(s) * sc / 2.0F, cy, color, sc);
+		texto(g, tr, s, cx - ancho(tr, s) * sc / 2.0F, cy, color, sc);
 	}
 
 	static void textoD(DrawContext g, TextRenderer tr, String s, float xd, float cy, int color, float sc) {
-		texto(g, tr, s, xd - tr.getWidth(s) * sc, cy, color, sc);
+		texto(g, tr, s, xd - ancho(tr, s) * sc, cy, color, sc);
 	}
 
 	// ---- formas ----
@@ -44,8 +55,7 @@ final class MesaDibujo {
 	}
 
 	static void cajaBorde(DrawContext g, int x, int y, int w, int h, int fondo, int borde) {
-		caja(g, x, y, w, h, borde);
-		caja(g, x + 1, y + 1, w - 2, h - 2, fondo);
+		EstiloMesa.caja(g, x, y, w, h, fondo, borde);
 	}
 
 	private static void mapa(DrawContext g, String[] filas, int x, int y, int esc, int color) {
@@ -212,7 +222,7 @@ final class MesaDibujo {
 			for (int r = RUEDA_HUECO; r <= RUEDA_R; r++) {
 				int x = RUEDA_X + (int) Math.round(Math.sin(a) * r);
 				int y = RUEDA_Y - (int) Math.round(Math.cos(a) * r);
-				g.fill(x, y, x + 1, y + 1, 0xFF10301D);
+				g.fill(x, y, x + 1, y + 1, EstiloMesa.barra());
 			}
 		}
 		for (int i = 0; i < 8; i++) {
@@ -244,12 +254,12 @@ final class MesaDibujo {
 	private static void tramo(DrawContext g, int x0, int x1, int dy, int clase, int hover, boolean apagada) {
 		int col;
 		if (clase == 100) {
-			col = 0xFFD2A93A;
+			col = EstiloMesa.borde();
 		} else {
 			int rgb = Color.byIndex(clase).rgb;
 			col = 0xFF000000 | rgb;
 			if (apagada) {
-				col = mezcla(col, 0xFF1B4D2E, 0.65F);
+				col = mezcla(col, EstiloMesa.fondo(), 0.65F);
 			} else if (clase == hover) {
 				col = mezcla(col, 0xFFFFFFFF, 0.35F);
 			}

@@ -35,10 +35,6 @@ public class PantallaMesa extends Screen {
 	private static final int W = 256;
 	private static final int H = 180;
 	private static final long[] FICHAS = {1L, 10L, 100L};
-	private static final int FONDO = 0xFF1B4D2E;
-	private static final int BARRA = 0xFF10301D;
-	private static final int ORO = 0xFFD2A93A;
-	private static final int ORO_CLARO = 0xFFF2C94C;
 	private static final int VERDE = 0xFF58E07A;
 	private static final int ROJO = 0xFFFF6B5E;
 	private static final int GRIS = 0xFFA9B8AE;
@@ -65,6 +61,7 @@ public class PantallaMesa extends Screen {
 	private long revelar;
 	private long bloqueo;
 	private boolean cerrarAlGirar;
+	private boolean estiloAbierto;
 	private long golpe;
 	private boolean sonidoPendiente;
 	private long netoPendiente;
@@ -423,10 +420,11 @@ public class PantallaMesa extends Screen {
 		float esc = (float) (k / gs);
 		g.getMatrices().scale(esc, esc, 1.0F);
 
-		MesaDibujo.cajaBorde(g, 0, 0, W, H, FONDO, ORO);
-		g.fill(2, 2, W - 2, 22, BARRA);
-		g.fill(2, 151, W - 2, H - 2, BARRA);
-		MesaDibujo.texto(g, textRenderer, juego.nombre, 8.0F, 12.0F, ORO_CLARO, 1.0F);
+		EstiloMesa.fondoTextura(g, W, H);
+		g.fill(2, 2, W - 2, 22, EstiloMesa.barra());
+		g.fill(2, 151, W - 2, H - 2, EstiloMesa.barra());
+		EstiloMesa.marco(g, W, H);
+		MesaDibujo.texto(g, textRenderer, juego.nombre, 8.0F, 12.0F, EstiloMesa.claro(), 1.0F);
 		barraSuperior(g);
 
 		long t = ahora();
@@ -440,7 +438,66 @@ public class PantallaMesa extends Screen {
 			}
 		}
 		barraInferior(g);
+		selectorEstilo(g);
 		g.getMatrices().pop();
+	}
+
+	/** El botón de la paleta (arriba) y, abierto, las opciones de textura, letra y diseño. */
+	private void selectorEstilo(DrawContext g) {
+		boolean hover = sobre(120, 5, 14, 14);
+		MesaDibujo.cajaBorde(g, 120, 5, 14, 14, estiloAbierto || hover ? EstiloMesa.botonHover() : EstiloMesa.boton(), estiloAbierto ? EstiloMesa.claro() : EstiloMesa.borde());
+		int[] pt = {0xFFD63A3A, 0xFF2A5FB0, 0xFF2A8A4A, 0xFFE6C02A};
+		for (int i = 0; i < 4; i++) {
+			g.fill(123 + i % 2 * 4, 8 + i / 2 * 4, 126 + i % 2 * 4, 11 + i / 2 * 4, pt[i]);
+		}
+		if (estiloAbierto) {
+			botones.clear();
+		}
+		botones.add(new Boton(120, 5, 14, 14, () -> {
+			estiloAbierto = !estiloAbierto;
+			click();
+		}, null));
+		if (!estiloAbierto) {
+			return;
+		}
+		MesaDibujo.cajaBorde(g, 6, 24, 244, 125, EstiloMesa.tarjeta(), EstiloMesa.borde());
+		String[][] filas = {EstiloMesa.TEXTURAS, EstiloMesa.LETRAS, EstiloMesa.DISENOS, null};
+		String[] titulo = {"Textura", "Letra", "Diseño", "Mezclas"};
+		int[] actual = {fabisafio.cliente.Opciones.mesaTextura, fabisafio.cliente.Opciones.mesaLetra, fabisafio.cliente.Opciones.mesaDiseno, -1};
+		for (int f = 0; f < 4; f++) {
+			int y = 29 + f * 30;
+			MesaDibujo.texto(g, textRenderer, titulo[f], 12.0F, y + 3.0F, GRIS, 0.7F);
+			int n = filas[f] == null ? EstiloMesa.COMBOS.length : filas[f].length;
+			int ancho = (232 - (n - 1) * 2) / n;
+			for (int i = 0; i < n; i++) {
+				int x = 12 + i * (ancho + 2);
+				String nombre = filas[f] == null ? (String) EstiloMesa.COMBOS[i][0] : filas[f][i];
+				boolean sel = f < 3 && actual[f] == i;
+				boolean hv = sobre(x, y + 8, ancho, 14);
+				MesaDibujo.cajaBorde(g, x, y + 8, ancho, 14, sel || hv ? EstiloMesa.botonHover() : EstiloMesa.boton(), sel ? EstiloMesa.claro() : EstiloMesa.borde());
+				float esc = Math.min(0.75F, (ancho - 3) / (float) Math.max(1, MesaDibujo.ancho(textRenderer, nombre)));
+				MesaDibujo.textoC(g, textRenderer, nombre, x + ancho / 2.0F, y + 15.5F, 0xFFFFFFFF, esc);
+				final int fila = f;
+				final int idx = i;
+				botones.add(new Boton(x, y + 8, ancho, 14, () -> {
+					int t = fabisafio.cliente.Opciones.mesaTextura;
+					int l = fabisafio.cliente.Opciones.mesaLetra;
+					int d = fabisafio.cliente.Opciones.mesaDiseno;
+					switch (fila) {
+						case 0 -> t = idx;
+						case 1 -> l = idx;
+						case 2 -> d = idx;
+						default -> {
+							t = (Integer) EstiloMesa.COMBOS[idx][1];
+							l = (Integer) EstiloMesa.COMBOS[idx][2];
+							d = (Integer) EstiloMesa.COMBOS[idx][3];
+						}
+					}
+					EstiloMesa.aplicar(t, l, d);
+					click();
+				}, null));
+			}
+		}
 	}
 
 	private void barraSuperior(DrawContext g) {
@@ -464,7 +521,7 @@ public class PantallaMesa extends Screen {
 			}
 			linea = "En juego: " + fmt(enJuego);
 		}
-		MesaDibujo.texto(g, textRenderer, linea, 8.0F, 157.0F, ORO_CLARO, 0.85F);
+		MesaDibujo.texto(g, textRenderer, linea, 8.0F, 157.0F, EstiloMesa.claro(), 0.85F);
 		MesaDibujo.textoD(g, textRenderer, "mín " + fmt(min()) + " · máx " + fmt(max()), 248.0F, 157.0F, GRIS, 0.75F);
 		boolean libre = !ocupado();
 		boolean jugando = juego == JuegoMesa.BLACKJACK && s(e, "fase").equals("jugando");
@@ -475,7 +532,7 @@ public class PantallaMesa extends Screen {
 			int x = 7 + i * 17;
 			boolean sel = juego == JuegoMesa.DADOS && ficha == i;
 			boolean hover = libre && sobre(x, 165, 15, 14);
-			MesaDibujo.cajaBorde(g, x, 165, 15, 14, hover ? 0xFF2F6B45 : 0xFF1F3F2C, sel ? ORO_CLARO : ORO);
+			MesaDibujo.cajaBorde(g, x, 165, 15, 14, hover ? EstiloMesa.botonHover() : EstiloMesa.boton(), sel ? EstiloMesa.claro() : EstiloMesa.borde());
 			g.drawTexture(CajeroCliente.icono(2 - i), x + 2, 166, 12, 12, 0.0F, 0.0F, 12, 12, 12, 12);
 			final int idx = i;
 			if (libre) {
@@ -540,20 +597,20 @@ public class PantallaMesa extends Screen {
 		int borde;
 		int letra;
 		if (!activo) {
-			fondo = 0xFF1A3324;
+			fondo = EstiloMesa.botonApagado();
 			borde = 0xFF4A5E50;
 			letra = 0xFF72857A;
 		} else if (principal) {
-			fondo = hover ? ORO_CLARO : ORO;
+			fondo = hover ? EstiloMesa.claro() : EstiloMesa.borde();
 			borde = 0xFF6E4A0C;
 			letra = 0xFF2B1B00;
 		} else {
-			fondo = hover ? 0xFF2F6B45 : 0xFF1F3F2C;
-			borde = ORO;
+			fondo = hover ? EstiloMesa.botonHover() : EstiloMesa.boton();
+			borde = EstiloMesa.borde();
 			letra = 0xFFFFFFFF;
 		}
 		MesaDibujo.cajaBorde(g, x, y, w, h, fondo, borde);
-		float esc = Math.min(0.8F, (w - 4) / (float) Math.max(1, textRenderer.getWidth(texto)));
+		float esc = Math.min(0.8F, (w - 4) / (float) Math.max(1, MesaDibujo.ancho(textRenderer, texto)));
 		MesaDibujo.textoC(g, textRenderer, texto, x + w / 2.0F, y + h / 2.0F + 0.5F, letra, esc);
 		if (activo) {
 			botones.add(new Boton(x, y, w, h, () -> {
@@ -566,8 +623,8 @@ public class PantallaMesa extends Screen {
 	/** Un botón de color (rojo, negro o verde) de 30 de ancho en la fila de abajo. */
 	private void botonColor(DrawContext g, int x, String texto, int color, boolean activo, Runnable accion) {
 		boolean hover = activo && sobre(x, 165, 30, 14);
-		int fondo = !activo ? 0xFF1A3324 : (hover ? MesaDibujo.mezcla(color, 0xFFFFFFFF, 0.25F) : color);
-		MesaDibujo.cajaBorde(g, x, 165, 30, 14, fondo, activo ? ORO_CLARO : 0xFF4A5E50);
+		int fondo = !activo ? EstiloMesa.botonApagado() : (hover ? MesaDibujo.mezcla(color, 0xFFFFFFFF, 0.25F) : color);
+		MesaDibujo.cajaBorde(g, x, 165, 30, 14, fondo, activo ? EstiloMesa.claro() : 0xFF4A5E50);
 		MesaDibujo.textoC(g, textRenderer, texto, x + 15.0F, 172.5F, activo ? 0xFFFFFFFF : 0xFF72857A, 0.75F);
 		if (activo) {
 			botones.add(new Boton(x, 165, 30, 14, () -> {
@@ -623,7 +680,7 @@ public class PantallaMesa extends Screen {
 		}
 		long racha = l(e, "racha");
 		if (racha > 1L && !animando) {
-			MesaDibujo.textoC(g, textRenderer, racha + " seguidas", 128.0F, 122.0F, ORO_CLARO, 0.85F);
+			MesaDibujo.textoC(g, textRenderer, racha + " seguidas", 128.0F, 122.0F, EstiloMesa.claro(), 0.85F);
 		}
 		String txt = null;
 		int col = GRIS;
@@ -684,10 +741,10 @@ public class PantallaMesa extends Screen {
 		for (int i = 0; i < 3; i++) {
 			int y = 30 + i * 30;
 			boolean marca = !animando && !res.isEmpty() && elegido.equals(clave[i]);
-			MesaDibujo.cajaBorde(g, 158, y, 92, 26, 0xFF174026, marca ? ORO_CLARO : ORO);
+			MesaDibujo.cajaBorde(g, 158, y, 92, 26, EstiloMesa.tarjeta(), marca ? EstiloMesa.claro() : EstiloMesa.borde());
 			g.fill(163, y + 5, 177, y + 21, 0xFF000000 | col[i]);
-			g.fill(163, y + 5, 177, y + 6, 0xFFD2A93A);
-			g.fill(163, y + 20, 177, y + 21, 0xFFD2A93A);
+			g.fill(163, y + 5, 177, y + 6, EstiloMesa.borde());
+			g.fill(163, y + 20, 177, y + 21, EstiloMesa.borde());
 			MesaDibujo.texto(g, textRenderer, nom[i], 182.0F, y + 9.0F, 0xFFFFFFFF, 0.9F);
 			MesaDibujo.texto(g, textRenderer, "paga " + mult(pago[i]), 182.0F, y + 19.0F, GRIS, 0.7F);
 		}
@@ -702,7 +759,7 @@ public class PantallaMesa extends Screen {
 		int cc = GRIS;
 		if (animando) {
 			txt = "Gira…";
-			cc = ORO_CLARO;
+			cc = EstiloMesa.claro();
 		} else if (!res.isEmpty()) {
 			long neto = l(e, "recibido") - l(e, "apuesta");
 			txt = "Salió " + res.toUpperCase(Locale.ROOT) + " · " + (neto > 0L ? "ganaste +" + fmt(neto) : "perdiste " + fmt(l(e, "apuesta")));
@@ -750,12 +807,12 @@ public class PantallaMesa extends Screen {
 			int y0 = 90;
 			boolean mostrarGana = !animando && b(e, "jugado") && acierta[i] && i < ap.size() && ap.get(i).getAsLong() > 0L;
 			boolean hover = !ocupado() && sobre(x, y0, 56, 46);
-			int borde = mostrarGana ? VERDE : (hover ? ORO_CLARO : ORO);
-			MesaDibujo.cajaBorde(g, x, y0, 56, 46, hover ? 0xFF245C3A : 0xFF1F5233, borde);
+			int borde = mostrarGana ? VERDE : (hover ? EstiloMesa.claro() : EstiloMesa.borde());
+			MesaDibujo.cajaBorde(g, x, y0, 56, 46, hover ? EstiloMesa.zonaHover() : EstiloMesa.zona(), borde);
 			MesaDibujo.textoC(g, textRenderer, ZONA_NOMBRE[i], x + 28.0F, y0 + 9.0F, 0xFFFFFFFF, 0.8F);
-			MesaDibujo.textoC(g, textRenderer, i < pagos.size() ? mult(pagos.get(i).getAsLong()) : "", x + 28.0F, y0 + 21.0F, ORO_CLARO, 1.0F);
+			MesaDibujo.textoC(g, textRenderer, i < pagos.size() ? mult(pagos.get(i).getAsLong()) : "", x + 28.0F, y0 + 21.0F, EstiloMesa.claro(), 1.0F);
 			if (zona[i] > 0L) {
-				MesaDibujo.cajaBorde(g, x + 6, y0 + 30, 44, 12, 0xFF0B2316, ORO);
+				MesaDibujo.cajaBorde(g, x + 6, y0 + 30, 44, 12, EstiloMesa.monto(), EstiloMesa.borde());
 				MesaDibujo.textoC(g, textRenderer, fmt(zona[i]), x + 28.0F, y0 + 36.5F, 0xFFFFFFFF, 0.8F);
 			}
 			final int idx = i;
@@ -813,11 +870,11 @@ public class PantallaMesa extends Screen {
 		MesaDibujo.rueda(g, textRenderer, hover, girando || op, m);
 		g.drawTexture(CajeroCliente.icono(2), MesaDibujo.RUEDA_X - 9, MesaDibujo.RUEDA_Y - 9, 18, 18, 0.0F, 0.0F, 12, 12, 12, 12);
 		if (girando) {
-			MesaDibujo.textoC(g, textRenderer, "Girando…", MesaDibujo.RUEDA_X, MesaDibujo.RUEDA_Y + 59.0F, ORO_CLARO, 0.9F);
+			MesaDibujo.textoC(g, textRenderer, "Girando…", MesaDibujo.RUEDA_X, MesaDibujo.RUEDA_Y + 59.0F, EstiloMesa.claro(), 0.9F);
 		}
 		JsonArray lista = a(e, "apuestas");
-		MesaDibujo.cajaBorde(g, 158, 28, 92, 108, 0xFF174026, ORO);
-		MesaDibujo.textoC(g, textRenderer, "Tus apuestas (" + lista.size() + ")", 204.0F, 36.0F, ORO_CLARO, 0.85F);
+		MesaDibujo.cajaBorde(g, 158, 28, 92, 108, EstiloMesa.tarjeta(), EstiloMesa.borde());
+		MesaDibujo.textoC(g, textRenderer, "Tus apuestas (" + lista.size() + ")", 204.0F, 36.0F, EstiloMesa.claro(), 0.85F);
 		long total = 0L;
 		int filas = 9;
 		desplazar = Math.max(0, Math.min(desplazar, Math.max(0, lista.size() - filas)));
@@ -831,7 +888,7 @@ public class PantallaMesa extends Screen {
 			int y = 46 + j * 10;
 			g.fill(163, y - 3, 169, y + 3, 0xFF000000 | Color.byIndex(c).rgb);
 			MesaDibujo.texto(g, textRenderer, nombreColor(c), 172.0F, y, 0xFFFFFFFF, 0.75F);
-			MesaDibujo.textoD(g, textRenderer, fmt(l(it, "monto")), 234.0F, y, ORO_CLARO, 0.75F);
+			MesaDibujo.textoD(g, textRenderer, fmt(l(it, "monto")), 234.0F, y, EstiloMesa.claro(), 0.75F);
 			boolean activo = !ocupado() && !girando;
 			boolean hv = activo && sobre(238, y - 4, 8, 8);
 			MesaDibujo.cajaBorde(g, 238, y - 4, 8, 8, hv ? 0xFF8A2A2A : 0xFF4A1F1F, 0xFFB85050);
@@ -867,7 +924,7 @@ public class PantallaMesa extends Screen {
 		JsonArray cr = a(e, "crupier");
 		JsonArray ms = a(e, "manos");
 		boolean repartiendo = t < revelar;
-		MesaDibujo.texto(g, textRenderer, "Casa", 8.0F, 32.0F, ORO_CLARO, 0.8F);
+		MesaDibujo.texto(g, textRenderer, "Casa", 8.0F, 32.0F, EstiloMesa.claro(), 0.8F);
 		if (cr.size() > 0 && !repartiendo) {
 			MesaDibujo.texto(g, textRenderer, Long.toString(l(e, "crupierValor")), 8.0F, 42.0F, 0xFFFFFFFF, 1.0F);
 		}
@@ -891,7 +948,7 @@ public class PantallaMesa extends Screen {
 				carta(g, "m" + h + "_" + i, cs.get(i).getAsString(), centro - w / 2 + i * paso, 78, t);
 			}
 			if (fase.equals("jugando") && h == activa && ms.size() > 1) {
-				g.fill(centro - w / 2, 115, centro - w / 2 + w, 117, ORO_CLARO);
+				g.fill(centro - w / 2, 115, centro - w / 2 + w, 117, EstiloMesa.claro());
 			}
 			if (!repartiendo) {
 				String valor = "Suma " + l(m, "valor") + (b(m, "blando") && l(m, "valor") < 21L ? " (blando)" : "") + " · apuesta " + fmt(l(m, "apuesta"));
@@ -906,7 +963,7 @@ public class PantallaMesa extends Screen {
 						case "pasada" -> "Te pasaste";
 						default -> "Pierdes " + fmt(-neto);
 					};
-					int col = r.equals("blackjack") ? ORO_CLARO : (r.equals("gana") ? VERDE : (r.equals("empata") ? GRIS : ROJO));
+					int col = r.equals("blackjack") ? EstiloMesa.claro() : (r.equals("gana") ? VERDE : (r.equals("empata") ? GRIS : ROJO));
 					MesaDibujo.textoC(g, textRenderer, txt, centro, 133.0F, col, 0.9F);
 				}
 			}
@@ -958,7 +1015,7 @@ public class PantallaMesa extends Screen {
 		medir();
 		lx = (mx * gs - px0) / k;
 		ly = (my * gs - py0) / k;
-		if (boton == 0 && juego == JuegoMesa.COLOR && !ocupado() && !b(e, "girando") && !b(e, "op")) {
+		if (boton == 0 && !estiloAbierto && juego == JuegoMesa.COLOR && !ocupado() && !b(e, "girando") && !b(e, "op")) {
 			int c = MesaDibujo.colorEn(lx, ly);
 			if (c >= 0) {
 				JsonArray mis = a(e, "apuestas");

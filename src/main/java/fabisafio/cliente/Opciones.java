@@ -16,12 +16,24 @@ public final class Opciones {
 	public static boolean verChamis = true;
 	/** false = no mostrar el saldo de fabitas arriba a la derecha. */
 	public static boolean verSaldo = true;
+	/** Aspecto del panel de las mesas: textura (Madera), letra (Rajdhani) y diseño (Cajas). */
+	public static int mesaTextura = 5;
+	public static int mesaLetra = 1;
+	public static int mesaDiseno = 0;
 
 	private Opciones() {
 	}
 
 	private static Path archivo() {
 		return FabricLoader.getInstance().getConfigDir().resolve("fabisafio-cliente.properties");
+	}
+
+	private static int entero(Properties p, String clave, int defecto, int max) {
+		try {
+			return Math.max(0, Math.min(max, Integer.parseInt(p.getProperty(clave, String.valueOf(defecto)).trim())));
+		} catch (NumberFormatException ex) {
+			return defecto;
+		}
 	}
 
 	public static void cargar() {
@@ -31,6 +43,9 @@ public final class Opciones {
 			ruletaHd = !"simple".equals(p.getProperty("ruleta", "hd"));
 			verChamis = !"no".equals(p.getProperty("momento_chamis", "si"));
 			verSaldo = !"no".equals(p.getProperty("saldo", "si"));
+			mesaTextura = entero(p, "mesa_textura", 5, 6);
+			mesaLetra = entero(p, "mesa_letra", 1, 3);
+			mesaDiseno = entero(p, "mesa_diseno", 0, 5);
 		} catch (IOException ignorado) {
 		}
 	}
@@ -40,6 +55,9 @@ public final class Opciones {
 		p.setProperty("ruleta", ruletaHd ? "hd" : "simple");
 		p.setProperty("momento_chamis", verChamis ? "si" : "no");
 		p.setProperty("saldo", verSaldo ? "si" : "no");
+		p.setProperty("mesa_textura", String.valueOf(mesaTextura));
+		p.setProperty("mesa_letra", String.valueOf(mesaLetra));
+		p.setProperty("mesa_diseno", String.valueOf(mesaDiseno));
 		try (Writer w = Files.newBufferedWriter(archivo())) {
 			p.store(w, "Fabisafio");
 		} catch (IOException ignorado) {
