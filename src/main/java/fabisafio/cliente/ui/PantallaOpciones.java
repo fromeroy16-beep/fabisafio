@@ -10,7 +10,9 @@ import net.minecraft.text.Text;
 
 /** Opciones de cada jugador (ruleta, saldo, calidad de efectos y cielo). Tecla R, o el botón Opciones del panel de operador. */
 public class PantallaOpciones extends Screen {
-	private static final int W = 220, H = 228;
+	private static final int W = 240, H = 228;
+	/** Orden de los botones de EFECTOS (de menos a más): mínima, baja, media, alta. */
+	private static final int[] NIVELES = {Opciones.MINIMA, 0, 1, 2};
 	private final Screen padre;
 	private int ox, oy;
 
@@ -61,10 +63,10 @@ public class PantallaOpciones extends Screen {
 		Ui.chip(c, mx, my, ox + 14, oy + 102, bw, 22, "Ver", Opciones.verSaldo, 0xF2B83A);
 		Ui.chip(c, mx, my, ox + 20 + bw, oy + 102, bw, 22, "No ver", !Opciones.verSaldo, 0xF2B83A);
 		Ui.etiqueta(c, "EFECTOS", ox + 14, oy + 136);
-		int tw = (W - 40) / 3;
-		String[] nombres = {"Baja", "Media", "Alta"};
-		for (int k = 0; k < 3; k++) {
-			Ui.chip(c, mx, my, ox + 14 + k * (tw + 6), oy + 146, tw, 22, nombres[k], Opciones.calidad == k, 0xF28A3A);
+		int tw = (W - 46) / 4;
+		String[] nombres = {"Mínima", "Baja", "Media", "Alta"};
+		for (int k = 0; k < 4; k++) {
+			Ui.chip(c, mx, my, ox + 14 + k * (tw + 6), oy + 146, tw, 22, nombres[k], Opciones.calidad == NIVELES[k], 0xF28A3A);
 		}
 		Ui.etiqueta(c, "CIELO", ox + 14, oy + 180);
 		Ui.chip(c, mx, my, ox + 14, oy + 190, bw, 22, "Normal", !Opciones.cieloMorado, 0xB55AE0);
@@ -95,10 +97,10 @@ public class PantallaOpciones extends Screen {
 			Opciones.guardar();
 			return true;
 		}
-		int tw = (W - 40) / 3;
-		for (int k = 0; k < 3; k++) {
+		int tw = (W - 46) / 4;
+		for (int k = 0; k < 4; k++) {
 			if (b == 0 && Ui.sobre(mx, my, ox + 14 + k * (tw + 6), oy + 146, tw, 22)) {
-				Opciones.calidad = k;
+				Opciones.calidad = NIVELES[k];
 				Opciones.guardar();
 				return true;
 			}

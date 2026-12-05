@@ -63,7 +63,7 @@ public class SupernovaRender {
       if (list.isEmpty()) {
          return;
       }
-      if (esfera == null || aditivo == null || multiplo == null) {
+      if (!fabisafio.cliente.Minima.activo() && (esfera == null || aditivo == null || multiplo == null)) {
          if (System.nanoTime() - lastNullLog > 5000000000L) {
             lastNullLog = System.nanoTime();
             LOGGER.warn("Supernova: los shaders no se cargaron, no se dibuja nada (revisa el log al iniciar)");
@@ -90,6 +90,11 @@ public class SupernovaRender {
       RenderSystem.depthMask(false);
 
       try {
+         if (fabisafio.cliente.Minima.activo()) {
+            dibujarMinima(list, cam, view, far, now);
+            return;
+         }
+
          float skyTime = ((float)(mc.world.getTime() % 72000L) + pt) / 20.0F;
          worldTint(proj);
          skyDome(view, far, skyTime, cam.y, proj);
@@ -161,8 +166,8 @@ public class SupernovaRender {
       sh.getUniformOrDefault("Radius").set(1.0F);
       sh.getUniformOrDefault("Apoc").set(0.0F);
       sh.getUniformOrDefault("CamY").set(64.0F);
-      sh.getUniformOrDefault("CloudQ").set((float)(fabisafio.cliente.Opciones.calidad + 1));
-      sh.getUniformOrDefault("Calidad").set((float)fabisafio.cliente.Opciones.calidad);
+      sh.getUniformOrDefault("CloudQ").set((float)(fabisafio.cliente.Opciones.base() + 1));
+      sh.getUniformOrDefault("Calidad").set((float)fabisafio.cliente.Opciones.base());
       return sh;
    }
 
@@ -218,6 +223,115 @@ public class SupernovaRender {
                fabisafio.cliente.CieloReducido.terminar(mc, proj, fabisafio.cliente.CieloReducido.zCielo(mc));
             }
          }
+      }
+   }
+
+   private static final Vector3f EJE_X = new Vector3f(1.0F, 0.0F, 0.0F);
+   private static final Vector3f EJE_Y = new Vector3f(0.0F, 1.0F, 0.0F);
+
+   /** Calidad mínima: una esfera con textura que late y su resplandor; al estallar, una esfera transparente que crece y un anillo. */
+   private static void dibujarMinima(List<SupernovaState> list, Vec3d cam, Matrix4f view, float far, float now) {
+      fabisafio.cliente.Minima.colores(false);
+      boolean mul = SupernovaEfectos.mulR < 0.999F || SupernovaEfectos.mulG < 0.999F || SupernovaEfectos.mulB < 0.999F;
+      boolean add = SupernovaEfectos.addR + SupernovaEfectos.addG + SupernovaEfectos.addB > 0.003F;
+      if (mul) {
+         fabisafio.cliente.Minima.plano(MathHelper.clamp(SupernovaEfectos.mulR, 0.0F, 1.0F), MathHelper.clamp(SupernovaEfectos.mulG, 0.0F, 1.0F),
+            MathHelper.clamp(SupernovaEfectos.mulB, 0.0F, 1.0F), 1.0F, 2);
+      }
+
+      if (add) {
+         fabisafio.cliente.Minima.plano(MathHelper.clamp(SupernovaEfectos.addR, 0.0F, 1.0F), MathHelper.clamp(SupernovaEfectos.addG, 0.0F, 1.0F),
+            MathHelper.clamp(SupernovaEfectos.addB, 0.0F, 1.0F), 1.0F, 1);
+      }
+
+      if (SupernovaEfectos.skyMix > 0.002F) {
+         float[] hor = {SupernovaEfectos.fogOutR, SupernovaEfectos.fogOutG, SupernovaEfectos.fogOutB};
+         float[] alto = {hor[0] * 0.55F, hor[1] * 0.55F, hor[2] * 0.55F};
+         RenderSystem.enableDepthTest();
+         RenderSystem.depthMask(false);
+         fabisafio.cliente.Minima.colores(false);
+         Matrix4fStack mv = RenderSystem.getModelViewStack();
+         mv.pushMatrix();
+         mv.mul(view);
+         RenderSystem.applyModelViewMatrix();
+         try {
+            fabisafio.cliente.Minima.cielo(far * 0.3F, alto, hor, MathHelper.clamp(SupernovaEfectos.skyMix, 0.0F, 1.0F) * 0.9F);
+         } finally {
+            mv.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+         }
+      }
+
+      for (SupernovaState n : list) {
+         minimaSupernova(n, cam, view, far, now);
+      }
+
+      if (SupernovaEfectos.flash > 0.003F) {
+         fabisafio.cliente.Minima.plano(1.0F, 0.98F, 1.0F, Math.min(1.0F, SupernovaEfectos.flash * 1.15F), 0);
+      }
+
+      if (SupernovaEfectos.inside > 0.003F) {
+         fabisafio.cliente.Minima.plano(1.0F, 0.7F, 0.85F, 0.62F * SupernovaEfectos.inside, 0);
+      }
+   }
+
+   private static void minimaSupernova(SupernovaState n, Vec3d cam, Matrix4f view, float far, float now) {
+      float fade = n.fade(now);
+      if (fade <= 0.002F) {
+         return;
+      }
+
+      float time = n.age(now) / 20.0F;
+      Vec3d c = n.center();
+      Vector3f cv = view.transformPosition(new Vector3f((float)(c.x - cam.x), (float)(c.y - cam.y), (float)(c.z - cam.z)));
+      float dist = cv.length();
+      if (dist < 0.001F) {
+         return;
+      }
+
+      float maxD = far * 0.4F;
+      float scale = dist > maxD ? maxD / dist : 1.0F;
+      Vector3f cs = new Vector3f(cv).mul(scale);
+      float dS = dist * scale;
+      RenderSystem.enableDepthTest();
+      RenderSystem.depthMask(false);
+      if (!n.isBlasting(now)) {
+         float charge = n.charge(now);
+         float R = n.starRadius(now) * n.breath(now) * scale;
+         if (dS > R * 1.02F) {
+            fabisafio.cliente.Minima.textura(fabisafio.cliente.Minima.ESTRELLA, false);
+            Matrix4fStack mv = RenderSystem.getModelViewStack();
+            mv.pushMatrix();
+            mv.translate(cs.x, cs.y, cs.z);
+            mv.mul(view);
+            RenderSystem.applyModelViewMatrix();
+            try {
+               fabisafio.cliente.Minima.esferaTextura(0.0F, 0.0F, 0.0F, R, 12, time * 0.01F, 1.0F, 1.0F - 0.25F * charge, 1.0F - 0.55F * charge, fade);
+            } finally {
+               mv.popMatrix();
+               RenderSystem.applyModelViewMatrix();
+            }
+         }
+
+         fabisafio.cliente.Minima.colores(true);
+         fabisafio.cliente.Minima.disco(cs.x, cs.y, cs.z, R * 3.2F, EJE_X, EJE_Y, 1.0F, 0.62F, 0.22F, 0.55F * fade, true);
+      } else {
+         float bt = n.blastTicks(now);
+         float R = n.radius(now) * scale;
+         if (dS > R * 1.02F) {
+            fabisafio.cliente.Minima.colores(false);
+            fabisafio.cliente.Minima.esferaColor(cs.x, cs.y, cs.z, R, 12, 1.0F, 0.7F, 0.28F, 0.42F * fade);
+            float ang = n.id * 2.39996F + bt / 20.0F * 0.2F;
+            Matrix4f giro = new Matrix4f().rotateY(ang).rotateX(1.1F);
+            Vector3f e1 = view.transformDirection(giro.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F)));
+            Vector3f e2 = view.transformDirection(giro.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F)));
+            fabisafio.cliente.Minima.colores(true);
+            fabisafio.cliente.Minima.anillo(cs.x, cs.y, cs.z, e1, e2, R * 0.96F, R * 1.02F, 48, 1.0F, 0.95F, 0.82F, 0.9F * fade);
+         }
+
+         fabisafio.cliente.Minima.colores(true);
+         float glow = MathHelper.lerp(SupernovaState.smooth((bt - 60.0F) / 240.0F), R * 0.6F, Math.min(dS * 0.6F, R * 1.2F));
+         fabisafio.cliente.Minima.disco(cs.x, cs.y, cs.z, Math.max(glow, scale), EJE_X, EJE_Y, 1.0F, 0.85F, 0.55F, 0.7F * fade, true);
       }
    }
 
@@ -396,7 +510,7 @@ public class SupernovaRender {
          luces.sort((p, q) -> Float.compare(q[3], p[3]));
 
          for (float[] l : luces) {
-            if (dibujadas >= (fabisafio.cliente.Opciones.calidad >= 2 ? 6 : (fabisafio.cliente.Opciones.calidad == 1 ? 4 : 3))) {
+            if (dibujadas >= (fabisafio.cliente.Opciones.base() >= 2 ? 6 : (fabisafio.cliente.Opciones.base() == 1 ? 4 : 3))) {
                break;
             }
 
@@ -517,7 +631,7 @@ public class SupernovaRender {
    private static void drawSphere(Matrix4f m, float r, boolean inside) {
       BufferBuilder bb = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
       // la esfera de menos cuadros en calidad baja/media: se ve igual porque el detalle lo pone el shader
-      int lat = fabisafio.cliente.Opciones.calidad >= 2 ? 40 : (fabisafio.cliente.Opciones.calidad == 1 ? 32 : 24);
+      int lat = fabisafio.cliente.Opciones.base() >= 2 ? 40 : (fabisafio.cliente.Opciones.base() == 1 ? 32 : 24);
       int lon = lat * 2;
 
       for (int i = 0; i < lat; i++) {

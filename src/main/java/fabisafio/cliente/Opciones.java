@@ -14,8 +14,10 @@ public final class Opciones {
 	public static boolean ruletaHd = true;
 	/** false = no mostrar el saldo de fabitas arriba a la derecha. */
 	public static boolean verSaldo = true;
-	/** Calidad de los efectos grandes (meteoritos, agujeros negros, supernova): 0 = baja, 1 = media, 2 = alta. */
+	/** Calidad de los efectos grandes (meteoritos, agujeros negros, supernova): 0 = baja, 1 = media, 2 = alta, 3 = mínima. */
 	public static int calidad = 1;
+	/** La versión más ligera: bloques, esferas y anillos simples, sin shaders pesados ni texturas grandes. */
+	public static final int MINIMA = 3;
 	/** true = de noche se ve el cielo rosado-morado con estrellas (sin nubes); false = el cielo normal de Minecraft. */
 	public static boolean cieloMorado = true;
 	/** Aspecto del panel de las mesas: textura (Madera), letra (Rajdhani) y diseño (Cajas). */
@@ -24,6 +26,15 @@ public final class Opciones {
 	public static int mesaDiseno = 0;
 
 	private Opciones() {
+	}
+
+	public static boolean minima() {
+		return calidad == MINIMA;
+	}
+
+	/** Para los dibujos que solo conocen baja, media y alta: la mínima cuenta como baja. */
+	public static int base() {
+		return calidad == MINIMA ? 0 : calidad;
 	}
 
 	private static Path archivo() {
@@ -44,7 +55,7 @@ public final class Opciones {
 			p.load(r);
 			ruletaHd = !"simple".equals(p.getProperty("ruleta", "hd"));
 			verSaldo = !"no".equals(p.getProperty("saldo", "si"));
-			calidad = entero(p, "calidad_efectos", 1, 2);
+			calidad = entero(p, "calidad_efectos", 1, 3);
 			cieloMorado = !"normal".equals(p.getProperty("cielo", "morado"));
 			mesaTextura = entero(p, "mesa_textura", 5, 6);
 			mesaLetra = entero(p, "mesa_letra", 1, 3);

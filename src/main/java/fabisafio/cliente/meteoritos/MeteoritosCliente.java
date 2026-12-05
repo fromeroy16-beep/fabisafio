@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
 import fabisafio.cliente.CieloReducido;
+import fabisafio.cliente.Minima;
 import fabisafio.cliente.Opciones;
 import fabisafio.cliente.Sacudida;
 import fabisafio.meteoritos.MeteoritoEntity;
@@ -75,7 +76,7 @@ public final class MeteoritosCliente {
 	}
 
 	private static int calidad() {
-		return Math.max(0, Math.min(2, Opciones.calidad));
+		return Math.max(0, Math.min(2, Opciones.base()));
 	}
 
 	private static float cantidad() {
@@ -206,7 +207,7 @@ public final class MeteoritosCliente {
 	public static void tinte(DrawContext ctx) {
 		float k = Math.min(1.0F, fuerza());
 		if (k > 0.01F && MinecraftClient.getInstance().world != null) {
-			ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), Math.round(k * 0.22F * 255.0F) << 24 | 0x8C1010);
+			ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), Math.round(k * (Minima.activo() ? 0.3F : 0.22F) * 255.0F) << 24 | 0x8C1010);
 		}
 	}
 
@@ -238,6 +239,9 @@ public final class MeteoritosCliente {
 				SoundInstance s = new SonidoMeteoritos(VUELO, true, () -> m.isRemoved() ? -1.0F : 26.0F, () -> m.isRemoved() ? null : m.getPos());
 				SILBIDOS.put(m.getId(), s);
 				mc.getSoundManager().play(s);
+			}
+			if (Minima.activo()) {
+				continue;
 			}
 			float rr = RADIO * Math.max(0.4F, m.tamano());
 			float dura = MathHelper.clamp(26.0F * rr / Math.max(1.0F, (float) m.getVelocity().length() * 20.0F), 1.5F, 7.0F);
@@ -274,7 +278,7 @@ public final class MeteoritosCliente {
 		}
 		SILBIDOS.entrySet().removeIf(x -> mc.world.getEntityById(x.getKey()) == null && !mc.getSoundManager().isPlaying(x.getValue()));
 		HUMOS.removeIf(h -> h.edad() > h.dura || h.fin != 0L && (float) (System.nanoTime() - h.fin) / 1.0E9F > 3.1F);
-		IMPACTOS.removeIf(p -> p.edad() > 24.0F);
+		IMPACTOS.removeIf(p -> p.edad() > (Minima.activo() ? 3.5F : 24.0F));
 	}
 
 	// ============ dibujo ============
@@ -314,6 +318,10 @@ public final class MeteoritosCliente {
 		RenderSystem.enableDepthTest();
 		RenderSystem.depthFunc(515);
 		try {
+			if (Minima.activo()) {
+				dibujarMinima(mc, cam, c, pt, t, fuerza, lejos, flash);
+				return;
+			}
 			if (fuerza > 0.0F && mc.world.getDimension().hasSkyLight()) {
 				camY = (float) c.y;
 				boolean bajo = CieloReducido.empezar(mc);
@@ -384,6 +392,62 @@ public final class MeteoritosCliente {
 			RenderSystem.applyModelViewMatrix();
 			RenderSystem.setProjectionMatrix(proyAntes, ordenAntes);
 		}
+	}
+
+	private static final float[] MIN_CIELO_ARRIBA = {0.2F, 0.03F, 0.03F};
+	private static final float[] MIN_CIELO_ABAJO = {0.9F, 0.16F, 0.1F};
+
+	/** Calidad mínima: cielo rojo de un solo degradado, meteoritos como bloques de magma con una estela corta, impactos con un anillo y restos. */
+	private static void dibujarMinima(MinecraftClient mc, Camera cam, Vec3d c, float pt, float t, float fuerza, float lejos, float flash) {
+		RenderSystem.depthMask(false);
+		if (fuerza > 0.0F && mc.world.getDimension().hasSkyLight()) {
+			Minima.colores(false);
+			Minima.cielo(lejos * 0.3F, MIN_CIELO_ARRIBA, MIN_CIELO_ABAJO, 0.97F * fuerza);
+		}
+		for (Impacto n : IMPACTOS) {
+			n.minima(c, cam, t);
+		}
+		Set<Integer> vistos = new HashSet<>();
+		for (Entity ent : mc.world.getEntities()) {
+			if (ent instanceof MeteoritoEntity m) {
+				vistos.add(m.getId());
+				meteoritoMinima(m, c, pt, t);
+			}
+		}
+		ORIGEN.keySet().retainAll(vistos);
+		if (flash > 0.003F) {
+			Minima.plano(1.0F, 0.8F, 0.55F, Math.min(1.0F, flash) * 0.9F, 1);
+		}
+	}
+
+	/** El meteorito como un cubo de magma que gira, con seis cubos más chicos detrás. */
+	private static void meteoritoMinima(MeteoritoEntity m, Vec3d cam, float pt, float t) {
+		float tam = Math.max(0.4F, m.tamano());
+		float r = RADIO * tam;
+		float px = (float) (MathHelper.lerp(pt, m.prevX, m.getX()) - cam.x);
+		float py = (float) (MathHelper.lerp(pt, m.prevY, m.getY()) + 0.5 * r - cam.y);
+		float pz = (float) (MathHelper.lerp(pt, m.prevZ, m.getZ()) - cam.z);
+		Vec3d v = m.getVelocity();
+		if (v.lengthSquared() < 1.0E-6) {
+			v = new Vec3d(0.0, -1.0, 0.0);
+		}
+		Vector3f dir = new Vector3f((float) v.x, (float) v.y, (float) v.z).normalize();
+		float mitad = r * 0.78F;
+		float giro = t * 1.2F + m.getId();
+		float v0 = Minima.cuadroMagma(t);
+		RenderSystem.enableDepthTest();
+		RenderSystem.depthMask(true);
+		Minima.textura(Minima.MAGMA, false);
+		Minima.cubo(px, py, pz, mitad, giro, giro * 0.7F, v0, v0 + 0.25F, 1.0F, 1.0F, 1.0F, 1.0F);
+		for (int i = 0; i < 6; i++) {
+			float d = mitad * 1.9F * (i + 1);
+			float lado = mitad * (0.85F - i * 0.12F);
+			float osc = MathHelper.sin(t * 4.0F + i) * mitad * 0.12F;
+			float sombra = 1.0F - i * 0.09F;
+			Minima.cubo(px - dir.x * d + osc, py - dir.y * d, pz - dir.z * d + osc, lado, t * 2.0F + i, t + i, v0, v0 + 0.25F, sombra, sombra * 0.8F,
+				sombra * 0.7F, 1.0F);
+		}
+		RenderSystem.depthMask(false);
 	}
 
 	private static ShaderProgram usar(float modo, float t, float semilla, boolean sumar) {
@@ -654,6 +718,52 @@ public final class MeteoritosCliente {
 				usar(8.0F, t, this.semilla, true);
 				float rb = (14.0F + 46.0F * (1.0F - (float) Math.exp(-e / 0.6))) * s;
 				cartel(new Vector3f(cx, cy + rb * 0.3F, cz), rb, camara, 1.0F, 1.0F, 1.0F, bolaLuz);
+			}
+		}
+
+		/** Calidad mínima: un anillo plano que se abre por el suelo, un fogonazo y diez cubos de magma que saltan. */
+		void minima(Vec3d cam, Camera camara, float t) {
+			float e = this.edad();
+			if (e > 3.2F) {
+				return;
+			}
+			float s = Math.max(0.8F, this.escala);
+			float cx = (float) (this.centro.x - cam.x);
+			float cy = (float) (this.centro.y - cam.y);
+			float cz = (float) (this.centro.z - cam.z);
+			float k = MathHelper.clamp(e / 1.8F, 0.0F, 1.0F);
+			if (k < 1.0F) {
+				float r1 = (6.0F + 45.0F * s) * (1.0F - (float) Math.exp(-e / 0.7));
+				RenderSystem.depthMask(false);
+				Minima.colores(true);
+				Minima.anillo(cx, cy + 0.6F, cz, new Vector3f(1.0F, 0.0F, 0.0F), new Vector3f(0.0F, 0.0F, 1.0F), Math.max(0.0F, r1 - 4.0F * s), r1, 40,
+					1.0F, 0.5F, 0.14F, (1.0F - k) * 0.85F);
+			}
+			if (e < 0.45F) {
+				float rb = (10.0F + 30.0F * (1.0F - e / 0.45F)) * s;
+				Minima.colores(true);
+				Minima.disco(cx, cy + rb * 0.3F, cz, rb, new Vector3f(camara.getDiagonalPlane()), new Vector3f(camara.getVerticalPlane()), 1.0F, 0.75F, 0.35F,
+					0.9F * (1.0F - e / 0.45F), true);
+			}
+			if (e < 2.6F) {
+				float v0 = Minima.cuadroMagma(t);
+				RenderSystem.enableDepthTest();
+				RenderSystem.depthMask(true);
+				Minima.textura(Minima.MAGMA, false);
+				float vida = 1.0F - suave((e - 2.0F) / 0.6F);
+				for (int i = 0; i < 10; i++) {
+					float h1 = frac(i * 0.618034F + this.semilla * 0.1F);
+					float h2 = frac(i * 0.7548776F + 0.3F + this.semilla * 0.05F);
+					float ang = i * 0.628F + this.semilla;
+					float hv = (7.0F + 9.0F * h1) * s;
+					float vy = (14.0F + 12.0F * h2) * s;
+					float lado = (0.7F + 0.5F * h1) * s;
+					float x = cx + MathHelper.cos(ang) * hv * e;
+					float z = cz + MathHelper.sin(ang) * hv * e;
+					float y = Math.max(cy + lado, cy + 1.0F + vy * e - 14.0F * e * e);
+					Minima.cubo(x, y, z, lado, e * 5.0F + i, e * 4.0F, v0, v0 + 0.25F, 1.0F, 1.0F, 1.0F, vida);
+				}
+				RenderSystem.depthMask(false);
 			}
 		}
 

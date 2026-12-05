@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
 import fabisafio.agujero.AgujeroNet;
+import fabisafio.cliente.Minima;
 import fabisafio.cliente.Opciones;
 import fabisafio.cliente.baile.FiltroPantalla;
 import java.util.ArrayList;
@@ -88,6 +89,18 @@ public final class AgujeroCliente {
 		if (mc.world == null) {
 			return;
 		}
+		if (Minima.activo()) {
+			// versión mínima: sin cielo horneado, sin lente ni filtro de pantalla; solo un disco negro con su aro y su disco de gas
+			avanzar(true);
+			FILTRO.cerrar();
+			CieloBake.liberar();
+			if (copia != null) {
+				copia.delete();
+				copia = null;
+			}
+			dibujarMinima(e, mc);
+			return;
+		}
 		boolean overworld = overworld(mc);
 		boolean listo = true;
 		if (activo && overworld) {
@@ -126,6 +139,87 @@ public final class AgujeroCliente {
 				}
 			}
 			dibujarAgujeros(e, mc);
+		}
+	}
+
+	/** Calidad mínima: un disco negro, un aro fino de luz y un disco de gas que gira. Casi no cuesta nada. */
+	private static void dibujarMinima(WorldRenderContext e, MinecraftClient mc) {
+		if (mc.world == null || AGUJEROS.isEmpty()) {
+			return;
+		}
+		Camera camara = e.camera();
+		Vec3d ojo = camara.getPos();
+		String dimension = mc.world.getRegistryKey().getValue().toString();
+		Vector3f der = new Vector3f(camara.getDiagonalPlane());
+		Vector3f arr = new Vector3f(camara.getVerticalPlane());
+		Matrix4f vista = new Matrix4f()
+			.rotateX(camara.getPitch() * (float) (Math.PI / 180.0))
+			.rotateY((camara.getYaw() + 180.0F) * (float) (Math.PI / 180.0));
+		float maxD = mc.options.getClampedViewDistance() * 16.0F * 4.0F * 0.4F;
+		float t = (float) (System.nanoTime() / 1.0E9 % 3600.0);
+		Matrix4f proyeccionAntes = new Matrix4f(RenderSystem.getProjectionMatrix());
+		VertexSorter ordenAntes = RenderSystem.getVertexSorting();
+		Matrix4fStack mv = RenderSystem.getModelViewStack();
+		mc.getFramebuffer().beginWrite(true);
+		RenderSystem.setProjectionMatrix(new Matrix4f(e.projectionMatrix()), VertexSorter.BY_DISTANCE);
+		mv.pushMatrix();
+		mv.identity();
+		mv.mul(vista);
+		RenderSystem.applyModelViewMatrix();
+		RenderSystem.enableDepthTest();
+		RenderSystem.depthFunc(515);
+		try {
+			for (AgujeroNet.Agujero agujero : AGUJEROS) {
+				if (!agujero.dimension().equals(dimension)) {
+					continue;
+				}
+				Vec3d a = agujero.pos().subtract(ojo);
+				double dist = a.length();
+				float k = dist > maxD ? (float) (maxD / dist) : 1.0F;
+				float cx = (float) a.x * k;
+				float cy = (float) a.y * k;
+				float cz = (float) a.z * k;
+				float r = (float) agujero.radio() * k;
+				// el disco negro (tapa lo que hay detrás, incluido el lado lejano del disco de gas)
+				RenderSystem.depthMask(true);
+				Minima.colores(false);
+				Minima.disco(cx, cy, cz, r * 1.02F, der, arr, 0.0F, 0.0F, 0.0F, 1.0F, false);
+				RenderSystem.depthMask(false);
+				// el disco de gas: casi horizontal, gira despacio y brilla más en unos tramos que en otros
+				Minima.colores(true);
+				Matrix4f plano = new Matrix4f().rotateY(t * 0.12F).rotateX(0.2F);
+				Vector3f e1 = plano.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F));
+				Vector3f e2 = plano.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
+				float r0 = r * 1.25F;
+				float r1 = r * 3.1F;
+				BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+				int pasos = 48;
+				for (int i = 0; i < pasos; i++) {
+					float t0 = (float) (Math.PI * 2) * i / pasos;
+					float t1 = (float) (Math.PI * 2) * (i + 1) / pasos;
+					float l0 = 0.65F + 0.35F * MathHelper.sin(3.0F * t0 - t * 1.5F);
+					float l1 = 0.65F + 0.35F * MathHelper.sin(3.0F * t1 - t * 1.5F);
+					float c0 = MathHelper.cos(t0);
+					float s0 = MathHelper.sin(t0);
+					float c1 = MathHelper.cos(t1);
+					float s1 = MathHelper.sin(t1);
+					b.vertex(cx + (e1.x * c0 + e2.x * s0) * r0, cy + (e1.y * c0 + e2.y * s0) * r0, cz + (e1.z * c0 + e2.z * s0) * r0).color(1.0F * l0, 0.82F * l0, 0.45F * l0, 0.9F);
+					b.vertex(cx + (e1.x * c0 + e2.x * s0) * r1, cy + (e1.y * c0 + e2.y * s0) * r1, cz + (e1.z * c0 + e2.z * s0) * r1).color(0.75F * l0, 0.28F * l0, 0.06F * l0, 0.0F);
+					b.vertex(cx + (e1.x * c1 + e2.x * s1) * r1, cy + (e1.y * c1 + e2.y * s1) * r1, cz + (e1.z * c1 + e2.z * s1) * r1).color(0.75F * l1, 0.28F * l1, 0.06F * l1, 0.0F);
+					b.vertex(cx + (e1.x * c1 + e2.x * s1) * r0, cy + (e1.y * c1 + e2.y * s1) * r0, cz + (e1.z * c1 + e2.z * s1) * r0).color(1.0F * l1, 0.82F * l1, 0.45F * l1, 0.9F);
+				}
+				BufferRenderer.drawWithGlobalProgram(b.end());
+				// el aro fino de luz alrededor, siempre mirando a la cámara
+				Minima.anillo(cx, cy, cz, der, arr, r * 1.02F, r * 1.1F, 40, 1.0F, 0.9F, 0.7F, 0.95F);
+			}
+		} finally {
+			RenderSystem.enableCull();
+			RenderSystem.depthMask(true);
+			RenderSystem.defaultBlendFunc();
+			RenderSystem.disableBlend();
+			mv.popMatrix();
+			RenderSystem.applyModelViewMatrix();
+			RenderSystem.setProjectionMatrix(proyeccionAntes, ordenAntes);
 		}
 	}
 
@@ -172,7 +266,7 @@ public final class AgujeroCliente {
 		sh.getUniformOrDefault("Tiempo").set((float) (System.nanoTime() / 1.0E9 % 3600.0));
 		sh.getUniformOrDefault("MezclaCielo").set(cielo ? nivel : 0.0F);
 		sh.getUniformOrDefault("Gris").set(0.0F);
-		sh.getUniformOrDefault("Calidad").set((float) Opciones.calidad);
+		sh.getUniformOrDefault("Calidad").set((float) Opciones.base());
 		sh.getUniformOrDefault("VistaMundo").set(vistaMundo);
 		sh.addSampler("Escena", copiarEscena(mc));
 		sh.addSampler("EscenaProf", copia.getDepthAttachment());
