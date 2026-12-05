@@ -23,6 +23,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import fabisafio.bunker.MomentoBunker;
 
 /**
  * El Momento Peñis en el servidor: la secuencia (ruleta → animación → cielo rojo → anuncio), el contador y los momentos.
@@ -37,6 +38,8 @@ public final class MomentoPenis {
 	public static final int TICKS_CIELO = 337;
 	/** Contador por defecto de los momentos con contador (prototipo: gas.contador y bunker.contador). */
 	public static final int CONTADOR_DEFECTO = 300;
+	/** Cuánto dura la puerta cerrada (prototipo: bunker.cerrado, 150 s). */
+	private static final long TICKS_CERRADA = 150L * 20L;
 	private static final float DANO_GAS = 2.0F;
 	private static final int CAPA_ARRIBA = 250;
 	private static final int CAPA_ABAJO = 0;
@@ -197,6 +200,11 @@ public final class MomentoPenis {
 			if (m != null && m.reloj()) {
 				peligroEn.put(id, hasta >= 0L ? hasta : tick);
 				fin.remove(id);
+				if (Momentos.delBunker(id)) {
+					// el búnker: la puerta se abre ya, se cierra al acabar el contador y el momento termina tras el tiempo cerrada
+					MomentoBunker.empezar(server, id, segundos);
+					fin.put(id, (hasta >= 0L ? hasta : tick) + TICKS_CERRADA);
+				}
 			} else if (Momentos.esMaldicion(id)) {
 				fin.remove(id);
 			} else {
@@ -225,6 +233,9 @@ public final class MomentoPenis {
 	}
 
 	private static void quitar(MinecraftServer server, String id) {
+		if (Momentos.delBunker(id)) {
+			MomentoBunker.terminar(server, id);
+		}
 		activos.remove(id);
 		fin.remove(id);
 		peligroEn.remove(id);
@@ -249,6 +260,11 @@ public final class MomentoPenis {
 	public static void terminar(MinecraftServer server) {
 		if (desde < 0L && activos.isEmpty()) {
 			return;
+		}
+		for (String id : activos) {
+			if (Momentos.delBunker(id)) {
+				MomentoBunker.terminar(server, id);
+			}
 		}
 		desde = -1L;
 		musicaDesde = -1L;

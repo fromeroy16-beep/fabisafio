@@ -78,7 +78,7 @@ public final class Momentos {
 			"¡Peñis maldijo las puertas! El primer jugador que abra una puerta morirá." + SIGUE, false, true),
 		new Momento(BUNKER_RAYO, "Rayo mortal y búnker",
 			"¡Peñis nos está observando y quiere lanzar un rayo mortal! Chamo construyó un Búnker para salvarnos. Todos deben estar DENTRO antes que termine el contador o recibirán daño hasta morir. Diríjanse a {búnker}.",
-			true, false),
+			true, true),
 		new Momento(BUNKER_AGUJEROS, "Agujeros negros",
 			"¡No puede ser! ¡Peñis comprimió más de 700 millones de toneladas de Materia Roja y creó Agujeros Negros! Debemos llegar al Búnker de Chamo antes que termine el contador para evitar ser absorbidos. Quien no esté dentro al finalizar el tiempo recibirá daño hasta morir. Diríjanse a {búnker}.",
 			true, false),

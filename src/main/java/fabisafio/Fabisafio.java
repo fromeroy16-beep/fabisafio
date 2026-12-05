@@ -60,6 +60,8 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.corazones.Corazones.registrar();
 		fabisafio.totem.Totems.registrar();
 		fabisafio.bunker.PuertaBunker.registrar();
+		fabisafio.bunker.Bunkers.registrar();
+		fabisafio.bunker.MomentoBunker.registrar();
 		fabisafio.economia.Economia.registrar();
 		fabisafio.aldeano.Aldeano.registrar();
 		fabisafio.pool.Pool.registrar();
@@ -433,6 +435,13 @@ public class Fabisafio implements ModInitializer {
 			}
 			if (texto != null) {
 				texto = texto.replace("{bloque}", nombreBloque).replace("{palabra}", palabra);
+				boolean conBunker = false;
+				for (String id : momentos) {
+					conBunker |= fabisafio.momento.Momentos.delBunker(id);
+				}
+				if (conBunker && destino == null) {
+					texto = texto.replace("{búnker}", fabisafio.bunker.MomentoBunker.preparar(jugador));
+				}
 			}
 			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
 				texto = null;
