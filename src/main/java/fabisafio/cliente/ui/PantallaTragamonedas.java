@@ -1,5 +1,6 @@
 package fabisafio.cliente.ui;
 
+import fabisafio.economia.Tragamonedas;
 import fabisafio.economia.casino.ConfigTragamonedas;
 import fabisafio.red.CasinoGuardarC2S;
 import fabisafio.red.CasinoPedirC2S;
@@ -36,8 +37,12 @@ public class PantallaTragamonedas extends PantallaEditor {
 		}
 		MinecraftClient mc = MinecraftClient.getInstance();
 		if (mc.currentScreen instanceof PantallaTragamonedas p) {
+			boolean mismo = p.cfg.nivel == c.nivel;
 			p.poner(c);
-			p.avisar("Guardado");
+			p.scroll = 0;
+			if (mismo) {
+				p.avisar("Guardado");
+			}
 		} else if (mc.currentScreen instanceof PantallaEditor e && !(e instanceof PantallaTragamonedas)) {
 			// editando un premio u objeto: no se pisa el trabajo en curso
 			return;
@@ -47,8 +52,13 @@ public class PantallaTragamonedas extends PantallaEditor {
 	}
 
 	public static void pedir() {
+		pedir(0);
+	}
+
+	/** Pide la tabla de una tragamonedas: 0 clásica, 1 Aurorita, 2 Negra. */
+	public static void pedir(int nivel) {
 		if (ClientPlayNetworking.canSend(CasinoPedirC2S.ID)) {
-			ClientPlayNetworking.send(new CasinoPedirC2S());
+			ClientPlayNetworking.send(new CasinoPedirC2S(nivel));
 		}
 	}
 
@@ -77,8 +87,22 @@ public class PantallaTragamonedas extends PantallaEditor {
 
 	@Override
 	protected void dibujar(DrawContext c, int mx, int my, float d) {
-		cabecera(c, "TRAGAMONEDAS", "Qué cobra y qué da cada símbolo cuando se repite");
+		cabecera(c, "TRAGAMONEDAS", "Qué cobra y qué da cada símbolo");
 		boolean cambios = modificado();
+		// cada tragamonedas (clásica, Aurorita y Negra) tiene su propia tabla
+		for (int i = 0; i < Tragamonedas.NOMBRES.length; i++) {
+			int nivel = i;
+			chip(c, mx, my, ox + ancho - 192 - 8 - (3 - i) * 66, oy + 8, 62, 19, Tragamonedas.NOMBRES[i], cfg.nivel == i, Ui.ORO, false, () -> {
+				if (nivel == cfg.nivel) {
+					return;
+				}
+				if (modificado()) {
+					avisar("Guarda antes de cambiar");
+				} else {
+					pedir(nivel);
+				}
+			});
+		}
 		principal(c, mx, my, ox + ancho - 192, oy + 8, 92, 19, cambios ? "Guardar" : "Guardado", 0xF2B83A, cambios, this::guardar);
 		boton(c, mx, my, ox + ancho - 92, oy + 8, 76, 19, "Cerrar", false, this::close);
 		for (int i = 0; i < PESTANAS.length; i++) {

@@ -31,11 +31,12 @@ public final class Economia {
 		Fabitas.registrar();
 		Cajero.registrar();
 		Tragamonedas.registrar();
+		fabisafio.economia.epica.Epica.registrar();
 		fabisafio.economia.mesa.Mesa.registrar();
 		fabisafio.economia.mesa.Apuestas.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.ApuestasPedirC2S.ID, (m, ctx) -> apuestasEnviar(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.ApuestasGuardarC2S.ID, (m, ctx) -> apuestasGuardar(ctx.player(), m.json()));
-		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoPedirC2S.ID, (m, ctx) -> casinoEnviar(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoPedirC2S.ID, (m, ctx) -> casinoEnviar(ctx.player(), m.nivel()));
 		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoGuardarC2S.ID, (m, ctx) -> casinoGuardar(ctx.player(), m.json()));
 		ServerPlayNetworking.registerGlobalReceiver(CajeroRed.AccionC2S.ID, (m, ctx) -> CajeroServidor.accion(ctx.player(), m));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Cuenta.enviar(handler.player));
@@ -44,9 +45,9 @@ public final class Economia {
 	}
 
 	/** La configuración del tragamonedas solo sale hacia operadores con el panel. */
-	private static void casinoEnviar(ServerPlayerEntity p) {
+	private static void casinoEnviar(ServerPlayerEntity p, int nivel) {
 		if (p.hasPermissionLevel(2) && ServerPlayNetworking.canSend(p, fabisafio.red.CasinoDatosS2C.ID)) {
-			ServerPlayNetworking.send(p, new fabisafio.red.CasinoDatosS2C(fabisafio.economia.casino.ArchivoCasino.get().aJsonCompacto()));
+			ServerPlayNetworking.send(p, new fabisafio.red.CasinoDatosS2C(fabisafio.economia.casino.ArchivoCasino.get(nivel).aJsonCompacto()));
 		}
 	}
 
@@ -75,7 +76,7 @@ public final class Economia {
 		fabisafio.economia.casino.ConfigTragamonedas c = fabisafio.economia.casino.ConfigTragamonedas.desdeJson(json);
 		if (c != null) {
 			fabisafio.economia.casino.ArchivoCasino.guardar(c);
-			casinoEnviar(p);
+			casinoEnviar(p, c.nivel);
 		}
 	}
 

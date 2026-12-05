@@ -25,6 +25,8 @@ public final class ConfigTragamonedas {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Gson GSON_COMPACTO = new Gson();
 
+	/** Qué tragamonedas es: 0 clásica, 1 Aurorita, 2 Negra. Cada una tiene su archivo y su tabla. */
+	public int nivel;
 	/** 0 si el archivo es del formato anterior (con lista de premios). */
 	public int version;
 	/** Fabitas que cuesta cada tirada. */
@@ -95,6 +97,17 @@ public final class ConfigTragamonedas {
 	}
 
 	public static ConfigTragamonedas porDefecto() {
+		return porDefecto(0);
+	}
+
+	/** La tabla de cada tragamonedas: las de nivel cobran mucho más y dan monedas grandes y objetos raros. */
+	public static ConfigTragamonedas porDefecto(int nivel) {
+		if (nivel == 1) {
+			return aurorita();
+		}
+		if (nivel == 2) {
+			return negra();
+		}
 		ConfigTragamonedas c = new ConfigTragamonedas();
 		c.version = VERSION;
 		c.cobro = 5L;
@@ -105,6 +118,36 @@ public final class ConfigTragamonedas {
 		c.simbolos.add(s("fabisafio:fabita_1", 22, 1, 8));
 		c.simbolos.add(s("fabisafio:fabita_10", 9, 1, 5));
 		c.simbolos.add(s("fabisafio:fabita_100", 3, 0, 2));
+		return c;
+	}
+
+	private static ConfigTragamonedas aurorita() {
+		ConfigTragamonedas c = new ConfigTragamonedas();
+		c.version = VERSION;
+		c.nivel = 1;
+		c.cobro = 500L;
+		c.simbolos.add(new Simbolo("fabisafio:fabita_100", 28, 4, 6, 18, 30));
+		c.simbolos.add(new Simbolo("fabisafio:fabita_10", 28, 40, 60, 200, 300));
+		c.simbolos.add(new Simbolo("minecraft:diamond", 10, 2, 4, 8, 12));
+		c.simbolos.add(new Simbolo("fabisafio:aurorita", 14, 3, 5, 10, 20));
+		c.simbolos.add(new Simbolo("minecraft:netherite_scrap", 10, 1, 2, 4, 6));
+		c.simbolos.add(new Simbolo("minecraft:netherite_ingot", 10, 0, 1, 2, 4));
+		return c;
+	}
+
+	private static ConfigTragamonedas negra() {
+		ConfigTragamonedas c = new ConfigTragamonedas();
+		c.version = VERSION;
+		c.nivel = 2;
+		c.cobro = 1000L;
+		c.simbolos.add(new Simbolo("fabisafio:fabita_100", 28, 8, 12, 40, 64));
+		c.simbolos.add(new Simbolo("fabisafio:fabita_10", 26, 80, 130, 400, 650));
+		c.simbolos.add(new Simbolo("minecraft:diamond_block", 8, 1, 2, 4, 8));
+		c.simbolos.add(new Simbolo("fabisafio:aurorita_block", 8, 1, 2, 3, 6));
+		c.simbolos.add(new Simbolo("minecraft:netherite_ingot", 12, 2, 3, 6, 10));
+		c.simbolos.add(new Simbolo("minecraft:enchanted_golden_apple", 8, 0, 1, 2, 4));
+		c.simbolos.add(new Simbolo("minecraft:nether_star", 6, 0, 0, 1, 2));
+		c.simbolos.add(new Simbolo("minecraft:beacon", 4, 0, 0, 1, 1));
 		return c;
 	}
 
@@ -166,8 +209,9 @@ public final class ConfigTragamonedas {
 	 * Un archivo del formato anterior (con lista de premios) se reemplaza por la tabla por defecto: ArchivoCasino deja antes una copia.
 	 */
 	public static ConfigTragamonedas sanear(ConfigTragamonedas c) {
+		c.nivel = Math.max(0, Math.min(2, c.nivel));
 		if (c.version < VERSION) {
-			return porDefecto();
+			return porDefecto(c.nivel);
 		}
 		List<Simbolo> sim = new ArrayList<>();
 		if (c.simbolos != null) {
@@ -184,7 +228,7 @@ public final class ConfigTragamonedas {
 			}
 		}
 		if (sim.isEmpty()) {
-			sim = porDefecto().simbolos;
+			sim = porDefecto(c.nivel).simbolos;
 		}
 		c.simbolos = sim;
 		c.cobro = Math.max(1L, Math.min(MAX_COBRO, c.cobro));

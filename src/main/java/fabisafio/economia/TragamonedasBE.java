@@ -53,6 +53,11 @@ public class TragamonedasBE extends BlockEntity {
 		}
 	}
 
+	/** 0 clásica, 1 Aurorita, 2 Negra (la decide el bloque). */
+	public int nivel() {
+		return getCachedState().getBlock() instanceof TragamonedasBloque b ? b.nivel : 0;
+	}
+
 	public int ticksTotales() {
 		return RETRASO + Math.max(duracion[0], Math.max(duracion[1], duracion[2])) + 4;
 	}

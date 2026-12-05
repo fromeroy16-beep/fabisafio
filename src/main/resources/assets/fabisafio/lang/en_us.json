@@ -58,5 +58,8 @@
   "subtitles.fabisafio.supernova.idle": "The star hums",
   "subtitles.fabisafio.supernova.colapso": "The star collapses",
   "subtitles.fabisafio.supernova.blast": "Supernova!",
-  "subtitles.fabisafio.supernova.wave": "The shockwave approaches"
+  "subtitles.fabisafio.supernova.wave": "The shockwave approaches",
+  "block.fabisafio.tragamonedas_aurorita": "Aurorita Slot Machine",
+  "block.fabisafio.tragamonedas_negra": "Black Slot Machine",
+  "block.fabisafio.taquilla": "Ticket Booth"
 }

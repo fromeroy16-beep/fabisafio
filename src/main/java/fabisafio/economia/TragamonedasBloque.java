@@ -30,12 +30,16 @@ import net.minecraft.world.WorldAccess;
 import org.jetbrains.annotations.Nullable;
 
 public class TragamonedasBloque extends BlockWithEntity {
-	public static final MapCodec<TragamonedasBloque> CODEC = createCodec(TragamonedasBloque::new);
+	public static final MapCodec<TragamonedasBloque> CODEC = createCodec(s -> new TragamonedasBloque(s, 0));
 	public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 	public static final EnumProperty<ParteTragamonedas> PARTE = EnumProperty.of("part", ParteTragamonedas.class);
 
-	public TragamonedasBloque(Settings s) {
+	/** 0 clásica, 1 Aurorita, 2 Negra: decide la tabla de premios y si pide pase de la zona épica. */
+	public final int nivel;
+
+	public TragamonedasBloque(Settings s, int nivel) {
 		super(s);
+		this.nivel = nivel;
 		setDefaultState(stateManager.getDefaultState().with(FACING, Direction.NORTH).with(PARTE, ParteTragamonedas.LOWER));
 	}
 

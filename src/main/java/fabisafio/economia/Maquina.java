@@ -3,6 +3,7 @@ package fabisafio.economia;
 import fabisafio.Fabisafio;
 import fabisafio.economia.casino.ArchivoCasino;
 import fabisafio.economia.casino.ConfigTragamonedas;
+import fabisafio.economia.epica.Epica;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -44,7 +45,11 @@ public final class Maquina {
 		if (be.ocupada(level)) {
 			return;
 		}
-		ConfigTragamonedas cfg = ArchivoCasino.get();
+		if (be.nivel() > 0 && !Epica.tienePase(jugador)) {
+			jugador.sendMessage(Text.literal("Necesitas un pase épico").formatted(Formatting.RED), true);
+			return;
+		}
+		ConfigTragamonedas cfg = ArchivoCasino.get(be.nivel());
 		// con una moneda en la mano se paga con monedas; si no, con el saldo
 		boolean fisico = Pago.monedaEnMano(jugador);
 		long tiene = fisico ? Pago.enInventario(jugador) : Cuenta.saldo(jugador);
@@ -114,7 +119,7 @@ public final class Maquina {
 		}
 		if (!be.iniciado) {
 			be.iniciado = true;
-			ponerCaras(be, ArchivoCasino.get());
+			ponerCaras(be, ArchivoCasino.get(be.nivel()));
 			be.sincronizar();
 		}
 		if (be.sonidoGiroPendiente && nivel.getTime() >= be.inicio + TragamonedasBE.RETRASO) {
@@ -132,7 +137,7 @@ public final class Maquina {
 		String a = be.caras[be.resultado[0]];
 		String b = be.caras[be.resultado[1]];
 		String c = be.caras[be.resultado[2]];
-		ConfigTragamonedas.Resultado r = ArchivoCasino.get().resultadoPara(a, b, c);
+		ConfigTragamonedas.Resultado r = ArchivoCasino.get(be.nivel()).resultadoPara(a, b, c);
 		if (r != null) {
 			repartir(level, estado, be, r);
 		}
@@ -191,7 +196,7 @@ public final class Maquina {
 			cae = cantidad + " × " + r.simbolo().item;
 		}
 		String linea = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + " | " + nombre
-			+ " | " + (be.pagoFisico ? "monedas" : "saldo")
+			+ " | " + Tragamonedas.NOMBRES[Math.min(2, be.nivel())] + " | " + (be.pagoFisico ? "monedas" : "saldo")
 			+ " | " + r.iguales() + " iguales de " + r.simbolo().item
 			+ " | " + cae + System.lineSeparator();
 		Path ruta = FabricLoader.getInstance().getConfigDir().resolve("fabisafio_tragamonedas.log");

@@ -62,6 +62,8 @@ public class FabisafioCliente implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(Pilar.BLOQUE, RenderLayer.getCutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Cajero.BLOQUE, RenderLayer.getCutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Tragamonedas.BLOQUE, RenderLayer.getCutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Tragamonedas.AURORITA, RenderLayer.getCutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.economia.Tragamonedas.NEGRA, RenderLayer.getCutout());
 		for (fabisafio.economia.mesa.MesaBloque mesa : fabisafio.economia.mesa.Mesa.BLOQUES.values()) {
 			BlockRenderLayerMap.INSTANCE.putBlock(mesa, RenderLayer.getCutout());
 		}

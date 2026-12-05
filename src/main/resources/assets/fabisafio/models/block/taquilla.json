@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+  "top": "fabisafio:block/taquilla_top",
+  "front": "fabisafio:block/taquilla_front",
+  "side": "fabisafio:block/taquilla_side",
+  "particle": "fabisafio:block/taquilla_side"
+ }
+}
