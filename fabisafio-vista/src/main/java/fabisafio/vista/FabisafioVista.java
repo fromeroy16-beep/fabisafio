@@ -35,6 +35,7 @@ public class FabisafioVista implements ModInitializer {
 		Aurorita.registrar();
 		Corazones.registrar();
 		fabisafio.totem.Totems.registrar();
+		fabisafio.bunker.PuertaBunker.registrar();
 		CajeroRed.registrarTipos();
 		Fabitas.registrar();
 		Cajero.registrar();
