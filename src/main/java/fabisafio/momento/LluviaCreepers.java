@@ -42,7 +42,7 @@ final class LluviaCreepers {
 
 	private static final List<Tipo> FABISAFIO = List.of(new Tipo("nuclear_creeper", 60), new Tipo("root_creeper", 24),
 		new Tipo("pastel_creeper", 0), new Tipo("matrioska_creeper", 30), new Tipo("resorte_creeper", 30), new Tipo("dron_creeper", 0),
-		new Tipo("telarana_creeper", 30), new Tipo("racimo_creeper", 30));
+		new Tipo("telarana_creeper", 30), new Tipo("racimo_creeper", 30), new Tipo("metal_creeper", 30));
 	private static final String MOD = "fabisafio_creepers";
 
 	private static final Map<UUID, Long> proximoElectrico = new HashMap<>();

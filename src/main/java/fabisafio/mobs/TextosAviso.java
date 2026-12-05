@@ -40,6 +40,8 @@ public final class TextosAviso {
 			"Al explotar te atrapa en telarañas: no podrás moverte hasta pulsar ESPACIO 10 veces.");
 		mob("fabisafio_creepers:racimo_creeper", "Creeper Racimo", false,
 			"Explota en una lluvia de mini explosiones por la zona, avisando en el suelo antes de cada una. Solo rompe bloques ligeros.");
+		mob("fabisafio_creepers:metal_creeper", "Creeper Metálico", false,
+			"Un creeper de metal. Al explotar apaga tu armadura unos segundos, así que el siguiente golpe te llega sin protección, y te frena un momento.");
 		// criaturas
 		mob("fabisafio_criaturas:saltarina", "Araña Saltarina", true, "Prepara el salto medio segundo y se lanza rasante hacia ti.");
 		mob("fabisafio_criaturas:escorpion", "Escorpión", false, "Te ataca con rápidos picotazos.");

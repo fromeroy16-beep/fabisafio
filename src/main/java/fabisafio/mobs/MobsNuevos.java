@@ -66,7 +66,21 @@ public final class MobsNuevos extends PersistentState {
 						}
 					}
 					if (!ids.isEmpty()) {
-						g.add(new Grupo(nombre(mod.getMetadata().getName()), List.copyOf(ids)));
+						// varios mods con el mismo nombre (p. ej. los creepers) van juntos en una sola página del panel
+						String nombre = nombre(mod.getMetadata().getName());
+						boolean unido = false;
+						for (int k = 0; k < g.size(); k++) {
+							if (g.get(k).nombre().equals(nombre)) {
+								List<String> juntos = new ArrayList<>(g.get(k).ids());
+								juntos.addAll(ids);
+								g.set(k, new Grupo(nombre, List.copyOf(juntos)));
+								unido = true;
+								break;
+							}
+						}
+						if (!unido) {
+							g.add(new Grupo(nombre, List.copyOf(ids)));
+						}
 					}
 				} catch (Exception ignorado) {
 					// metadata rara: se ignora ese mod

@@ -29,6 +29,7 @@
     "UsarTotemAccess",
     "AngelesMuerteMixin",
     "ServerEntityManagerMixin",
-    "TotemAvisoMixin"
+    "TotemAvisoMixin",
+    "EnchantmentHelperMixin"
   ]
 }
