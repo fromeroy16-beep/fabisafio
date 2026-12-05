@@ -86,7 +86,7 @@ public final class MomentoBunker {
 		cerrada = false;
 		ponerPuerta(server, true);
 		if (METEORITOS.equals(id)) {
-			fabisafio.meteoritos.Meteoritos.empezarLluvia(server);
+			fabisafio.meteoritos.Meteoritos.empezar(server);
 		}
 	}
 
