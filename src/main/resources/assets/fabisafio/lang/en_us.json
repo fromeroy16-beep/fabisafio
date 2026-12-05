@@ -52,5 +52,10 @@
   "block.fabisafio.ladrillo_bunker": "Bunker Brick",
   "block.fabisafio.escalera_bunker": "Bunker Stairs",
   "block.fabisafio.piso_bunker": "Bunker Floor",
-  "block.fabisafio.peligro_bunker": "Bunker Hazard Block"
+  "block.fabisafio.peligro_bunker": "Bunker Hazard Block",
+  "entity.fabisafio.supernova": "Supernova",
+  "subtitles.fabisafio.supernova.idle": "The star hums",
+  "subtitles.fabisafio.supernova.colapso": "The star collapses",
+  "subtitles.fabisafio.supernova.blast": "Supernova!",
+  "subtitles.fabisafio.supernova.wave": "The shockwave approaches"
 }

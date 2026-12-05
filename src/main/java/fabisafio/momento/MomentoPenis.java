@@ -344,6 +344,7 @@ public final class MomentoPenis {
 		}
 		ServerPlayNetworking.send(p, momentos());
 		fabisafio.meteoritos.Meteoritos.alEntrar(p);
+		fabisafio.supernova.Supernova.alEntrar(p);
 		if (sinMusica) {
 			ServerPlayNetworking.send(p, new PenisS2C("silencio", 0));
 		}

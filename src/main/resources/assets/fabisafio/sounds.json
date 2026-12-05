@@ -200,5 +200,41 @@
         "stream": true
       }
     ]
+  },
+  "supernova.idle_hum": {
+    "subtitle": "subtitles.fabisafio.supernova.idle",
+    "sounds": [
+      {
+        "name": "fabisafio:supernova/idle_hum",
+        "stream": true
+      }
+    ]
+  },
+  "supernova.colapso": {
+    "subtitle": "subtitles.fabisafio.supernova.colapso",
+    "sounds": [
+      {
+        "name": "fabisafio:supernova/colapso",
+        "stream": true
+      }
+    ]
+  },
+  "supernova.wave": {
+    "subtitle": "subtitles.fabisafio.supernova.wave",
+    "sounds": [
+      {
+        "name": "fabisafio:supernova/wave",
+        "stream": true
+      }
+    ]
+  },
+  "supernova.music": {
+    "subtitle": "subtitles.fabisafio.supernova.blast",
+    "sounds": [
+      {
+        "name": "fabisafio:supernova/music",
+        "stream": true
+      }
+    ]
   }
 }

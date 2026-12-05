@@ -32,6 +32,7 @@ public final class MomentoBunker {
 	public static final String RAYO = "bunker_rayo";
 	public static final String AGUJEROS = "bunker_agujeros";
 	public static final String METEORITOS = "bunker_meteoritos";
+	public static final String SUPERNOVA = "bunker_supernova";
 
 	@Nullable
 	private static Bunkers.Bunker bunker;
@@ -87,6 +88,8 @@ public final class MomentoBunker {
 		ponerPuerta(server, true);
 		if (METEORITOS.equals(id)) {
 			fabisafio.meteoritos.Meteoritos.empezar(server);
+		} else if (SUPERNOVA.equals(id)) {
+			fabisafio.supernova.Supernova.empezarMomento(server, bunker, segundos);
 		}
 	}
 
@@ -98,6 +101,8 @@ public final class MomentoBunker {
 		ponerPuerta(server, true);
 		if (METEORITOS.equals(id)) {
 			fabisafio.meteoritos.Meteoritos.terminar(server);
+		} else if (SUPERNOVA.equals(id)) {
+			fabisafio.supernova.Supernova.terminarMomento(server);
 		}
 		bunkerFinal = bunker;
 		puertaFinal = puerta;
@@ -156,13 +161,19 @@ public final class MomentoBunker {
 				}
 			}
 			case METEORITOS -> p.damage(Danos.letal(p, "meteoritos", " murió por la Lluvia de Meteoritos de Peñis"), DANO);
+			case SUPERNOVA -> p.damage(Danos.letal(p, "supernova", " fue consumido por la Supernova de Peñis"), DANO);
 			default -> p.damage(Danos.letal(p, "agujero", " fue absorbido por los Agujeros Negros de Peñis"), DANO);
 		}
 	}
 
 	private static boolean dentro(ServerPlayerEntity p) {
-		return Bunkers.interiorDe(p.getServerWorld(), p.getBlockPos()) != null
-			|| Bunkers.interiorDe(p.getServerWorld(), BlockPos.ofFloored(p.getEyePos())) != null;
+		return dentro((net.minecraft.entity.LivingEntity) p);
+	}
+
+	/** Si está dentro del búnker (el aire de dentro): la supernova y compañía no le hacen nada. */
+	public static boolean dentro(net.minecraft.entity.LivingEntity e) {
+		return e.getWorld() instanceof ServerWorld nivel && (Bunkers.interiorDe(nivel, e.getBlockPos()) != null
+			|| Bunkers.interiorDe(nivel, BlockPos.ofFloored(e.getEyePos())) != null);
 	}
 
 	/** Rayo solo de adorno (sin fuego ni daño de rayo) cerca de quien está fuera. */

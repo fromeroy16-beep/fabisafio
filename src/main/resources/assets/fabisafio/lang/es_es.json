@@ -52,5 +52,10 @@
   "block.fabisafio.ladrillo_bunker": "Ladrillo de Búnker",
   "block.fabisafio.escalera_bunker": "Escalera de Búnker",
   "block.fabisafio.piso_bunker": "Piso de Búnker",
-  "block.fabisafio.peligro_bunker": "Bloque de Peligro de Búnker"
+  "block.fabisafio.peligro_bunker": "Bloque de Peligro de Búnker",
+  "entity.fabisafio.supernova": "Supernova",
+  "subtitles.fabisafio.supernova.idle": "La estrella zumba",
+  "subtitles.fabisafio.supernova.colapso": "La estrella colapsa",
+  "subtitles.fabisafio.supernova.blast": "¡Supernova!",
+  "subtitles.fabisafio.supernova.wave": "Se acerca la onda expansiva"
 }

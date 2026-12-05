@@ -53,6 +53,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "baile_skin"), VertexFormats.POSITION_TEXTURE_COLOR, Baile::shader);
 			ctx.register(Identifier.of("fabisafio", "cielo_penis"), VertexFormats.POSITION, CieloRojo::shader);
 			ctx.register(Identifier.of("fabisafio", "meteoritos"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.meteoritos.MeteoritosCliente::shader);
+			fabisafio.cliente.supernova.SupernovaRender.registrarShaders(ctx);
 			ctx.register(Identifier.of("fabisafio", "cine_3d"), VertexFormats.POSITION_TEXTURE_COLOR_NORMAL, fabisafio.cliente.cine.Cine::shader3d);
 			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
@@ -66,6 +67,11 @@ public class FabisafioCliente implements ClientModInitializer {
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.bunker.PuertaBunker.BE, fabisafio.cliente.bunker.PuertaBunkerRenderer::new);
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.END.register(fabisafio.cliente.meteoritos.MeteoritosCliente::alDibujar);
+		WorldRenderEvents.END.register(fabisafio.cliente.supernova.SupernovaRender::alDibujar);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.supernova.Supernova.SUPERNOVA,
+			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(fabisafio.supernova.SupernovaNet.SyncMessage.TYPE,
+			(m, ctx) -> fabisafio.cliente.supernova.SupernovaGhosts.apply(m));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.meteoritos.Meteoritos.METEORITO,
 			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
@@ -115,6 +121,8 @@ public class FabisafioCliente implements ClientModInitializer {
 			MisOjos.salir();
 			MomentoCliente.salir();
 			fabisafio.cliente.meteoritos.MeteoritosCliente.limpiar();
+			fabisafio.cliente.supernova.SupernovaGhosts.limpiar();
+			fabisafio.cliente.supernova.SupernovaSonidos.limpiar();
 			fabisafio.cliente.Sacudida.limpiar();
 			MuerteCliente.salir();
 			Recursos.activosCliente = Set.of();
@@ -126,6 +134,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			MuerteCliente.dibujar(ctx);
 			MomentoCliente.tinte(ctx);
 			fabisafio.cliente.meteoritos.MeteoritosCliente.tinte(ctx);
+			fabisafio.cliente.supernova.SupernovaAviso.dibujar(ctx, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
 			Baile.dibujar(ctx);
 			RuletaHud.dibujar(ctx);
 			RuletaSimple.dibujar(ctx);
@@ -138,6 +147,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			Pintor.subirPendientes();
 			MomentoCliente.tick();
 			fabisafio.cliente.meteoritos.MeteoritosCliente.alTick();
+			fabisafio.cliente.supernova.SupernovaSonidos.alTick();
 			MuerteCliente.tick();
 			while (AvisoHud.OCULTAR.wasPressed()) {
 				AvisoHud.alternar();

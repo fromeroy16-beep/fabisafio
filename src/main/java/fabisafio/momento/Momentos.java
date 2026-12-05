@@ -27,6 +27,7 @@ public final class Momentos {
 	public static final String BUNKER_RAYO = "bunker_rayo";
 	public static final String BUNKER_AGUJEROS = "bunker_agujeros";
 	public static final String BUNKER_METEORITOS = "bunker_meteoritos";
+	public static final String BUNKER_SUPERNOVA = "bunker_supernova";
 
 	/** reloj = el contador es el tiempo para ponerse a salvo. listo = ya se puede lanzar. */
 	public record Momento(String id, String nombre, String texto, boolean reloj, boolean listo) {
@@ -84,6 +85,9 @@ public final class Momentos {
 			true, false),
 		new Momento(BUNKER_METEORITOS, "Lluvia de meteoritos",
 			"¡Peñis ha iniciado una Lluvia de Meteoritos! Chamo creó un Búnker para refugiarnos hasta que termine. Deben llegar allí antes que termine el contador o morirán. Diríjanse a {búnker}.",
+			true, true),
+		new Momento(BUNKER_SUPERNOVA, "Supernova",
+			"¡Una estrella gigante está a punto de colapsar! Peñis desató una Supernova y su explosión arrasará todo a su paso. Chamo construyó un Búnker que resistirá la onda. Deben estar DENTRO antes que termine el contador o morirán. Diríjanse a {búnker}.",
 			true, true));
 
 	private Momentos() {
@@ -99,7 +103,7 @@ public final class Momentos {
 	}
 
 	public static boolean delBunker(String id) {
-		return BUNKER_RAYO.equals(id) || BUNKER_AGUJEROS.equals(id) || BUNKER_METEORITOS.equals(id);
+		return BUNKER_RAYO.equals(id) || BUNKER_AGUJEROS.equals(id) || BUNKER_METEORITOS.equals(id) || BUNKER_SUPERNOVA.equals(id);
 	}
 
 	private static boolean gas(String id) {

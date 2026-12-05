@@ -509,6 +509,22 @@ public final class Bunkers {
 		return esBloqueDeBunker(s) && enCaja(nivel, p);
 	}
 
+	/** Las cajas (minX, maxX, minZ, maxZ, con margen) de los búnkeres de esa dimensión, para proteger sus columnas enteras. */
+	public static int[][] cajas(ServerWorld nivel, int margen) {
+		String dim = nivel.getRegistryKey().getValue().toString();
+		List<Bunker> todos = new ArrayList<>(datos(nivel.getServer()).lista);
+		for (Object[] o : OBRAS) {
+			todos.add((Bunker) o[1]);
+		}
+		List<int[]> out = new ArrayList<>();
+		for (Bunker b : todos) {
+			if (b.dimension().equals(dim)) {
+				out.add(new int[] {b.ex() - margen, b.ex() + SX - 1 + margen, b.ez() - margen, b.ez() + SZ - 1 + margen});
+			}
+		}
+		return out.toArray(new int[0][]);
+	}
+
 	/** Si ese punto está a menos de {@code margen} bloques de algún búnker (o de uno en obra). */
 	public static boolean cercaDeBunker(ServerWorld nivel, double x, double z, double margen) {
 		if (margen <= 0.0) {

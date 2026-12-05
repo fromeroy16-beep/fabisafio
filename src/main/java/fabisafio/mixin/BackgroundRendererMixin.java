@@ -39,6 +39,13 @@ public abstract class BackgroundRendererMixin {
 			blue = met[2];
 			RenderSystem.clearColor(red, green, blue, 0.0F);
 		}
+		float[] sn = fabisafio.cliente.supernova.SupernovaEfectos.niebla(red, green, blue, tickDelta);
+		if (sn != null) {
+			red = sn[0];
+			green = sn[1];
+			blue = sn[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
 		float k = PilarEfecto.nivelNiebla(camara);
 		if (k > 0.0F) {
 			red = MathHelper.lerp(k, red, 0.0F);
