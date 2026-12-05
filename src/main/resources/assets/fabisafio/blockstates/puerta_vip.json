@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,col=0,fila=0": {
+      "model": "fabisafio:block/puerta_vip_0_0"
+    },
+    "facing=north,col=0,fila=1": {
+      "model": "fabisafio:block/puerta_vip_0_1"
+    },
+    "facing=north,col=0,fila=2": {
+      "model": "fabisafio:block/puerta_vip_0_2"
+    },
+    "facing=north,col=0,fila=3": {
+      "model": "fabisafio:block/puerta_vip_0_3"
+    },
+    "facing=north,col=1,fila=0": {
+      "model": "fabisafio:block/puerta_vip_1_0"
+    },
+    "facing=north,col=1,fila=1": {
+      "model": "fabisafio:block/puerta_vip_1_1"
+    },
+    "facing=north,col=1,fila=2": {
+      "model": "fabisafio:block/puerta_vip_1_2"
+    },
+    "facing=north,col=1,fila=3": {
+      "model": "fabisafio:block/puerta_vip_1_3"
+    },
+    "facing=east,col=0,fila=0": {
+      "model": "fabisafio:block/puerta_vip_0_0",
+      "y": 90
+    },
+    "facing=east,col=0,fila=1": {
+      "model": "fabisafio:block/puerta_vip_0_1",
+      "y": 90
+    },
+    "facing=east,col=0,fila=2": {
+      "model": "fabisafio:block/puerta_vip_0_2",
+      "y": 90
+    },
+    "facing=east,col=0,fila=3": {
+      "model": "fabisafio:block/puerta_vip_0_3",
+      "y": 90
+    },
+    "facing=east,col=1,fila=0": {
+      "model": "fabisafio:block/puerta_vip_1_0",
+      "y": 90
+    },
+    "facing=east,col=1,fila=1": {
+      "model": "fabisafio:block/puerta_vip_1_1",
+      "y": 90
+    },
+    "facing=east,col=1,fila=2": {
+      "model": "fabisafio:block/puerta_vip_1_2",
+      "y": 90
+    },
+    "facing=east,col=1,fila=3": {
+      "model": "fabisafio:block/puerta_vip_1_3",
+      "y": 90
+    },
+    "facing=south,col=0,fila=0": {
+      "model": "fabisafio:block/puerta_vip_0_0",
+      "y": 180
+    },
+    "facing=south,col=0,fila=1": {
+      "model": "fabisafio:block/puerta_vip_0_1",
+      "y": 180
+    },
+    "facing=south,col=0,fila=2": {
+      "model": "fabisafio:block/puerta_vip_0_2",
+      "y": 180
+    },
+    "facing=south,col=0,fila=3": {
+      "model": "fabisafio:block/puerta_vip_0_3",
+      "y": 180
+    },
+    "facing=south,col=1,fila=0": {
+      "model": "fabisafio:block/puerta_vip_1_0",
+      "y": 180
+    },
+    "facing=south,col=1,fila=1": {
+      "model": "fabisafio:block/puerta_vip_1_1",
+      "y": 180
+    },
+    "facing=south,col=1,fila=2": {
+      "model": "fabisafio:block/puerta_vip_1_2",
+      "y": 180
+    },
+    "facing=south,col=1,fila=3": {
+      "model": "fabisafio:block/puerta_vip_1_3",
+      "y": 180
+    },
+    "facing=west,col=0,fila=0": {
+      "model": "fabisafio:block/puerta_vip_0_0",
+      "y": 270
+    },
+    "facing=west,col=0,fila=1": {
+      "model": "fabisafio:block/puerta_vip_0_1",
+      "y": 270
+    },
+    "facing=west,col=0,fila=2": {
+      "model": "fabisafio:block/puerta_vip_0_2",
+      "y": 270
+    },
+    "facing=west,col=0,fila=3": {
+      "model": "fabisafio:block/puerta_vip_0_3",
+      "y": 270
+    },
+    "facing=west,col=1,fila=0": {
+      "model": "fabisafio:block/puerta_vip_1_0",
+      "y": 270
+    },
+    "facing=west,col=1,fila=1": {
+      "model": "fabisafio:block/puerta_vip_1_1",
+      "y": 270
+    },
+    "facing=west,col=1,fila=2": {
+      "model": "fabisafio:block/puerta_vip_1_2",
+      "y": 270
+    },
+    "facing=west,col=1,fila=3": {
+      "model": "fabisafio:block/puerta_vip_1_3",
+      "y": 270
+    }
+  }
+}

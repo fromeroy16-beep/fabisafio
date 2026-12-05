@@ -8,18 +8,23 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fabisafio.economia.Cuenta;
 import fabisafio.economia.Economia;
 import fabisafio.economia.Pago;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.item.BlockItem;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
@@ -42,6 +47,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.PersistentState;
@@ -72,6 +78,11 @@ public final class Epica extends PersistentState {
 	public float salidaGiro;
 	/** Hasta cuándo vale el pase de cada jugador (reloj real, en milisegundos). */
 	private final Map<UUID, Long> pases = new HashMap<>();
+	/** Por dónde sale cada jugador cuando se le acaba el tiempo (afuera de la puerta por la que entró). */
+	private final Map<UUID, Retorno> retornos = new HashMap<>();
+
+	private record Retorno(String dim, double x, double y, double z, float giro) {
+	}
 
 	private Epica() {
 	}
@@ -84,6 +95,13 @@ public final class Epica extends PersistentState {
 		Registry.register(Registries.BLOCK, ID_TAQUILLA, TAQUILLA);
 		Registry.register(Registries.ITEM, ID_TAQUILLA, ITEM_TAQUILLA);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.OPERATOR).register(e -> e.add(ITEM_TAQUILLA));
+		PaseVip.registrar();
+		PuertaVip.registrar();
+		ServerLivingEntityEvents.AFTER_DEATH.register((ent, fuente) -> {
+			if (ent instanceof ServerPlayerEntity sp && sp.getServer() != null) {
+				get(sp.getServer()).terminar(sp, false);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Epica::tick);
 		CommandRegistrationCallback.EVENT.register((d, reg, env) -> comandos(d));
 	}
@@ -131,11 +149,6 @@ public final class Epica extends PersistentState {
 
 	public static void comprar(ServerPlayerEntity p) {
 		Epica e = get(p.getServer());
-		long resta = e.restante(p.getUuid());
-		if (resta > 0L) {
-			p.sendMessage(Text.literal("Pase épico: " + tiempo(resta)).formatted(Formatting.LIGHT_PURPLE), true);
-			return;
-		}
 		// con una moneda en la mano se paga con monedas; si no, con el saldo
 		boolean fisico = Pago.monedaEnMano(p);
 		long tiene = fisico ? Pago.enInventario(p) : Cuenta.saldo(p);
@@ -148,18 +161,109 @@ public final class Epica extends PersistentState {
 		} else {
 			Cuenta.restar(p, e.precio);
 		}
-		e.darPase(p.getUuid(), e.minutos * 60_000L);
+		p.getInventory().offerOrDrop(new ItemStack(PaseVip.ITEM));
 		p.getServerWorld().playSound(null, p.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.6F, 1.4F);
-		p.sendMessage(Text.literal("Pase épico: " + e.minutos + ":00").formatted(Formatting.LIGHT_PURPLE), true);
+		p.sendMessage(Text.literal("−" + Economia.formato(e.precio)).formatted(Formatting.GOLD), true);
 	}
 
-	// ---- vigilar la zona ----
+	// ---- la puerta VIP ----
+
+	/**
+	 * Clic derecho en la puerta. Desde afuera: con un pase (que se gasta) te lleva adentro y empieza el tiempo; desde adentro: sales
+	 * antes de tiempo. La puerta nunca se abre para nadie, así que una entrada pagada es una sola persona.
+	 */
+	public static void usarPuerta(ServerPlayerEntity p, ServerWorld w, BlockPos pos, BlockState st) {
+		Epica e = get(p.getServer());
+		Direction frente = st.get(PuertaVipBloque.FACING);
+		BlockPos origen = PuertaVipBloque.origen(pos, st);
+		Vec3d centro = PuertaVipBloque.centro(origen, frente);
+		Vec3d eje = new Vec3d(frente.getOffsetX(), 0.0, frente.getOffsetZ());
+		boolean afuera = p.getPos().subtract(centro).dotProduct(eje) > 0.0;
+		long resta = e.restante(p.getUuid());
+		if (!afuera) {
+			if (resta > 0L) {
+				e.terminar(p, true);
+			}
+			return;
+		}
+		if (resta <= 0L) {
+			ItemStack mano = p.getMainHandStack().isOf(PaseVip.ITEM) ? p.getMainHandStack() : p.getOffHandStack().isOf(PaseVip.ITEM) ? p.getOffHandStack() : ItemStack.EMPTY;
+			if (mano.isEmpty()) {
+				p.sendMessage(Text.literal("Necesitas un pase VIP").formatted(Formatting.RED), true);
+				return;
+			}
+			if (!p.isCreative()) {
+				mano.decrement(1);
+			}
+			e.iniciar(p, centro.add(eje.multiply(1.6)), frente.asRotation());
+		}
+		Vec3d dentro = centro.subtract(eje.multiply(1.1));
+		p.stopRiding();
+		w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 0.8F, 1.1F);
+		w.spawnParticles(ParticleTypes.END_ROD, centro.x, centro.y + 1.2, centro.z, 24, 0.5, 0.8, 0.5, 0.02);
+		p.teleport(w, dentro.x, dentro.y, dentro.z, frente.getOpposite().asRotation(), 0.0F);
+		p.setVelocity(Vec3d.ZERO);
+		p.fallDistance = 0.0F;
+		w.spawnParticles(ParticleTypes.END_ROD, dentro.x, dentro.y + 1.0, dentro.z, 24, 0.4, 0.8, 0.4, 0.02);
+		w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.5F, 1.6F);
+	}
+
+	/** Empieza el tiempo adentro: guarda por dónde volver y pone el efecto «Pase VIP» con la cuenta atrás. */
+	private void iniciar(ServerPlayerEntity p, Vec3d afuera, float giro) {
+		pases.put(p.getUuid(), System.currentTimeMillis() + minutos * 60_000L);
+		retornos.put(p.getUuid(), new Retorno(p.getServerWorld().getRegistryKey().getValue().toString(), afuera.x, afuera.y, afuera.z, giro));
+		markDirty();
+		p.addStatusEffect(new StatusEffectInstance(PaseVip.EFECTO, minutos * 1200, 0, false, false, true));
+	}
+
+	/** Termina el tiempo de un jugador: quita el efecto y, si se pide, lo devuelve afuera de la puerta por la que entró. */
+	public void terminar(ServerPlayerEntity p, boolean volver) {
+		pases.remove(p.getUuid());
+		Retorno r = retornos.remove(p.getUuid());
+		markDirty();
+		p.removeStatusEffect(PaseVip.EFECTO);
+		if (!volver || r == null) {
+			return;
+		}
+		ServerWorld mundo = p.getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, Identifier.tryParse(r.dim())));
+		if (mundo == null) {
+			return;
+		}
+		p.stopRiding();
+		p.teleport(mundo, r.x(), r.y(), r.z(), r.giro(), 0.0F);
+		p.setVelocity(Vec3d.ZERO);
+		p.fallDistance = 0.0F;
+		mundo.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.BLOCKS, 0.8F, 1.0F);
+	}
+
+	// ---- vigilar los pases y la zona ----
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTicks() % 10 != 0) {
 			return;
 		}
 		Epica e = get(server);
+		long ahora = System.currentTimeMillis();
+		if (!e.pases.isEmpty()) {
+			for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
+				Long hasta = e.pases.get(p.getUuid());
+				if (hasta == null) {
+					continue;
+				}
+				long resta = hasta - ahora;
+				if (resta <= 0L) {
+					e.terminar(p, true);
+					p.sendMessage(Text.literal("Se acabó tu pase").formatted(Formatting.RED), true);
+					continue;
+				}
+				if (!p.hasStatusEffect(PaseVip.EFECTO)) {
+					p.addStatusEffect(new StatusEffectInstance(PaseVip.EFECTO, (int) Math.min(Integer.MAX_VALUE, resta / 50L), 0, false, false, true));
+				}
+				if (resta <= 60_000L) {
+					p.sendMessage(Text.literal(tiempo(resta)).formatted(Formatting.LIGHT_PURPLE), true);
+				}
+			}
+		}
 		if (!e.hayZona()) {
 			return;
 		}
@@ -169,20 +273,11 @@ public final class Epica extends PersistentState {
 		}
 		Box caja = e.caja();
 		for (ServerPlayerEntity p : mundo.getPlayers()) {
-			if (p.isCreative() || p.isSpectator() || !caja.contains(p.getPos())) {
+			if (p.isCreative() || p.isSpectator() || !caja.contains(p.getPos()) || e.restante(p.getUuid()) > 0L) {
 				continue;
 			}
-			long resta = e.restante(p.getUuid());
-			if (resta > 0L) {
-				if (resta <= 60_000L) {
-					p.sendMessage(Text.literal("Pase épico: " + tiempo(resta)).formatted(Formatting.LIGHT_PURPLE), true);
-				}
-				continue;
-			}
-			boolean vencido = e.pases.containsKey(p.getUuid());
-			e.quitarPase(p.getUuid());
 			e.echar(p, mundo, caja);
-			p.sendMessage(Text.literal(vencido ? "Se acabó tu pase" : "Necesitas un pase épico").formatted(Formatting.RED), true);
+			p.sendMessage(Text.literal("Necesitas un pase VIP").formatted(Formatting.RED), true);
 		}
 	}
 
@@ -227,7 +322,7 @@ public final class Epica extends PersistentState {
 					Epica e = get(c.getSource().getServer());
 					e.precio = LongArgumentType.getLong(c, "fabitas");
 					e.markDirty();
-					c.getSource().sendFeedback(() -> Text.literal("Pase: " + Economia.formato(e.precio) + " fabitas"), true);
+					c.getSource().sendFeedback(() -> Text.literal("Pase VIP: " + Economia.formato(e.precio) + " fabitas"), true);
 					return 1;
 				})))
 			.then(CommandManager.literal("minutos")
@@ -235,7 +330,7 @@ public final class Epica extends PersistentState {
 					Epica e = get(c.getSource().getServer());
 					e.minutos = IntegerArgumentType.getInteger(c, "minutos");
 					e.markDirty();
-					c.getSource().sendFeedback(() -> Text.literal("El pase dura " + e.minutos + " minutos"), true);
+					c.getSource().sendFeedback(() -> Text.literal("Adentro se puede estar " + e.minutos + " minutos"), true);
 					return 1;
 				})))
 			.then(CommandManager.literal("esquina")
@@ -256,29 +351,26 @@ public final class Epica extends PersistentState {
 			}))
 			.then(CommandManager.literal("ver").executes(Epica::ver))
 			.then(CommandManager.literal("pase")
-				.then(CommandManager.literal("dar").then(CommandManager.argument("jugador", EntityArgumentType.player()).executes(c -> darPase(c, 0))
-					.then(CommandManager.argument("minutos", IntegerArgumentType.integer(1, 720)).executes(c -> darPase(c, IntegerArgumentType.getInteger(c, "minutos"))))))
+				.then(CommandManager.literal("dar").then(CommandManager.argument("jugador", EntityArgumentType.player()).executes(c -> darPase(c, 1))
+					.then(CommandManager.argument("cantidad", IntegerArgumentType.integer(1, 64)).executes(c -> darPase(c, IntegerArgumentType.getInteger(c, "cantidad"))))))
 				.then(CommandManager.literal("quitar").then(CommandManager.argument("jugador", EntityArgumentType.player()).executes(c -> {
 					ServerPlayerEntity j = EntityArgumentType.getPlayer(c, "jugador");
-					get(c.getSource().getServer()).quitarPase(j.getUuid());
+					get(c.getSource().getServer()).terminar(j, true);
 					c.getSource().sendFeedback(() -> Text.literal("Pase quitado a " + j.getName().getString()), true);
 					return 1;
 				})))));
 	}
 
-	private static int darPase(CommandContext<ServerCommandSource> c, int minutos) throws CommandSyntaxException {
+	private static int darPase(CommandContext<ServerCommandSource> c, int cantidad) throws CommandSyntaxException {
 		ServerPlayerEntity j = EntityArgumentType.getPlayer(c, "jugador");
-		Epica e = get(c.getSource().getServer());
-		int m = minutos > 0 ? minutos : e.minutos;
-		e.darPase(j.getUuid(), m * 60_000L);
-		j.sendMessage(Text.literal("Pase épico: " + m + ":00").formatted(Formatting.LIGHT_PURPLE), true);
-		c.getSource().sendFeedback(() -> Text.literal("Pase de " + m + " minutos para " + j.getName().getString()), true);
+		j.getInventory().offerOrDrop(new ItemStack(PaseVip.ITEM, cantidad));
+		c.getSource().sendFeedback(() -> Text.literal(cantidad + " pase(s) VIP para " + j.getName().getString()), true);
 		return 1;
 	}
 
 	private static int estado(CommandContext<ServerCommandSource> c) {
 		Epica e = get(c.getSource().getServer());
-		c.getSource().sendFeedback(() -> Text.literal("Pase: " + Economia.formato(e.precio) + " fabitas, " + e.minutos + " min"), false);
+		c.getSource().sendFeedback(() -> Text.literal("Pase VIP: " + Economia.formato(e.precio) + " fabitas, " + e.minutos + " min adentro"), false);
 		if (e.hayZona()) {
 			BlockPos a = e.esquina1;
 			BlockPos b = e.esquina2;
@@ -403,6 +495,15 @@ public final class Epica extends PersistentState {
 				// una entrada rota no tumba las demás
 			}
 		}
+		NbtCompound rt = tag.getCompound("retornos");
+		for (String k : rt.getKeys()) {
+			try {
+				NbtCompound r = rt.getCompound(k);
+				e.retornos.put(UUID.fromString(k), new Retorno(r.getString("dim"), r.getDouble("x"), r.getDouble("y"), r.getDouble("z"), r.getFloat("giro")));
+			} catch (IllegalArgumentException ignorado) {
+				// una entrada rota no tumba las demás
+			}
+		}
 		return e;
 	}
 
@@ -425,12 +526,25 @@ public final class Epica extends PersistentState {
 		}
 		NbtCompound p = new NbtCompound();
 		long ahora = System.currentTimeMillis();
+		NbtCompound rt = new NbtCompound();
 		for (Map.Entry<UUID, Long> en : pases.entrySet()) {
-			if (en.getValue() > ahora) {
+			Retorno r = retornos.get(en.getKey());
+			// el que ya venció pero tiene por dónde volver se guarda para sacarlo apenas conecte
+			if (en.getValue() > ahora || r != null) {
 				p.putLong(en.getKey().toString(), en.getValue());
+			}
+			if (r != null) {
+				NbtCompound c = new NbtCompound();
+				c.putString("dim", r.dim());
+				c.putDouble("x", r.x());
+				c.putDouble("y", r.y());
+				c.putDouble("z", r.z());
+				c.putFloat("giro", r.giro());
+				rt.put(en.getKey().toString(), c);
 			}
 		}
 		tag.put("pases", p);
+		tag.put("retornos", rt);
 		return tag;
 	}
 }

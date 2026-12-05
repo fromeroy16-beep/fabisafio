@@ -79,5 +79,8 @@
   "block.fabisafio.galaxia_anillo_azul": "Cielo VIP: anillo",
   "block.fabisafio.alfombra_galaxia_anillo_azul": "Alfombra VIP: anillo",
   "block.fabisafio.galaxia_campo_lejano": "Cielo VIP: campo profundo",
-  "block.fabisafio.alfombra_galaxia_campo_lejano": "Alfombra VIP: campo profundo"
+  "block.fabisafio.alfombra_galaxia_campo_lejano": "Alfombra VIP: campo profundo",
+  "block.fabisafio.puerta_vip": "Puerta VIP",
+  "item.fabisafio.pase_vip": "Pase VIP",
+  "effect.fabisafio.pase_vip": "Pase VIP"
 }
