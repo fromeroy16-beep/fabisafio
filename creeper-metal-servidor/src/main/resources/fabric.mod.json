@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_creeper_metal",
+  "version": "${version}",
+  "name": "Fabisafio: creepers (servidor)",
+  "description": "Creeper metálico: al explotar apaga tu armadura unos segundos. Solo servidor.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["fabisafio.creepers.metal.CreeperMetal"]
+  },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" },
+  "custom": {
+    "fabisafio_mobs": {
+      "apagados_por_defecto": ["fabisafio_creepers:metal_creeper"]
+    }
+  }
+}

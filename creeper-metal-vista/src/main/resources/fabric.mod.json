@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_creeper_metal_vista",
+  "version": "${version}",
+  "name": "Fabisafio: creepers metálico (imagen y sonido)",
+  "description": "Dibujo y aviso en pantalla del creeper metálico. Solo cliente.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["fabisafio.creepers.metal.CreeperMetalVista"],
+    "client": ["fabisafio.creepers.metal.CreeperMetalCliente"]
+  },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}
