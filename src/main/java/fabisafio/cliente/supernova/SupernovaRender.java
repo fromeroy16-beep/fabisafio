@@ -92,7 +92,7 @@ public class SupernovaRender {
       try {
          float skyTime = ((float)(mc.world.getTime() % 72000L) + pt) / 20.0F;
          worldTint(proj);
-         skyDome(view, far, skyTime, cam.y);
+         skyDome(view, far, skyTime, cam.y, proj);
          godRays(proj, view);
          rayNear = 0.0F;
 
@@ -192,7 +192,7 @@ public class SupernovaRender {
       }
    }
 
-   private static void skyDome(Matrix4f view, float far, float time, double camY) {
+   private static void skyDome(Matrix4f view, float far, float time, double camY, Matrix4f proj) {
       if (!(SupernovaEfectos.skyMix <= 0.002F)) {
          ShaderProgram sh = use(0);
          sh.getUniformOrDefault("Mode").set(3.0F);
@@ -209,7 +209,15 @@ public class SupernovaRender {
          sh.getUniformOrDefault("StarDirW").set(SupernovaEfectos.starX, SupernovaEfectos.starY, SupernovaEfectos.starZ);
          RenderSystem.disableCull();
          depth(true);
-         drawSphere(view, far * 0.7F, true);
+         MinecraftClient mc = MinecraftClient.getInstance();
+         boolean bajo = fabisafio.cliente.CieloReducido.empezar(mc);
+         try {
+            drawSphere(view, far * 0.7F, true);
+         } finally {
+            if (bajo) {
+               fabisafio.cliente.CieloReducido.terminar(mc, proj, fabisafio.cliente.CieloReducido.zCielo(mc));
+            }
+         }
       }
    }
 

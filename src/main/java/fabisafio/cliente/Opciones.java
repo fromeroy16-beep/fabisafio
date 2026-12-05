@@ -12,8 +12,6 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class Opciones {
 	/** true = ruleta HD del prototipo; false = ruleta simple (para PCs con menos recursos). */
 	public static boolean ruletaHd = true;
-	/** false = no ver el baile del Momento Chamis (el mensaje y la misión salen igual). */
-	public static boolean verChamis = true;
 	/** false = no mostrar el saldo de fabitas arriba a la derecha. */
 	public static boolean verSaldo = true;
 	/** Calidad de los efectos grandes (meteoritos, agujeros negros, supernova): 0 = baja, 1 = media, 2 = alta. */
@@ -45,7 +43,6 @@ public final class Opciones {
 		try (Reader r = Files.newBufferedReader(archivo())) {
 			p.load(r);
 			ruletaHd = !"simple".equals(p.getProperty("ruleta", "hd"));
-			verChamis = !"no".equals(p.getProperty("momento_chamis", "si"));
 			verSaldo = !"no".equals(p.getProperty("saldo", "si"));
 			calidad = entero(p, "calidad_efectos", 1, 2);
 			cieloMorado = !"normal".equals(p.getProperty("cielo", "morado"));
@@ -59,7 +56,6 @@ public final class Opciones {
 	public static void guardar() {
 		Properties p = new Properties();
 		p.setProperty("ruleta", ruletaHd ? "hd" : "simple");
-		p.setProperty("momento_chamis", verChamis ? "si" : "no");
 		p.setProperty("saldo", verSaldo ? "si" : "no");
 		p.setProperty("calidad_efectos", String.valueOf(calidad));
 		p.setProperty("cielo", cieloMorado ? "morado" : "normal");

@@ -100,9 +100,6 @@ public final class Baile {
 	public static void empezar(BaileS2C p) {
 		cargar();
 		parar();
-		if (!Opciones.verChamis) {
-			return;
-		}
 		MinecraftClient mc = MinecraftClient.getInstance();
 		SkinTextures a = skin(mc, p.abre());
 		skinAbre = a.texture();

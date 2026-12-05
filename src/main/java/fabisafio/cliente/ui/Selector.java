@@ -82,7 +82,7 @@ public class Selector extends Screen {
 		Ui.txc(c, "Vida y daño", x0 + 388, y0 + 18, Ui.TXT, Ui.SEMI);
 		boolean hovVista = Ui.sobre(mx, my, x0 + 440, y0 + 8, 80, 19);
 		Ui.rrb(c, x0 + 440, y0 + 8, 80, 19, 9, hovVista ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
-		Ui.txc(c, "Vista: " + (fabisafio.cliente.Opciones.ruletaHd ? "HD" : "Simple"), x0 + 480, y0 + 18, Ui.TXT, Ui.SEMI);
+		Ui.txc(c, "Opciones", x0 + 480, y0 + 18, Ui.TXT, Ui.SEMI);
 
 		// rueda
 		int hov = sector(mx, my);
@@ -192,8 +192,9 @@ public class Selector extends Screen {
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 440, oy + 8, 80, 19)) {
-				fabisafio.cliente.Opciones.ruletaHd = !fabisafio.cliente.Opciones.ruletaHd;
-				fabisafio.cliente.Opciones.guardar();
+				if (client != null) {
+					client.setScreen(new PantallaOpciones(this));
+				}
 				return true;
 			}
 			for (int i = 0; i < 8; i++) {

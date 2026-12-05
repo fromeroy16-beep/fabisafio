@@ -3,6 +3,7 @@ package fabisafio.cliente.meteoritos;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
+import fabisafio.cliente.CieloReducido;
 import fabisafio.cliente.Opciones;
 import fabisafio.cliente.Sacudida;
 import fabisafio.meteoritos.MeteoritoEntity;
@@ -315,7 +316,14 @@ public final class MeteoritosCliente {
 		try {
 			if (fuerza > 0.0F && mc.world.getDimension().hasSkyLight()) {
 				camY = (float) c.y;
-				cielo(lejos, t, fuerza);
+				boolean bajo = CieloReducido.empezar(mc);
+				try {
+					cielo(lejos, t, fuerza);
+				} finally {
+					if (bajo) {
+						CieloReducido.terminar(mc, new Matrix4f(e.projectionMatrix()), CieloReducido.zCielo(mc));
+					}
+				}
 				plano(MathHelper.lerp(polvo, 0.55F, 0.58F), MathHelper.lerp(polvo, 0.08F, 0.2F), MathHelper.lerp(polvo, 0.06F, 0.1F), 0.26F * fuerza, false);
 			}
 			for (Impacto n : IMPACTOS) {

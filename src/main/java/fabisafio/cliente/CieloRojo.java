@@ -240,7 +240,14 @@ public final class CieloRojo {
 			RenderSystem.enableDepthTest();
 			RenderSystem.depthFunc(515);
 			RenderSystem.disableCull();
-			cubo(lejos * 0.3F, sh);
+			boolean bajo = CieloReducido.empezar(mc);
+			try {
+				cubo(lejos * 0.3F, sh);
+			} finally {
+				if (bajo) {
+					CieloReducido.terminar(mc, new Matrix4f(e.projectionMatrix()), CieloReducido.zCielo(mc));
+				}
+			}
 		} finally {
 			RenderSystem.enableCull();
 			RenderSystem.enableDepthTest();
