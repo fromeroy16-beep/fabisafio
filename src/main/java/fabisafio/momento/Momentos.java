@@ -82,7 +82,7 @@ public final class Momentos {
 			true, true),
 		new Momento(BUNKER_AGUJEROS, "Agujeros negros",
 			"¡No puede ser! ¡Peñis comprimió más de 700 millones de toneladas de Materia Roja y creó Agujeros Negros! Debemos llegar al Búnker de Chamo antes que termine el contador para evitar ser absorbidos. Quien no esté dentro al finalizar el tiempo recibirá daño hasta morir. Diríjanse a {búnker}.",
-			true, false),
+			true, true),
 		new Momento(BUNKER_METEORITOS, "Lluvia de meteoritos",
 			"¡Peñis ha iniciado una Lluvia de Meteoritos! Chamo creó un Búnker para refugiarnos hasta que termine. Deben llegar allí antes que termine el contador o morirán. Diríjanse a {búnker}.",
 			true, true),

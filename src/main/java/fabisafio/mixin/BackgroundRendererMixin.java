@@ -32,6 +32,13 @@ public abstract class BackgroundRendererMixin {
 			blue = morado[2];
 			RenderSystem.clearColor(red, green, blue, 0.0F);
 		}
+		float[] agu = fabisafio.cliente.agujero.AgujeroCliente.niebla(red, green, blue);
+		if (agu != null) {
+			red = agu[0];
+			green = agu[1];
+			blue = agu[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
 		float[] rojo = fabisafio.cliente.CieloRojo.niebla(red, green, blue);
 		if (rojo != null) {
 			red = rojo[0];

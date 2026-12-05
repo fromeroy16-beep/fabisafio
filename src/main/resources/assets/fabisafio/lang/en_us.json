@@ -54,6 +54,7 @@
   "block.fabisafio.piso_bunker": "Bunker Floor",
   "block.fabisafio.peligro_bunker": "Bunker Hazard Block",
   "entity.fabisafio.supernova": "Supernova",
+  "entity.fabisafio.agujero_negro": "Black hole",
   "subtitles.fabisafio.supernova.idle": "The star hums",
   "subtitles.fabisafio.supernova.colapso": "The star collapses",
   "subtitles.fabisafio.supernova.blast": "Supernova!",

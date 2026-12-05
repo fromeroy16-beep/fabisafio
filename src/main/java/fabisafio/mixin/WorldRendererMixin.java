@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WorldRendererMixin {
 	@Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$sinNubes(CallbackInfo ci) {
-		if (MomentoCliente.activo() || fabisafio.cliente.CieloMorado.sinNubes()) {
+		if (MomentoCliente.activo() || fabisafio.cliente.CieloMorado.sinNubes() || fabisafio.cliente.agujero.AgujeroCliente.nivel() > 0.0F) {
 			ci.cancel();
 		}
 	}

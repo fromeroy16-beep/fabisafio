@@ -90,6 +90,8 @@ public final class MomentoBunker {
 			fabisafio.meteoritos.Meteoritos.empezar(server);
 		} else if (SUPERNOVA.equals(id)) {
 			fabisafio.supernova.Supernova.empezarMomento(server, bunker, segundos);
+		} else if (AGUJEROS.equals(id)) {
+			fabisafio.agujero.Agujeros.empezarMomento(server, bunker);
 		}
 	}
 
@@ -103,6 +105,8 @@ public final class MomentoBunker {
 			fabisafio.meteoritos.Meteoritos.terminar(server);
 		} else if (SUPERNOVA.equals(id)) {
 			fabisafio.supernova.Supernova.terminarMomento(server);
+		} else if (AGUJEROS.equals(id)) {
+			fabisafio.agujero.Agujeros.terminarMomento(server);
 		}
 		bunkerFinal = bunker;
 		puertaFinal = puerta;
@@ -141,6 +145,9 @@ public final class MomentoBunker {
 		if (!cerrada && tick >= cierra) {
 			cerrada = true;
 			ponerPuerta(server, false);
+		}
+		if (AGUJEROS.equals(activo) && tick % (fabisafio.agujero.Agujeros.REPONER_S * 20L) == 0L) {
+			fabisafio.agujero.Agujeros.reponer(server, bunker);
 		}
 		if (cerrada && tick % (INTERVALO_S * 20L) == 0L) {
 			for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {

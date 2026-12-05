@@ -1,0 +1,15 @@
+{
+  "blend": { "func": "add", "srcrgb": "one", "dstrgb": "zero" },
+  "vertex": "sobel",
+  "fragment": "fabisafio_agujero_tinte",
+  "attributes": [ "Position" ],
+  "samplers": [ { "name": "DiffuseSampler" }, { "name": "DepthSampler" } ],
+  "uniforms": [
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "InSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+    { "name": "OutSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+    { "name": "Fuerza", "type": "float", "count": 1, "values": [ 1.0 ] },
+    { "name": "Neblina", "type": "float", "count": 4, "values": [ 0.3, 0.1, 0.45, 1.0 ] },
+    { "name": "Rango", "type": "float", "count": 4, "values": [ 0.05, 1000.0, 256.0, 0.0 ] }
+  ]
+}

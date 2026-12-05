@@ -55,6 +55,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "meteoritos"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.meteoritos.MeteoritosCliente::shader);
 			fabisafio.cliente.supernova.SupernovaRender.registrarShaders(ctx);
 			CieloMorado.registrarShader(ctx);
+			fabisafio.cliente.agujero.AgujeroCliente.registrarShaders(ctx);
 			ctx.register(Identifier.of("fabisafio", "cine_3d"), VertexFormats.POSITION_TEXTURE_COLOR_NORMAL, fabisafio.cliente.cine.Cine::shader3d);
 			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
@@ -67,10 +68,14 @@ public class FabisafioCliente implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.bunker.PuertaBunker.BE, fabisafio.cliente.bunker.PuertaBunkerRenderer::new);
 		WorldRenderEvents.END.register(CieloMorado::alDibujarMundo);
+		WorldRenderEvents.END.register(fabisafio.cliente.agujero.AgujeroCliente::alDibujarMundo);
+		ClientPlayNetworking.registerGlobalReceiver(fabisafio.agujero.AgujeroNet.TYPE, (m, ctx) -> fabisafio.cliente.agujero.AgujeroCliente.recibir(m));
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.END.register(fabisafio.cliente.meteoritos.MeteoritosCliente::alDibujar);
 		WorldRenderEvents.END.register(fabisafio.cliente.supernova.SupernovaRender::alDibujar);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.supernova.Supernova.SUPERNOVA,
+			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.agujero.AgujeroNegro.TIPO,
 			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.supernova.SupernovaNet.SyncMessage.TYPE,
 			(m, ctx) -> fabisafio.cliente.supernova.SupernovaGhosts.apply(m));
@@ -124,6 +129,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			MomentoCliente.salir();
 			fabisafio.cliente.meteoritos.MeteoritosCliente.limpiar();
 			fabisafio.cliente.supernova.SupernovaGhosts.limpiar();
+			fabisafio.cliente.agujero.AgujeroCliente.alSalir();
 			fabisafio.cliente.supernova.SupernovaSonidos.limpiar();
 			fabisafio.cliente.Sacudida.limpiar();
 			MuerteCliente.salir();

@@ -58,7 +58,7 @@ public final class CieloMorado {
 	public static float noche(float pt) {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		ClientWorld w = mc.world;
-		if (!Opciones.cieloMorado || !overworld(w) || CieloRojo.visible()) {
+		if (!Opciones.cieloMorado || !overworld(w) || CieloRojo.visible() || fabisafio.cliente.agujero.AgujeroCliente.nivel() > 0.0F) {
 			return 0.0F;
 		}
 		float a = Math.max(0.0F, Math.min(1.0F, (0.02F - sol(w, pt)[1]) / 0.22F));
