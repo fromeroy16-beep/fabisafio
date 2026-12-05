@@ -25,8 +25,9 @@ public final class Muertes {
 		ServerLivingEntityEvents.ALLOW_DEATH.register(FASE_TOTEM, (e, fuente, cuanto) -> {
 			if (e instanceof ServerPlayerEntity p && !p.isSpectator()) {
 				try {
-					// igual que Minecraft: no sirve contra /kill ni el vacío
-					if (((fabisafio.mixin.UsarTotemAccess) p).fabisafio$usarTotem(fuente)) {
+					// primero los tótems de Fabisafío, después el de Minecraft (ninguno sirve contra /kill ni el vacío)
+					if (fabisafio.totem.Totems.usar(p, fuente)
+						|| ((fabisafio.mixin.UsarTotemAccess) p).fabisafio$usarTotem(fuente)) {
 						return false;
 					}
 					fabisafio.corazones.Corazones.quitar(p);

@@ -129,6 +129,10 @@ public final class MomentoCliente {
 			case "acabar" -> acabar();
 			case "silencio" -> silenciar();
 			case "muerte" -> MuerteCliente.empezar(p.texto());
+			case "totem" -> {
+				net.minecraft.item.Item it = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of(p.texto()));
+				MinecraftClient.getInstance().gameRenderer.showFloatingItem(new net.minecraft.item.ItemStack(it));
+			}
 			default -> {
 			}
 		}
