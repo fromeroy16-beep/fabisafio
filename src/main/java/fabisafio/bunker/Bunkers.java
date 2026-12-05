@@ -231,6 +231,7 @@ public final class Bunkers {
 
 	@SuppressWarnings("unchecked")
 	private static void alTickServidor(MinecraftServer servidor) {
+		ZonaSegura.alTick(servidor);
 		if (!DEMOLICIONES.isEmpty()) {
 			avanzarDemoliciones(servidor);
 		}
