@@ -32,6 +32,7 @@ public final class Economia {
 		Cajero.registrar();
 		Tragamonedas.registrar();
 		fabisafio.economia.epica.Epica.registrar();
+		fabisafio.decoracion.Galaxias.registrar();
 		fabisafio.economia.mesa.Mesa.registrar();
 		fabisafio.economia.mesa.Apuestas.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(fabisafio.red.ApuestasPedirC2S.ID, (m, ctx) -> apuestasEnviar(ctx.player()));
