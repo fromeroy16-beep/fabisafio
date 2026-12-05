@@ -58,14 +58,14 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Los búnkers del mundo: se apuntan con /bunker set, se construyen con /bunker build (preparando el terreno alrededor),
- * se listan y se demuelen. La estructura prefabricada es la del prototipo (96×34×99, cuatro puertas).
+ * se listan y se demuelen. La estructura prefabricada es la del prototipo (46×32×46 tras recortarla para unas 20 personas, cuatro puertas).
  */
 public final class Bunkers {
-	public static final int SX = 96, SY = 34, SZ = 99;
+	public static final int SX = 46, SY = 32, SZ = 46;
 	public static final String NOMBRE_DEFECTO = "Búnker de Chamo";
 	private static final Identifier ESTRUCTURA = Identifier.of("fabisafio", "bunker");
 	/** Las cuatro puertas, desde la esquina del búnker. */
-	public static final BlockPos[] PUERTAS = {new BlockPos(5, 3, 54), new BlockPos(45, 3, 7), new BlockPos(52, 3, 94), new BlockPos(92, 3, 47)};
+	public static final BlockPos[] PUERTAS = {new BlockPos(3, 3, 26), new BlockPos(19, 3, 3), new BlockPos(26, 3, 42), new BlockPos(42, 3, 19)};
 	/** Entre dos búnkers tiene que haber al menos esto (bloques). */
 	private static final int DISTANCIA_MIN = 1500;
 	/** Nivel de permisos para construir dentro de un búnker (los de creativo siempre pueden). */
@@ -132,7 +132,7 @@ public final class Bunkers {
 			ctx.getSource().sendError(Text.literal("El nombre tiene que tener entre 1 y 32 letras."));
 			return 0;
 		}
-		BlockPos esquina = p.getBlockPos().add(-48, 0, -49);
+		BlockPos esquina = p.getBlockPos().add(-SX / 2, 0, -SZ / 2);
 		String malo = motivoCerca(p.getServer(), p.getWorld().getRegistryKey().getValue().toString(), esquina);
 		if (malo != null) {
 			ctx.getSource().sendError(Text.literal(malo));
@@ -212,7 +212,7 @@ public final class Bunkers {
 		int cx = (int) Math.floor(admin.getX() + Math.cos(ang) * 1000.0);
 		int cz = (int) Math.floor(admin.getZ() + Math.sin(ang) * 1000.0);
 		int cy = nivel.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, cx, cz);
-		BlockPos esquina = new BlockPos(cx - 48, Math.max(cy, nivel.getSeaLevel()), cz - 49);
+		BlockPos esquina = new BlockPos(cx - SX / 2, Math.max(cy, nivel.getSeaLevel()), cz - SZ / 2);
 		return construir(nivel, esquina, NOMBRE_DEFECTO, null);
 	}
 
@@ -569,7 +569,7 @@ public final class Bunkers {
 	/** Un búnker construido: (ex, ey, ez) es su esquina de menor X, Y y Z. */
 	public record Bunker(String nombre, String dimension, int ex, int ey, int ez) {
 		public double mx() {
-			return this.ex + 48.0;
+			return this.ex + SX / 2.0;
 		}
 
 		public double my() {
@@ -577,7 +577,7 @@ public final class Bunkers {
 		}
 
 		public double mz() {
-			return this.ez + 49.5;
+			return this.ez + SZ / 2.0;
 		}
 
 		public String clave() {

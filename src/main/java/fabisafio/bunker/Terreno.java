@@ -14,6 +14,8 @@ final class Terreno {
    private static final int EXPLANADA = 6;
    private static final int LADERA_MAX = 80;
    private static final int ALTO_LIBRE = 16;
+   /** Radio de la ladera alrededor del búnker (bloques). */
+   private static final int ALCANCE = 60;
    private static final int FLAGS = 18;
 
    private Terreno() {
@@ -53,8 +55,7 @@ final class Terreno {
       private final int ey;
       private final int ez;
       private final BitSet ocupado;
-      private final int alcance = 86;
-      private final int ancho;
+            private final int ancho;
       private final int total;
       private int capa;
       private int columna;
@@ -66,8 +67,8 @@ final class Terreno {
          this.ey = esquina.getY();
          this.ez = esquina.getZ();
          this.ocupado = ocupado;
-         this.ancho = 96 + 2 * 86;
-         this.total = this.ancho * (99 + 2 * 86);
+         this.ancho = Bunkers.SX + 2 * ALCANCE;
+         this.total = this.ancho * (Bunkers.SZ + 2 * ALCANCE);
       }
 
       ServerWorld nivel() {
@@ -76,10 +77,10 @@ final class Terreno {
 
       boolean paso() {
          BlockState aire = Blocks.AIR.getDefaultState();
-         int sx = 96;
-         int sz = 99;
-         if (this.capa < 34) {
-            for (int n = 0; n < 2 && this.capa < 34; this.capa++) {
+         int sx = Bunkers.SX;
+         int sz = Bunkers.SZ;
+         if (this.capa < Bunkers.SY) {
+            for (int n = 0; n < 2 && this.capa < Bunkers.SY; this.capa++) {
                int y = this.capa;
 
                for (int z = 0; z < sz; z++) {
@@ -99,7 +100,7 @@ final class Terreno {
             return false;
          } else {
             for (int hasta = Math.min(this.total, this.columna + 1200); this.columna < hasta; this.columna++) {
-               this.columna(this.columna % this.ancho - 86, this.columna / this.ancho - 86, aire);
+               this.columna(this.columna % this.ancho - ALCANCE, this.columna / this.ancho - ALCANCE, aire);
             }
 
             return this.columna >= this.total;
@@ -107,13 +108,13 @@ final class Terreno {
       }
 
       private void columna(int x, int z, BlockState aire) {
-         int sx = 96;
-         int sz = 99;
+         int sx = Bunkers.SX;
+         int sz = Bunkers.SZ;
          int arriba = this.ey - 1;
          int fx = x < 0 ? -x : (x >= sx ? x - sx + 1 : 0);
          int fz = z < 0 ? -z : (z >= sz ? z - sz + 1 : 0);
          float d = MathHelper.sqrt(fx * fx + fz * fz);
-         if (!(d > 86.0F)) {
+         if (!(d > ALCANCE)) {
             int wx = this.ex + x;
             int wz = this.ez + z;
             int tope;

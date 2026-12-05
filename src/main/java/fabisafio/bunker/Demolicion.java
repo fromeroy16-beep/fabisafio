@@ -18,11 +18,11 @@ final class Demolicion {
    final UUID quien;
    private final BitSet solido;
    private final BitSet interior;
-   private int y = 33;
+   private int y = Bunkers.SY - 1;
    private int z = 0;
    private int x = 0;
    private long visitadas = 0L;
-   private final long total = 323136L;
+   private final long total = (long) Bunkers.SX * Bunkers.SY * Bunkers.SZ;
 
    Demolicion(ServerWorld nivel, Bunkers.Bunker bunker, BitSet solido, BitSet interior, UUID quien) {
       this.nivel = nivel;
@@ -33,7 +33,7 @@ final class Demolicion {
    }
 
    int porcentaje() {
-      return (int)Math.min(99L, this.visitadas * 100L / 323136L);
+      return (int)Math.min(99L, this.visitadas * 100L / this.total);
    }
 
    boolean paso() {
@@ -46,7 +46,7 @@ final class Demolicion {
       double sz = 0.0;
 
       while (this.y >= 0) {
-         int idx = (this.y * 99 + this.z) * 96 + this.x;
+         int idx = (this.y * Bunkers.SZ + this.z) * Bunkers.SX + this.x;
          if (this.solido.get(idx) || this.interior.get(idx)) {
             pos.set(this.bunker.ex() + this.x, this.bunker.ey() + this.y, this.bunker.ez() + this.z);
             if (!this.nivel.getBlockState(pos).isAir()) {
@@ -59,9 +59,9 @@ final class Demolicion {
          }
 
          this.visitadas++;
-         if (++this.x >= 96) {
+         if (++this.x >= Bunkers.SX) {
             this.x = 0;
-            if (++this.z >= 99) {
+            if (++this.z >= Bunkers.SZ) {
                this.z = 0;
                this.y--;
             }
@@ -80,7 +80,7 @@ final class Demolicion {
          return false;
       }
 
-      Box caja = new Box(this.bunker.ex(), this.bunker.ey(), this.bunker.ez(), this.bunker.ex() + 96, this.bunker.ey() + 34, this.bunker.ez() + 99);
+      Box caja = new Box(this.bunker.ex(), this.bunker.ey(), this.bunker.ez(), this.bunker.ex() + Bunkers.SX, this.bunker.ey() + Bunkers.SY, this.bunker.ez() + Bunkers.SZ);
 
       for (ItemEntity it : this.nivel.getNonSpectatingEntities(ItemEntity.class, caja)) {
          it.discard();
