@@ -66,6 +66,9 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.economia.Economia.registrar();
 		fabisafio.aldeano.Aldeano.registrar();
 		fabisafio.pool.Pool.registrar();
+		fabisafio.meteoritos.Meteoritos.registrar();
+		fabisafio.meteoritos.Meteoritos.iniciar();
+		fabisafio.momento.Destruccion.iniciar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(VidaC2S.ID, (m, ctx) -> {

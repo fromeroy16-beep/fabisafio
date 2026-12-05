@@ -32,6 +32,13 @@ public abstract class BackgroundRendererMixin {
 			blue = rojo[2];
 			RenderSystem.clearColor(red, green, blue, 0.0F);
 		}
+		float[] met = fabisafio.cliente.meteoritos.MeteoritosCliente.niebla(red, green, blue);
+		if (met != null) {
+			red = met[0];
+			green = met[1];
+			blue = met[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
 		float k = PilarEfecto.nivelNiebla(camara);
 		if (k > 0.0F) {
 			red = MathHelper.lerp(k, red, 0.0F);
@@ -46,6 +53,11 @@ public abstract class BackgroundRendererMixin {
 		MisOjos.niebla(camara);
 		if (tipo != BackgroundRenderer.FogType.FOG_TERRAIN) {
 			return;
+		}
+		float[] cerca = fabisafio.cliente.meteoritos.MeteoritosCliente.distanciaNiebla(RenderSystem.getShaderFogStart(), RenderSystem.getShaderFogEnd());
+		if (cerca != null) {
+			RenderSystem.setShaderFogStart(cerca[0]);
+			RenderSystem.setShaderFogEnd(cerca[1]);
 		}
 		float k = PilarEfecto.nivelNiebla(camara);
 		if (k > 0.0F) {

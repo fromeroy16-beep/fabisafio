@@ -504,6 +504,29 @@ public final class Bunkers {
 		return false;
 	}
 
+	/** Los bloques del propio búnker no se pueden romper con cráteres ni explosiones. */
+	public static boolean protegido(World nivel, BlockPos p, BlockState s) {
+		return esBloqueDeBunker(s) && enCaja(nivel, p);
+	}
+
+	/** Si ese punto está a menos de {@code margen} bloques de algún búnker (o de uno en obra). */
+	public static boolean cercaDeBunker(ServerWorld nivel, double x, double z, double margen) {
+		if (margen <= 0.0) {
+			return false;
+		}
+		String dim = nivel.getRegistryKey().getValue().toString();
+		List<Bunker> todos = new ArrayList<>(datos(nivel.getServer()).lista);
+		for (Object[] o : OBRAS) {
+			todos.add((Bunker) o[1]);
+		}
+		for (Bunker b : todos) {
+			if (b.dimension().equals(dim) && x >= b.ex() - margen && x <= b.ex() + SX + margen && z >= b.ez() - margen && z <= b.ez() + SZ + margen) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static boolean esBloqueDeBunker(BlockState s) {
 		Block b = s.getBlock();
 		return b == BloquesBunker.LADRILLO || b == BloquesBunker.ESCALERA || b == BloquesBunker.PISO || b == BloquesBunker.PELIGRO

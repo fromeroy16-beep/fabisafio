@@ -84,7 +84,7 @@ public final class Momentos {
 			true, false),
 		new Momento(BUNKER_METEORITOS, "Lluvia de meteoritos",
 			"¡Peñis ha iniciado una Lluvia de Meteoritos! Chamo creó un Búnker para refugiarnos hasta que termine. Deben llegar allí antes que termine el contador o morirán. Diríjanse a {búnker}.",
-			true, false));
+			true, true));
 
 	private Momentos() {
 	}

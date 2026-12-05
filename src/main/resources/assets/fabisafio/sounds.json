@@ -176,5 +176,29 @@
         "attenuation_distance": 48
       }
     ]
+  },
+  "meteoritos.vuelo": {
+    "sounds": [
+      {
+        "name": "fabisafio:meteoritos/vuelo",
+        "preload": true
+      }
+    ]
+  },
+  "meteoritos.impacto": {
+    "sounds": [
+      {
+        "name": "fabisafio:meteoritos/impacto",
+        "preload": true
+      }
+    ]
+  },
+  "meteoritos.ambiente": {
+    "sounds": [
+      {
+        "name": "fabisafio:meteoritos/ambiente",
+        "stream": true
+      }
+    ]
   }
 }

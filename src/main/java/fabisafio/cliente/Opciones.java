@@ -16,6 +16,8 @@ public final class Opciones {
 	public static boolean verChamis = true;
 	/** false = no mostrar el saldo de fabitas arriba a la derecha. */
 	public static boolean verSaldo = true;
+	/** Calidad de los efectos grandes (meteoritos, agujeros negros, supernova): 0 = baja, 1 = media, 2 = alta. */
+	public static int calidad = 1;
 	/** Aspecto del panel de las mesas: textura (Madera), letra (Rajdhani) y diseño (Cajas). */
 	public static int mesaTextura = 5;
 	public static int mesaLetra = 1;
@@ -43,6 +45,7 @@ public final class Opciones {
 			ruletaHd = !"simple".equals(p.getProperty("ruleta", "hd"));
 			verChamis = !"no".equals(p.getProperty("momento_chamis", "si"));
 			verSaldo = !"no".equals(p.getProperty("saldo", "si"));
+			calidad = entero(p, "calidad_efectos", 1, 2);
 			mesaTextura = entero(p, "mesa_textura", 5, 6);
 			mesaLetra = entero(p, "mesa_letra", 1, 3);
 			mesaDiseno = entero(p, "mesa_diseno", 0, 5);
@@ -55,6 +58,7 @@ public final class Opciones {
 		p.setProperty("ruleta", ruletaHd ? "hd" : "simple");
 		p.setProperty("momento_chamis", verChamis ? "si" : "no");
 		p.setProperty("saldo", verSaldo ? "si" : "no");
+		p.setProperty("calidad_efectos", String.valueOf(calidad));
 		p.setProperty("mesa_textura", String.valueOf(mesaTextura));
 		p.setProperty("mesa_letra", String.valueOf(mesaLetra));
 		p.setProperty("mesa_diseno", String.valueOf(mesaDiseno));

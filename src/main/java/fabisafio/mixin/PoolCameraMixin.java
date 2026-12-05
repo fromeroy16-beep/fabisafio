@@ -41,4 +41,13 @@ public abstract class PoolCameraMixin {
 			this.thirdPerson = true;
 		}
 	}
+
+	/** El golpe de cámara de los efectos grandes (meteoritos, supernova). */
+	@Inject(method = "update", at = @At("TAIL"))
+	private void fabisafio$sacudida(BlockView area, Entity foco, boolean tercera, boolean inversa, float delta, CallbackInfo ci) {
+		float[] d = fabisafio.cliente.Sacudida.desvio();
+		if (d != null) {
+			this.setRotation(this.yaw + d[0], this.pitch + d[1]);
+		}
+	}
 }

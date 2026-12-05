@@ -116,6 +116,8 @@ public final class MomentoCliente {
 				}
 			}
 			case "cielo" -> CieloRojo.recibir(p.valor());
+			case "meteoritos" -> fabisafio.cliente.meteoritos.MeteoritosCliente.recibir(p.valor());
+			case "meteorito_impacto" -> fabisafio.cliente.meteoritos.MeteoritosCliente.impacto(p.valor(), p.texto());
 			case "contador" -> contador(p.valor());
 			case "momentos" -> {
 				momentos.clear();
@@ -418,6 +420,7 @@ public final class MomentoCliente {
 	}
 
 	public static void parar() {
+		fabisafio.cliente.meteoritos.MeteoritosCliente.limpiar();
 		pendiente = 0;
 		pararMusica();
 		fabisafio.cliente.cine.Cine.parar();

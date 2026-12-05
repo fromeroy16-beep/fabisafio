@@ -52,6 +52,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "pilar_cielo"), VertexFormats.POSITION, PilarEfecto::shaderCielo);
 			ctx.register(Identifier.of("fabisafio", "baile_skin"), VertexFormats.POSITION_TEXTURE_COLOR, Baile::shader);
 			ctx.register(Identifier.of("fabisafio", "cielo_penis"), VertexFormats.POSITION, CieloRojo::shader);
+			ctx.register(Identifier.of("fabisafio", "meteoritos"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.meteoritos.MeteoritosCliente::shader);
 			ctx.register(Identifier.of("fabisafio", "cine_3d"), VertexFormats.POSITION_TEXTURE_COLOR_NORMAL, fabisafio.cliente.cine.Cine::shader3d);
 			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
@@ -64,6 +65,9 @@ public class FabisafioCliente implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.bunker.PuertaBunker.BE, fabisafio.cliente.bunker.PuertaBunkerRenderer::new);
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
+		WorldRenderEvents.END.register(fabisafio.cliente.meteoritos.MeteoritosCliente::alDibujar);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.meteoritos.Meteoritos.METEORITO,
+			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 
 		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {
@@ -110,6 +114,8 @@ public class FabisafioCliente implements ClientModInitializer {
 			Baile.parar();
 			MisOjos.salir();
 			MomentoCliente.salir();
+			fabisafio.cliente.meteoritos.MeteoritosCliente.limpiar();
+			fabisafio.cliente.Sacudida.limpiar();
 			MuerteCliente.salir();
 			Recursos.activosCliente = Set.of();
 			fabisafio.cliente.economia.CajeroCliente.saldo = 0L;
@@ -119,6 +125,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			fabisafio.cliente.cine.Cine.dibujar(ctx);
 			MuerteCliente.dibujar(ctx);
 			MomentoCliente.tinte(ctx);
+			fabisafio.cliente.meteoritos.MeteoritosCliente.tinte(ctx);
 			Baile.dibujar(ctx);
 			RuletaHud.dibujar(ctx);
 			RuletaSimple.dibujar(ctx);
@@ -130,6 +137,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(c -> {
 			Pintor.subirPendientes();
 			MomentoCliente.tick();
+			fabisafio.cliente.meteoritos.MeteoritosCliente.alTick();
 			MuerteCliente.tick();
 			while (AvisoHud.OCULTAR.wasPressed()) {
 				AvisoHud.alternar();

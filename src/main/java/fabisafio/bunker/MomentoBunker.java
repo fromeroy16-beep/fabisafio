@@ -85,6 +85,9 @@ public final class MomentoBunker {
 		cierra = tick + Math.max(1, segundos) * 20L;
 		cerrada = false;
 		ponerPuerta(server, true);
+		if (METEORITOS.equals(id)) {
+			fabisafio.meteoritos.Meteoritos.empezarLluvia(server);
+		}
 	}
 
 	/** El momento se acabó (o lo pararon): la puerta se abre y queda abierta un rato. */
@@ -93,6 +96,9 @@ public final class MomentoBunker {
 			return;
 		}
 		ponerPuerta(server, true);
+		if (METEORITOS.equals(id)) {
+			fabisafio.meteoritos.Meteoritos.terminar(server);
+		}
 		bunkerFinal = bunker;
 		puertaFinal = puerta;
 		cierreFinal = tick + FINAL_ABIERTO_S * 20L;

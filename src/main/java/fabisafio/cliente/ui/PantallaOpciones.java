@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 
 /** Tecla R para quien no es operador: solo cómo ver la ruleta. */
 public class PantallaOpciones extends Screen {
-	private static final int W = 220, H = 184;
+	private static final int W = 220, H = 228;
 	private final Screen padre;
 	private int ox, oy;
 
@@ -64,6 +64,12 @@ public class PantallaOpciones extends Screen {
 		Ui.etiqueta(c, "SALDO", ox + 14, oy + 136);
 		Ui.chip(c, mx, my, ox + 14, oy + 146, bw, 22, "Ver", Opciones.verSaldo, 0xF2B83A);
 		Ui.chip(c, mx, my, ox + 20 + bw, oy + 146, bw, 22, "No ver", !Opciones.verSaldo, 0xF2B83A);
+		Ui.etiqueta(c, "EFECTOS", ox + 14, oy + 180);
+		int tw = (W - 40) / 3;
+		String[] nombres = {"Baja", "Media", "Alta"};
+		for (int k = 0; k < 3; k++) {
+			Ui.chip(c, mx, my, ox + 14 + k * (tw + 6), oy + 190, tw, 22, nombres[k], Opciones.calidad == k, 0xF28A3A);
+		}
 		super.render(c, mx, my, d);
 	}
 
@@ -102,6 +108,14 @@ public class PantallaOpciones extends Screen {
 			Opciones.verSaldo = false;
 			Opciones.guardar();
 			return true;
+		}
+		int tw = (W - 40) / 3;
+		for (int k = 0; k < 3; k++) {
+			if (b == 0 && Ui.sobre(mx, my, ox + 14 + k * (tw + 6), oy + 190, tw, 22)) {
+				Opciones.calidad = k;
+				Opciones.guardar();
+				return true;
+			}
 		}
 		if (b == 0 && !Ui.sobre(mx, my, ox, oy, W, H)) {
 			close();
