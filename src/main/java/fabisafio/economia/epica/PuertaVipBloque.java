@@ -26,14 +26,14 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 /**
- * Una de las 8 piezas de la puerta VIP (2 columnas por 4 filas; la fila de arriba lleva la corona). Se pone de una vez con el ítem,
+ * Una de las 8 piezas de la puerta VIP (3 columnas por 4 filas; la fila de arriba lleva la corona). Se pone de una vez con el ítem,
  * se quita de una vez, y es sólida siempre: nadie pasa si no es con un pase. Mismas propiedades en la vista y en el servidor.
  */
 public class PuertaVipBloque extends Block {
 	public static final MapCodec<PuertaVipBloque> CODEC = createCodec(PuertaVipBloque::new);
 	public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-	/** 0 = la hoja de la izquierda vista desde el frente, 1 = la de la derecha. */
-	public static final IntProperty COL = IntProperty.of("col", 0, 1);
+	/** 0 = la columna de la izquierda vista desde el frente, 1 = la del centro, 2 = la de la derecha. */
+	public static final IntProperty COL = IntProperty.of("col", 0, 2);
 	/** 0 = abajo ... 3 = la fila de la corona. */
 	public static final IntProperty FILA = IntProperty.of("fila", 0, 3);
 	private static final VoxelShape NORTE_SUR = Block.createCuboidShape(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
@@ -71,14 +71,14 @@ public class PuertaVipBloque extends Block {
 	/** El centro de la puerta a la altura del suelo. */
 	public static Vec3d centro(BlockPos origen, Direction frente) {
 		Direction d = derecha(frente);
-		return new Vec3d(origen.getX() + 0.5 + d.getOffsetX() * 0.5, origen.getY(), origen.getZ() + 0.5 + d.getOffsetZ() * 0.5);
+		return new Vec3d(origen.getX() + 0.5 + d.getOffsetX(), origen.getY(), origen.getZ() + 0.5 + d.getOffsetZ());
 	}
 
 	@Override
 	public BlockState getPlacementState(ItemPlacementContext ctx) {
 		Direction frente = ctx.getHorizontalPlayerFacing().getOpposite();
 		BlockPos o = ctx.getBlockPos();
-		for (int c = 0; c < 2; c++) {
+		for (int c = 0; c < 3; c++) {
 			for (int f = 0; f < 4; f++) {
 				if (c == 0 && f == 0) {
 					continue;
@@ -95,7 +95,7 @@ public class PuertaVipBloque extends Block {
 	@Override
 	public void onPlaced(World w, BlockPos pos, BlockState s, LivingEntity quien, ItemStack item) {
 		Direction frente = s.get(FACING);
-		for (int c = 0; c < 2; c++) {
+		for (int c = 0; c < 3; c++) {
 			for (int f = 0; f < 4; f++) {
 				if (c == 0 && f == 0) {
 					continue;
@@ -110,7 +110,7 @@ public class PuertaVipBloque extends Block {
 		if (!w.isClient) {
 			BlockPos o = origen(pos, s);
 			Direction frente = s.get(FACING);
-			for (int c = 0; c < 2; c++) {
+			for (int c = 0; c < 3; c++) {
 				for (int f = 0; f < 4; f++) {
 					BlockPos p = parte(o, frente, c, f);
 					if (!p.equals(pos) && w.getBlockState(p).isOf(this)) {
