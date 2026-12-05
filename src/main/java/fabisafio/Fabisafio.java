@@ -59,6 +59,7 @@ public class Fabisafio implements ModInitializer {
 		Aurorita.registrar();
 		fabisafio.corazones.Corazones.registrar();
 		fabisafio.totem.Totems.registrar();
+		fabisafio.bunker.PuertaBunker.registrar();
 		fabisafio.economia.Economia.registrar();
 		fabisafio.aldeano.Aldeano.registrar();
 		fabisafio.pool.Pool.registrar();

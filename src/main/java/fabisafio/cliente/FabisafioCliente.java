@@ -62,6 +62,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			BlockRenderLayerMap.INSTANCE.putBlock(mesa, RenderLayer.getCutout());
 		}
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.bunker.PuertaBunker.BE, fabisafio.cliente.bunker.PuertaBunkerRenderer::new);
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 

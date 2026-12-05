@@ -1,0 +1,196 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_0_0_0"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_0_0_1"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_0_0_2"
+  },
+  "px=0,py=0,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_0_0_3"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_0_1_0"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_0_1_1"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_0_1_2"
+  },
+  "px=0,py=1,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_0_1_3"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_0_2_0"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_0_2_1"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_0_2_2"
+  },
+  "px=0,py=2,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_0_2_3"
+  },
+  "px=0,py=3,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_0_3_0"
+  },
+  "px=0,py=3,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_0_3_1"
+  },
+  "px=0,py=3,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_0_3_2"
+  },
+  "px=0,py=3,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_0_3_3"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_1_0_0"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_1_0_1"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_1_0_2"
+  },
+  "px=1,py=0,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_1_0_3"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_1_1_0"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_1_1_1"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_1_1_2"
+  },
+  "px=1,py=1,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_1_1_3"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_1_2_0"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_1_2_1"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_1_2_2"
+  },
+  "px=1,py=2,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_1_2_3"
+  },
+  "px=1,py=3,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_1_3_0"
+  },
+  "px=1,py=3,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_1_3_1"
+  },
+  "px=1,py=3,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_1_3_2"
+  },
+  "px=1,py=3,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_1_3_3"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_2_0_0"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_2_0_1"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_2_0_2"
+  },
+  "px=2,py=0,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_2_0_3"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_2_1_0"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_2_1_1"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_2_1_2"
+  },
+  "px=2,py=1,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_2_1_3"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_2_2_0"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_2_2_1"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_2_2_2"
+  },
+  "px=2,py=2,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_2_2_3"
+  },
+  "px=2,py=3,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_2_3_0"
+  },
+  "px=2,py=3,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_2_3_1"
+  },
+  "px=2,py=3,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_2_3_2"
+  },
+  "px=2,py=3,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_2_3_3"
+  },
+  "px=3,py=0,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_3_0_0"
+  },
+  "px=3,py=0,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_3_0_1"
+  },
+  "px=3,py=0,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_3_0_2"
+  },
+  "px=3,py=0,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_3_0_3"
+  },
+  "px=3,py=1,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_3_1_0"
+  },
+  "px=3,py=1,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_3_1_1"
+  },
+  "px=3,py=1,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_3_1_2"
+  },
+  "px=3,py=1,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_3_1_3"
+  },
+  "px=3,py=2,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_3_2_0"
+  },
+  "px=3,py=2,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_3_2_1"
+  },
+  "px=3,py=2,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_3_2_2"
+  },
+  "px=3,py=2,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_3_2_3"
+  },
+  "px=3,py=3,pz=0": {
+   "model": "fabisafio:block/ladrillo_bunker_3_3_0"
+  },
+  "px=3,py=3,pz=1": {
+   "model": "fabisafio:block/ladrillo_bunker_3_3_1"
+  },
+  "px=3,py=3,pz=2": {
+   "model": "fabisafio:block/ladrillo_bunker_3_3_2"
+  },
+  "px=3,py=3,pz=3": {
+   "model": "fabisafio:block/ladrillo_bunker_3_3_3"
+  }
+ }
+}

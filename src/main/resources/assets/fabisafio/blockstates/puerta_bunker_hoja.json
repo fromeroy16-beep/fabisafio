@@ -1,0 +1,5 @@
+{
+  "multipart": [
+    { "apply": { "model": "fabisafio:block/puerta_bunker_vacio" } }
+  ]
+}

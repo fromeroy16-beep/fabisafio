@@ -41,5 +41,14 @@
   "subtitles.fabisafio.aldeano_activar": "El Aldeano Fabisafío se activa",
   "subtitles.fabisafio.aldeano_voz": "Aldeano Fabisafío",
   "block.fabisafio.pool_mesa": "Mesa de pool",
-  "block.fabisafio.mesa_ruleta": "Mesa de ruleta"
+  "block.fabisafio.mesa_ruleta": "Mesa de ruleta",
+  "block.fabisafio.puerta_bunker": "Puerta de Búnker",
+  "block.fabisafio.puerta_grande": "Puerta Grande",
+  "item.fabisafio.puerta_grande": "Puerta Grande",
+  "subtitles.fabisafio.puerta_bunker.abrir": "La puerta de búnker se abre",
+  "subtitles.fabisafio.puerta_bunker.cerrar": "La puerta de búnker se cierra",
+  "block.fabisafio.ladrillo_bunker": "Ladrillo de Búnker",
+  "block.fabisafio.escalera_bunker": "Escalera de Búnker",
+  "block.fabisafio.piso_bunker": "Piso de Búnker",
+  "block.fabisafio.peligro_bunker": "Bloque de Peligro de Búnker"
 }

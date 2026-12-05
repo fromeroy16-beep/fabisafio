@@ -156,5 +156,25 @@
         "preload": true
       }
     ]
+  },
+  "puerta_bunker.abrir": {
+    "category": "block",
+    "subtitle": "subtitles.fabisafio.puerta_bunker.abrir",
+    "sounds": [
+      {
+        "name": "fabisafio:puerta_bunker_abrir",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "puerta_bunker.cerrar": {
+    "category": "block",
+    "subtitle": "subtitles.fabisafio.puerta_bunker.cerrar",
+    "sounds": [
+      {
+        "name": "fabisafio:puerta_bunker_cerrar",
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

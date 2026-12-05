@@ -41,5 +41,14 @@
   "subtitles.fabisafio.aldeano_activar": "The Fabisafío Villager wakes up",
   "subtitles.fabisafio.aldeano_voz": "Fabisafío Villager",
   "block.fabisafio.pool_mesa": "Pool table",
-  "block.fabisafio.mesa_ruleta": "Roulette table"
+  "block.fabisafio.mesa_ruleta": "Roulette table",
+  "block.fabisafio.puerta_bunker": "Bunker Door",
+  "block.fabisafio.puerta_grande": "Big Door",
+  "item.fabisafio.puerta_grande": "Big Door",
+  "subtitles.fabisafio.puerta_bunker.abrir": "Bunker door opens",
+  "subtitles.fabisafio.puerta_bunker.cerrar": "Bunker door closes",
+  "block.fabisafio.ladrillo_bunker": "Bunker Brick",
+  "block.fabisafio.escalera_bunker": "Bunker Stairs",
+  "block.fabisafio.piso_bunker": "Bunker Floor",
+  "block.fabisafio.peligro_bunker": "Bunker Hazard Block"
 }
