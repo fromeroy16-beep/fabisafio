@@ -12,7 +12,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 
-/** La puerta VIP (2 de ancho por 4 de alto con la corona): siempre cerrada, solo teletransporta a quien usa un pase. */
+/** La puerta VIP (3 de ancho por 4 de alto con la corona): siempre cerrada, solo teletransporta a quien usa un pase. */
 public final class PuertaVip {
 	public static final Identifier ID = Identifier.of("fabisafio", "puerta_vip");
 	public static final Block BLOQUE = new PuertaVipBloque(AbstractBlock.Settings.create()
