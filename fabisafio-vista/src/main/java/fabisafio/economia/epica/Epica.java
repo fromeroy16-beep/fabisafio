@@ -27,5 +27,7 @@ public final class Epica {
 		Registry.register(Registries.BLOCK, ID_TAQUILLA, TAQUILLA);
 		Registry.register(Registries.ITEM, ID_TAQUILLA, ITEM_TAQUILLA);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.OPERATOR).register(e -> e.add(ITEM_TAQUILLA));
+		PaseVip.registrar();
+		PuertaVip.registrar();
 	}
 }
