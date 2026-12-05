@@ -54,6 +54,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			ctx.register(Identifier.of("fabisafio", "cielo_penis"), VertexFormats.POSITION, CieloRojo::shader);
 			ctx.register(Identifier.of("fabisafio", "meteoritos"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.meteoritos.MeteoritosCliente::shader);
 			fabisafio.cliente.supernova.SupernovaRender.registrarShaders(ctx);
+			CieloMorado.registrarShader(ctx);
 			ctx.register(Identifier.of("fabisafio", "cine_3d"), VertexFormats.POSITION_TEXTURE_COLOR_NORMAL, fabisafio.cliente.cine.Cine::shader3d);
 			ctx.register(Identifier.of("fabisafio", "cine_capa"), VertexFormats.POSITION_TEXTURE_COLOR, fabisafio.cliente.cine.Cine::shaderCapa);
 		});
@@ -65,6 +66,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		}
 		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.bunker.PuertaBunker.BE, fabisafio.cliente.bunker.PuertaBunkerRenderer::new);
+		WorldRenderEvents.END.register(CieloMorado::alDibujarMundo);
 		WorldRenderEvents.END.register(CieloRojo::alDibujarMundo);
 		WorldRenderEvents.END.register(fabisafio.cliente.meteoritos.MeteoritosCliente::alDibujar);
 		WorldRenderEvents.END.register(fabisafio.cliente.supernova.SupernovaRender::alDibujar);

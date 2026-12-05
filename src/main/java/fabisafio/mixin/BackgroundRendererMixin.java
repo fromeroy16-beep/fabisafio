@@ -25,6 +25,13 @@ public abstract class BackgroundRendererMixin {
 
 	@Inject(method = "render", at = @At("TAIL"))
 	private static void fabisafio$color(Camera camara, float tickDelta, ClientWorld w, int vista, float oscuridad, CallbackInfo ci) {
+		float[] morado = fabisafio.cliente.CieloMorado.niebla(red, green, blue, tickDelta);
+		if (morado != null) {
+			red = morado[0];
+			green = morado[1];
+			blue = morado[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
 		float[] rojo = fabisafio.cliente.CieloRojo.niebla(red, green, blue);
 		if (rojo != null) {
 			red = rojo[0];

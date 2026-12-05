@@ -7,12 +7,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Sin nubes mientras dura el Momento Peñis (como NubesReviil del prototipo). */
+/** Sin nubes mientras dura el Momento Peñis (como NubesReviil del prototipo) y para quien eligió el cielo morado. */
 @Mixin(WorldRenderer.class)
 public abstract class WorldRendererMixin {
 	@Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$sinNubes(CallbackInfo ci) {
-		if (MomentoCliente.activo()) {
+		if (MomentoCliente.activo() || fabisafio.cliente.CieloMorado.sinNubes()) {
 			ci.cancel();
 		}
 	}

@@ -18,6 +18,8 @@ public final class Opciones {
 	public static boolean verSaldo = true;
 	/** Calidad de los efectos grandes (meteoritos, agujeros negros, supernova): 0 = baja, 1 = media, 2 = alta. */
 	public static int calidad = 1;
+	/** true = de noche se ve el cielo rosado-morado con estrellas (sin nubes); false = el cielo normal de Minecraft. */
+	public static boolean cieloMorado = true;
 	/** Aspecto del panel de las mesas: textura (Madera), letra (Rajdhani) y diseño (Cajas). */
 	public static int mesaTextura = 5;
 	public static int mesaLetra = 1;
@@ -46,6 +48,7 @@ public final class Opciones {
 			verChamis = !"no".equals(p.getProperty("momento_chamis", "si"));
 			verSaldo = !"no".equals(p.getProperty("saldo", "si"));
 			calidad = entero(p, "calidad_efectos", 1, 2);
+			cieloMorado = !"normal".equals(p.getProperty("cielo", "morado"));
 			mesaTextura = entero(p, "mesa_textura", 5, 6);
 			mesaLetra = entero(p, "mesa_letra", 1, 3);
 			mesaDiseno = entero(p, "mesa_diseno", 0, 5);
@@ -59,6 +62,7 @@ public final class Opciones {
 		p.setProperty("momento_chamis", verChamis ? "si" : "no");
 		p.setProperty("saldo", verSaldo ? "si" : "no");
 		p.setProperty("calidad_efectos", String.valueOf(calidad));
+		p.setProperty("cielo", cieloMorado ? "morado" : "normal");
 		p.setProperty("mesa_textura", String.valueOf(mesaTextura));
 		p.setProperty("mesa_letra", String.valueOf(mesaLetra));
 		p.setProperty("mesa_diseno", String.valueOf(mesaDiseno));
