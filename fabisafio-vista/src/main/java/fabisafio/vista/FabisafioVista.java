@@ -41,6 +41,7 @@ public class FabisafioVista implements ModInitializer {
 		Fabitas.registrar();
 		Cajero.registrar();
 		Tragamonedas.registrar();
+		fabisafio.economia.epica.Epica.registrar();
 		MesaRed.registrarTipos();
 		Mesa.registrar();
 		Aldeano.registrar();

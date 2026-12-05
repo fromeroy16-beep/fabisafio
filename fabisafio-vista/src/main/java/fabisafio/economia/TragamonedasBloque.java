@@ -29,12 +29,16 @@ import org.jetbrains.annotations.Nullable;
 
 /** El tragamonedas tal como lo ve el jugador; el cobro y los premios los lleva el servidor. */
 public class TragamonedasBloque extends BlockWithEntity {
-	public static final MapCodec<TragamonedasBloque> CODEC = createCodec(TragamonedasBloque::new);
+	public static final MapCodec<TragamonedasBloque> CODEC = createCodec(s -> new TragamonedasBloque(s, 0));
 	public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 	public static final EnumProperty<ParteTragamonedas> PARTE = EnumProperty.of("part", ParteTragamonedas.class);
 
-	public TragamonedasBloque(Settings s) {
+	/** 0 clásica, 1 Aurorita, 2 Negra. */
+	public final int nivel;
+
+	public TragamonedasBloque(Settings s, int nivel) {
 		super(s);
+		this.nivel = nivel;
 		setDefaultState(stateManager.getDefaultState().with(FACING, Direction.NORTH).with(PARTE, ParteTragamonedas.LOWER));
 	}
 
