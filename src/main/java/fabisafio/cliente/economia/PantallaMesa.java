@@ -91,6 +91,9 @@ public class PantallaMesa extends Screen {
 		super(Text.literal(juego.nombre));
 		this.pos = pos;
 		this.juego = juego;
+		if (juego == JuegoMesa.RULETA_RUSA) {
+			RusaRender.mesaActual = pos;
+		}
 		actualizar(json);
 	}
 

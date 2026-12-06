@@ -16,6 +16,7 @@ public final class MesaCliente {
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.mesa.Mesa.BE_RUSA, RusaRender::new);
 		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tick) -> RusaRender.hud(ctx));
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(RusaRender::alTick);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.END.register(RusaRender::alDibujarMundo);
 	}
 
 	private static void recibir(MesaRed.EstadoS2C m) {

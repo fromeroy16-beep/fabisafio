@@ -4,14 +4,16 @@ import fabisafio.economia.mesa.JuegoMesa;
 import fabisafio.economia.mesa.MesaBloque;
 import fabisafio.economia.mesa.RusaBE;
 import java.util.UUID;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.option.Perspective;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
@@ -23,17 +25,20 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * La escena de la mesa de ruleta rusa: el revólver sobre la mesa y, cuando alguien juega, él mismo con el brazo:
- * toma el revólver, abre el tambor, toma una bala de la bandeja, la mete, cierra y gira el tambor; después se lo
- * lleva junto a la oreja, amartilla, aguanta y dispara. Todo sale de lo guardado en {@link RusaBE} (quién, cuándo y
- * si sale la bala), así que lo ven igual todos los que están cerca. No hay ningún pitido: el disparo es solo
- * estruendo, humo y un fogonazo.
+ * La escena de la mesa de ruleta rusa: el revólver sobre la mesa y, cuando alguien juega, él mismo con sus brazos:
+ * toma el revólver, abre el tambor, toma una bala de la bandeja con la otra mano, la mete, cierra y gira el tambor;
+ * después se lo lleva junto a la oreja, amartilla, aguanta y dispara. Todo sale de lo guardado en {@link RusaBE}
+ * (quién, cuándo y si sale la bala), así que lo ven igual todos los que están cerca.
+ * Al que juega se le dibuja en primera persona, pegado a su cámara (sus manos y el revólver delante de sus ojos);
+ * a los demás, con un brazo desde el hombro del jugador. No hay ningún pitido: el disparo es solo estruendo,
+ * humo y un fogonazo.
  */
 public class RusaRender implements BlockEntityRenderer<RusaBE> {
 	private static final Identifier BLANCO = Identifier.of("fabisafio", "textures/mesa_ruleta/blanco.png");
@@ -57,11 +62,13 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 	private static final int[] FOGONAZO = {255, 214, 120};
 	private static final int[] FOGONAZO_B = {255, 250, 220};
 
-	/** La vista que tenía el jugador antes de que la escena lo pusiera de frente (null si no la cambió). */
-	private static Perspective previa;
-	private static long vistaHasta;
+	/** La mesa de ruleta rusa que el jugador abrió por última vez (para dibujarle sus manos sin depender de qué se ve). */
+	public static BlockPos mesaActual;
 	/** Cuándo (ms) fue el último fogonazo en la pantalla del que disparó. */
 	private static long destelloDesde;
+	/** Cuándo (ms) se dibujó por última vez la escena en primera persona (la mano de siempre se esconde mientras tanto). */
+	private static long ultimaPrimera;
+	private static boolean manoOculta;
 
 	public RusaRender(BlockEntityRendererFactory.Context ctx) {
 	}
@@ -101,13 +108,13 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		return new Vec3d(v.x, v.y, v.z);
 	}
 
-	// ---- vista y destello de la pantalla ----
+	// ---- manos de siempre y destello de la pantalla ----
 
-	/** Si la vista del jugador se cambió para ver la escena y ya terminó, la deja como estaba. */
+	/** Si la mano de siempre se escondió para la escena y ya terminó, la devuelve. */
 	public static void alTick(MinecraftClient mc) {
-		if (previa != null && (mc.world == null || mc.world.getTime() > vistaHasta)) {
-			mc.options.setPerspective(previa);
-			previa = null;
+		if (manoOculta && System.currentTimeMillis() - ultimaPrimera > 250L) {
+			mc.gameRenderer.setRenderHand(true);
+			manoOculta = false;
 		}
 	}
 
@@ -126,20 +133,42 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		g.fill(0, 0, w, h, (a << 24) | 0xB00010);
 	}
 
-	// ---- la escena ----
+	// ---- el cálculo de la escena ----
 
-	@Override
-	public void render(RusaBE be, float parcial, MatrixStack ps, VertexConsumerProvider buf, int luz, int overlay) {
-		World w = be.getWorld();
+	/** Todo lo que hay que dibujar en este cuadro. */
+	private static final class Esc {
+		int escena;
+		Vec3d reposo;
+		Vec3d f;
+		Vec3d der;
+		Vec3d izq;
+		Vec3d o;
+		Quaternionf q;
+		float cuna;
+		float tam;
+		float martillo;
+		float flash;
+		boolean sinUna;
+		Vec3d hombroD;
+		Vec3d hombroI;
+		Vec3d manoD;
+		Vec3d manoI;
+		boolean verIzq;
+		Vec3d balaPos;
+		Quaternionf balaQ;
+		PlayerEntity jug;
+	}
+
+	/** Calcula en qué punto de la secuencia está la mesa y dónde quedan el revólver y las manos. {@code cam} != null = primera persona del que juega. */
+	private static Esc calcular(RusaBE be, World w, float parcial, Camera cam, MinecraftClient mc) {
 		BlockState st = be.getCachedState();
-		if (w == null || !(st.getBlock() instanceof MesaBloque mb) || mb.juego != JuegoMesa.RULETA_RUSA) {
-			return;
+		if (!(st.getBlock() instanceof MesaBloque mb) || mb.juego != JuegoMesa.RULETA_RUSA) {
+			return null;
 		}
 		BlockPos bp = be.getPos();
 		Direction u = MesaBloque.largo(st);
 		Direction a = MesaBloque.ancho(st);
 		double mesaY = bp.getY() + Y0;
-		// los bordes de la mesa (2 x 2) y su centro
 		double minX = Double.MAX_VALUE;
 		double maxX = -Double.MAX_VALUE;
 		double minZ = Double.MAX_VALUE;
@@ -179,7 +208,6 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		float durCarga = RusaBE.CARGA / 20.0F;
 		float durDisparo = RusaBE.DISPARO / 20.0F;
 		float durGuardar = RusaBE.GUARDAR / 20.0F;
-		// qué se está viendo: en la mesa, en la mano esperando, o una parte de la secuencia
 		int escena;
 		if (modo == RusaBE.CARGANDO) {
 			escena = t < durCarga ? 1 : 2;
@@ -204,8 +232,8 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		if (jug == null) {
 			escena = 0;
 		}
+		boolean primera = cam != null && jug != null;
 
-		// el cuerpo del que juega
 		Vec3d pie = jug == null ? reposo : jug.getLerpedPos(parcial);
 		Vec3d f = frente;
 		if (jug != null) {
@@ -215,36 +243,68 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		Vec3d der = f.crossProduct(arriba);
 		Vec3d izq = der.multiply(-1.0);
 
-		// las posiciones del revólver (en la mesa, en el pecho y en la oreja) y cómo está puesto cada una
+		// el marco de quien juega: sus ojos y hacia dónde mira (en primera persona, el de la cámara)
+		Vec3d ojos = pie.add(0.0, 1.62, 0.0);
+		Vec3d fh = f;
+		Vec3d derC = der;
+		Vec3d mira = f;
+		Vec3d arribaC = arriba;
+		if (primera) {
+			ojos = cam.getPos();
+			double yaw = Math.toRadians(cam.getYaw());
+			double pit = Math.toRadians(cam.getPitch());
+			fh = new Vec3d(-Math.sin(yaw), 0.0, Math.cos(yaw));
+			derC = fh.crossProduct(arriba);
+			mira = new Vec3d(-Math.sin(yaw) * Math.cos(pit), -Math.sin(pit), Math.cos(yaw) * Math.cos(pit));
+			arribaC = derC.crossProduct(mira);
+		}
+		Vec3d izqC = derC.multiply(-1.0);
+
 		Vec3d oReposo = reposo;
 		Quaternionf qReposo = base(f, izq, arriba);
-		double cp = Math.cos(0.95);
-		double sp = Math.sin(0.95);
-		Vec3d dPecho = f.multiply(cp).add(arriba.multiply(sp));
-		Vec3d yPecho = f.multiply(-sp).add(arriba.multiply(cp));
-		Vec3d oPecho = pie.add(0.0, 1.12, 0.0).add(f.multiply(0.42)).add(der.multiply(0.14));
-		Quaternionf qPecho = base(dPecho, yPecho, der);
-		Vec3d ojos = pie.add(0.0, 1.62, 0.0);
-		Vec3d oOreja = ojos.add(der.multiply(0.61)).add(0.0, -0.02, 0.0);
-		Quaternionf qOreja = base(der.multiply(-1.0), arriba, f);
+		Vec3d oPecho;
+		Quaternionf qPecho;
+		if (primera) {
+			// delante de los ojos, un poco abajo y a la derecha, con la parte de atrás del tambor mirando al jugador
+			double cp = Math.cos(0.30);
+			double sp = Math.sin(0.30);
+			oPecho = ojos.add(mira.multiply(0.50)).add(derC.multiply(0.05)).add(arribaC.multiply(-0.17));
+			qPecho = base(mira.multiply(cp).add(arribaC.multiply(sp)), mira.multiply(-sp).add(arribaC.multiply(cp)), derC);
+		} else {
+			double cp = Math.cos(0.95);
+			double sp = Math.sin(0.95);
+			oPecho = pie.add(0.0, 1.12, 0.0).add(f.multiply(0.42)).add(der.multiply(0.14));
+			qPecho = base(f.multiply(cp).add(arriba.multiply(sp)), f.multiply(-sp).add(arriba.multiply(cp)), der);
+		}
+		Vec3d oOreja = primera
+			? ojos.add(derC.multiply(0.50)).add(fh.multiply(0.18)).add(0.0, -0.05, 0.0)
+			: ojos.add(der.multiply(0.61)).add(0.0, -0.02, 0.0);
+		Quaternionf qOreja = base(derC.multiply(-1.0), arriba, primera ? fh : f);
 
+		Esc r = new Esc();
+		r.escena = escena;
+		r.reposo = reposo;
+		r.f = f;
+		r.der = der;
+		r.izq = izq;
+		r.jug = jug;
 		Vec3d o = oReposo;
 		Quaternionf q = qReposo;
 		float cuna = 0.0F;
 		float tam = be.vis * PI / 3.0F;
 		float martillo = 0.0F;
-		boolean manoIzq = false;
-		Vec3d izqMano = null;
-		Vec3d balaMano = null;
-		Quaternionf qBala = null;
-		boolean bandejaSinUna = false;
-		float tiempoSonidos = -1.0F;
 		float flash = 0.0F;
 		float kick = 0.0F;
+		boolean sinUna = false;
+		boolean verIzq = false;
+		Vec3d izqMano = null;
+		Vec3d balaPos = null;
+		Quaternionf balaQ = null;
+		boolean suena = false;
 
 		switch (escena) {
 			case 1 -> {
-				// cargar: sube el revólver, abre el tambor, toma una bala, la mete, cierra y lo gira
+				suena = true;
 				float s = tramo(t, 0.0F, 1.2F);
 				o = mix(oReposo, oPecho, s).add(0.0, Math.sin(s * PI) * 0.10, 0.0);
 				q = new Quaternionf(qReposo).slerp(qPecho, s);
@@ -252,57 +312,63 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 				float giro = tramo(t, 5.6F, 7.6F);
 				float e = 1.0F - (1.0F - giro) * (1.0F - giro) * (1.0F - giro);
 				tam = e * (PI * 10.0F + be.vis * PI / 3.0F);
-				// la bandeja: al lado izquierdo del jugador, la bala de más cerca de él es la que se toma
+				// la bandeja: a la izquierda del jugador; se toma la bala que queda más a su izquierda
 				Vec3d bandeja = reposo.add(izq.multiply(0.26)).add(f.multiply(0.02));
-				Vec3d primera = bandeja.add(der.multiply(-2.5 * 0.045)).add(0.0, 0.034 + 0.0165 - 0.019, 0.0);
-				Vec3d manoReposo = pie.add(0.0, 0.80, 0.0).add(izq.multiply(0.34)).add(f.multiply(0.10));
-				Vec3d manoPecho = pie.add(0.0, 1.12, 0.0).add(f.multiply(0.36)).add(izq.multiply(0.12));
-				// el fondo de la recámara 0 (con el tambor abierto) y lo que entra
+				Vec3d primeraBala = bandeja.add(der.multiply(-2.5 * 0.045)).add(0.0, 0.034 + 0.0165 - 0.019, 0.0);
+				Vec3d manoReposo = primera
+					? ojos.add(izqC.multiply(0.30)).add(arribaC.multiply(-0.62)).add(mira.multiply(0.10))
+					: pie.add(0.0, 0.80, 0.0).add(izq.multiply(0.34)).add(f.multiply(0.10));
 				Vec3d atras = puntoRevolver(o, q, cuna, -0.085, 0.0165, 0.0);
 				Vec3d adentro = puntoRevolver(o, q, cuna, -0.004, 0.0165, 0.0);
 				Quaternionf giroBala = new Quaternionf(q).rotateZ(-PI * 0.5F);
-				Vec3d sobreBala = new Vec3d(0.0, 0.058, 0.0);
+				// la mano toma la bala por el lado de afuera (por arriba si se ve desde el costado)
+				Vec3d sobreBala = primera ? izqC.multiply(0.075).add(arribaC.multiply(0.02)) : new Vec3d(0.0, 0.058, 0.0);
+				Vec3d barridoAbajo = puntoRevolver(o, q, 0.0F, 0.002, -0.035, -0.05);
+				Vec3d barridoArriba = puntoRevolver(o, q, 0.0F, 0.002, 0.035, -0.05);
 				if (t < 1.6F) {
 					izqMano = manoReposo;
 				} else if (t < 2.5F) {
-					izqMano = mix(manoReposo, primera.add(sobreBala), tramo(t, 1.6F, 2.5F));
+					izqMano = mix(manoReposo, primeraBala.add(sobreBala), tramo(t, 1.6F, 2.5F));
 				} else if (t < 3.8F) {
 					float p = tramo(t, 2.5F, 3.8F);
-					Vec3d pos = mix(primera, atras, p).add(0.0, Math.sin(p * PI) * 0.07, 0.0);
+					Vec3d pos = mix(primeraBala, atras, p).add(0.0, Math.sin(p * PI) * 0.07, 0.0);
 					izqMano = pos.add(sobreBala);
-					balaMano = pos;
-					qBala = new Quaternionf().slerp(giroBala, p);
-					bandejaSinUna = true;
+					balaPos = pos;
+					balaQ = new Quaternionf().slerp(giroBala, p);
+					sinUna = true;
 				} else if (t < 4.4F) {
 					float p = tramo(t, 3.8F, 4.4F);
 					Vec3d pos = mix(atras, adentro, p);
 					izqMano = pos.add(sobreBala);
-					balaMano = pos;
-					qBala = giroBala;
-					bandejaSinUna = true;
+					balaPos = pos;
+					balaQ = giroBala;
+					sinUna = true;
 				} else if (t < 5.0F) {
-					izqMano = mix(adentro.add(sobreBala), manoPecho, tramo(t, 4.4F, 5.0F));
-					bandejaSinUna = true;
-				} else if (t < 5.6F) {
-					izqMano = manoPecho;
-					bandejaSinUna = true;
-				} else if (t < 6.5F) {
-					izqMano = mix(manoPecho, manoReposo, tramo(t, 5.6F, 6.5F));
-					bandejaSinUna = true;
+					izqMano = mix(adentro.add(sobreBala), barridoAbajo, tramo(t, 4.4F, 5.0F));
+					sinUna = true;
+				} else if (t < 5.5F) {
+					izqMano = barridoAbajo;
+					sinUna = true;
+				} else if (t < 5.9F) {
+					// el golpe de la mano que hace girar el tambor
+					izqMano = mix(barridoAbajo, barridoArriba, tramo(t, 5.5F, 5.9F));
+					sinUna = true;
+				} else if (t < 6.6F) {
+					izqMano = mix(barridoArriba, manoReposo, tramo(t, 5.9F, 6.6F));
+					sinUna = true;
 				} else {
-					bandejaSinUna = true;
+					sinUna = true;
 				}
-				manoIzq = izqMano != null && t >= 1.5F && t < 6.5F;
-				tiempoSonidos = t;
+				verIzq = izqMano != null && t >= 1.5F && t < 6.6F;
 			}
 			case 2 -> {
 				o = oPecho;
 				q = qPecho;
 				tam = (be.vis + (modo == RusaBE.DISPARANDO ? be.k + 1 : be.k)) * PI / 3.0F;
-				bandejaSinUna = true;
+				sinUna = true;
 			}
 			case 3 -> {
-				// disparar: a la oreja, amartilla (el tambor da un paso), aguanta temblando y dispara
+				suena = true;
 				float s = tramo(t, 0.0F, 1.2F);
 				o = mix(oPecho, oOreja, s).add(0.0, Math.sin(s * PI) * 0.08, 0.0);
 				q = new Quaternionf(qPecho).slerp(qOreja, s);
@@ -328,15 +394,12 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 					}
 				}
 				if (kick > 0.0F) {
-					o = o.add(arriba.multiply(0.10 * kick)).add(der.multiply(0.04 * kick));
+					o = o.add(arriba.multiply(0.10 * kick)).add(derC.multiply(0.04 * kick));
 					q = new Quaternionf(q).rotateZ(0.7F * kick);
 				}
-				bandejaSinUna = true;
-				tiempoSonidos = t;
+				sinUna = true;
 			}
 			case 4 -> {
-				// deja el revólver en la mesa (desde el pecho, o desde la oreja si acaba de salir la bala)
-				float s;
 				Vec3d desde = oPecho;
 				Quaternionf qd = qPecho;
 				float t4 = t;
@@ -345,69 +408,121 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 					desde = oOreja;
 					qd = qOreja;
 				}
-				s = tramo(t4, 0.0F, durGuardar);
+				float s = tramo(t4, 0.0F, durGuardar);
 				o = mix(desde, oReposo, s).add(0.0, Math.sin(s * PI) * 0.10, 0.0);
 				q = new Quaternionf(qd).slerp(qReposo, s);
 				tam = (be.vis + (modo == RusaBE.DISPARANDO ? be.k + 1 : be.k)) * PI / 3.0F;
-				bandejaSinUna = true;
+				sinUna = true;
 			}
 			default -> {
 			}
 		}
 
-		// la vista del que juega se pone de frente mientras dura la secuencia, para que vea el revólver junto a su oreja
-		MinecraftClient mc = MinecraftClient.getInstance();
-		if (mc.player != null && jug != null && jug.getUuid().equals(mc.player.getUuid()) && (escena == 1 || escena == 3)) {
-			if (previa == null && mc.options.getPerspective() != Perspective.THIRD_PERSON_FRONT) {
-				previa = mc.options.getPerspective();
-				mc.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
-			}
-			vistaHasta = Math.max(vistaHasta, be.fin() + 6L);
-		}
-
-		// los sonidos y efectos de la secuencia
-		if (tiempoSonidos >= 0.0F) {
+		r.o = o;
+		r.q = q;
+		r.cuna = cuna;
+		r.tam = tam;
+		r.martillo = martillo;
+		r.flash = flash;
+		r.sinUna = sinUna;
+		r.balaPos = balaPos;
+		r.balaQ = balaQ;
+		r.verIzq = verIzq;
+		r.manoI = izqMano;
+		r.hombroD = primera ? ojos.add(derC.multiply(0.31)).add(0.0, -0.26, 0.0).add(fh.multiply(-0.02)) : pie.add(0.0, 1.38, 0.0).add(der.multiply(0.31));
+		r.hombroI = primera ? ojos.add(izqC.multiply(0.31)).add(0.0, -0.26, 0.0).add(fh.multiply(-0.02)) : pie.add(0.0, 1.38, 0.0).add(izq.multiply(0.31));
+		r.manoD = o.add(rota(q, -0.0165 - 0.01, -0.0345, 0.0));
+		if (suena) {
 			sonidos(be, w, escena, t, o, q, tam, bang, jug, mc);
 		}
+		return r;
+	}
 
-		// ---- dibujo ----
+	// ---- dibujo ----
+
+	@Override
+	public void render(RusaBE be, float parcial, MatrixStack ps, VertexConsumerProvider buf, int luz, int overlay) {
+		World w = be.getWorld();
+		if (w == null) {
+			return;
+		}
+		MinecraftClient mc = MinecraftClient.getInstance();
+		Esc e = calcular(be, w, parcial, null, mc);
+		if (e == null) {
+			return;
+		}
+		BlockPos bp = be.getPos();
+		// el que juega, mirando en primera persona, se ve a sí mismo en su propio cuadro de dibujo del mundo
+		boolean propio = e.escena != 0 && e.jug != null && mc.player != null && e.jug.getUuid().equals(mc.player.getUuid()) && mc.options.getPerspective().isFirstPerson();
 		ps.push();
 		ps.translate(-bp.getX(), -bp.getY(), -bp.getZ());
 		VertexConsumer vc = buf.getBuffer(RenderLayer.getEntityCutoutNoCull(BLANCO));
-		// la bandeja de balas
-		bandeja(vc, ps, reposo, f, der, izq, luz, bandejaSinUna ? 5 : 6);
-		if (balaMano != null && qBala != null) {
-			pieza(vc, ps, balaMano, qBala, luz, () -> bala(vc, ps, luz));
+		bandeja(vc, ps, e.reposo, e.f, e.der, e.izq, luz, e.sinUna ? 5 : 6);
+		if (!propio) {
+			jugador(vc, ps, e, luz);
 		}
-		// el revólver
-		final Vec3d fo = o;
-		final Quaternionf fq = q;
-		final float fc = cuna;
-		final float ft = tam;
-		final float fm = martillo;
-		pieza(vc, ps, o, q, luz, () -> {
+		ps.pop();
+	}
+
+	/** El que juega, en primera persona: el revólver y sus manos pegados a su cámara. */
+	public static void alDibujarMundo(WorldRenderContext ctx) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc.world == null || mc.player == null || mesaActual == null || !mc.options.getPerspective().isFirstPerson()) {
+			return;
+		}
+		if (!(mc.world.getBlockEntity(mesaActual) instanceof RusaBE be) || !be.jugador.equals(mc.player.getUuidAsString())) {
+			return;
+		}
+		Camera cam = ctx.camera();
+		Esc e = calcular(be, mc.world, ctx.tickCounter().getTickDelta(false), cam, mc);
+		if (e == null || e.escena == 0) {
+			return;
+		}
+		ultimaPrimera = System.currentTimeMillis();
+		if (!manoOculta) {
+			mc.gameRenderer.setRenderHand(false);
+			manoOculta = true;
+		}
+		Vec3d c = cam.getPos();
+		MatrixStack ps = new MatrixStack();
+		ps.multiply(RotationAxis.POSITIVE_X.rotationDegrees(cam.getPitch()));
+		ps.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(cam.getYaw() + 180.0F));
+		ps.translate(-c.x, -c.y, -c.z);
+		VertexConsumerProvider.Immediate im = mc.getBufferBuilders().getEntityVertexConsumers();
+		RenderLayer capa = RenderLayer.getEntityCutoutNoCull(BLANCO);
+		VertexConsumer vc = im.getBuffer(capa);
+		int luz = WorldRenderer.getLightmapCoordinates(mc.world, BlockPos.ofFloored(c));
+		jugador(vc, ps, e, luz);
+		im.draw(capa);
+	}
+
+	/** El revólver, la bala en la mano, los brazos y el fogonazo de este cuadro (con el origen del mundo ya puesto). */
+	private static void jugador(VertexConsumer vc, MatrixStack ps, Esc e, int luz) {
+		if (e.balaPos != null && e.balaQ != null) {
+			pieza(vc, ps, e.balaPos, e.balaQ, luz, () -> bala(vc, ps, luz));
+		}
+		final float fc = e.cuna;
+		final float ft = e.tam;
+		final float fm = e.martillo;
+		pieza(vc, ps, e.o, e.q, luz, () -> {
 			ps.scale(SC, SC, SC);
 			ps.translate(0.064F, 0.062F, 0.0F);
 			revolver(vc, ps.peek(), luz, fc, ft, fm);
 		});
-		if (escena != 0 && jug != null) {
-			// los brazos y las manos
-			Vec3d hombroD = pie.add(0.0, 1.38, 0.0).add(der.multiply(0.31));
-			Vec3d hombroI = pie.add(0.0, 1.38, 0.0).add(izq.multiply(0.31));
-			Vec3d manoD = fo.add(rota(fq, -0.0165 - 0.01, -0.0345 + 0.0, 0.0));
-			brazo(vc, ps, hombroD, manoD, der.multiply(0.7).add(0.0, -0.7, 0.0), luz);
-			if (manoIzq) {
-				brazo(vc, ps, hombroI, izqMano, izq.multiply(0.7).add(0.0, -0.7, 0.0), luz);
+		if (e.escena != 0 && e.jug != null) {
+			Vec3d bajo = new Vec3d(0.0, -0.7, 0.0);
+			brazo(vc, ps, e.hombroD, e.manoD, e.der.multiply(0.7).add(bajo), luz);
+			if (e.verIzq && e.manoI != null) {
+				brazo(vc, ps, e.hombroI, e.manoI, e.izq.multiply(0.7).add(bajo), luz);
 			}
 		}
-		if (flash > 0.0F) {
-			Vec3d boca = puntoRevolver(o, q, 0.0F, 0.215, 0.0175, 0.0);
-			float r = 0.05F + 0.07F * (1.0F - flash);
+		if (e.flash > 0.0F) {
+			Vec3d boca = puntoRevolver(e.o, e.q, 0.0F, 0.215, 0.0175, 0.0);
+			float r = 0.05F + 0.07F * (1.0F - e.flash);
 			cuboMundo(vc, ps, boca, r * 1.6F, luz, FOGONAZO);
 			cuboMundo(vc, ps, boca, r * 0.9F, luz, FOGONAZO_B);
-			cuboMundo(vc, ps, boca.add(rota(q, 0.06, 0.0, 0.0)), r * 0.6F, luz, FOGONAZO);
+			cuboMundo(vc, ps, boca.add(rota(e.q, 0.06, 0.0, 0.0)), r * 0.6F, luz, FOGONAZO);
 		}
-		ps.pop();
 	}
 
 	/** Un punto del revólver (en sus medidas de dibujo) llevado al mundo; con el tambor abierto, las piezas del tambor giran con él. */
@@ -488,6 +603,7 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		w.addParticle(ParticleTypes.LARGE_SMOKE, boca.x, boca.y, boca.z, 0.0, 0.03, 0.0);
 		if (mc.player != null && jug != null && jug.getUuid().equals(mc.player.getUuid())) {
 			destelloDesde = System.currentTimeMillis();
+			fabisafio.cliente.Sacudida.golpe(2.6F);
 		}
 	}
 
