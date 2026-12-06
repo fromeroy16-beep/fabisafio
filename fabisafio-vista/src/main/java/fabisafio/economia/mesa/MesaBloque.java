@@ -156,7 +156,10 @@ public class MesaBloque extends BlockWithEntity {
 	@Nullable
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState s) {
-		return juego == JuegoMesa.RULETA && s.get(I) == 0 && s.get(J) == 0 ? new RuletaBE(pos, s) : null;
+		if (s.get(I) != 0 || s.get(J) != 0) {
+			return null;
+		}
+		return juego == JuegoMesa.RULETA ? new RuletaBE(pos, s) : (juego == JuegoMesa.RULETA_RUSA ? new RusaBE(pos, s) : null);
 	}
 
 	/** Cuando se pone la pieza (0,0), se ponen las demás. */

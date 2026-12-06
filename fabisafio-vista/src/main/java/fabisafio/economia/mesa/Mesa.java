@@ -20,6 +20,8 @@ public final class Mesa {
 	public static final Map<JuegoMesa, Item> ITEMS = new EnumMap<>(JuegoMesa.class);
 	/** El giro de la mesa de ruleta (en la pieza maestra). */
 	public static BlockEntityType<RuletaBE> BE_RULETA;
+	/** La escena de la mesa de ruleta rusa (en la pieza maestra). */
+	public static BlockEntityType<RusaBE> BE_RUSA;
 
 	static {
 		for (JuegoMesa j : JuegoMesa.VALORES) {
@@ -48,5 +50,7 @@ public final class Mesa {
 		}
 		BE_RULETA = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of("fabisafio", "mesa_ruleta"),
 			BlockEntityType.Builder.create(RuletaBE::new, BLOQUES.get(JuegoMesa.RULETA)).build(null));
+		BE_RUSA = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of("fabisafio", "mesa_rusa"),
+			BlockEntityType.Builder.create(RusaBE::new, BLOQUES.get(JuegoMesa.RULETA_RUSA)).build(null));
 	}
 }

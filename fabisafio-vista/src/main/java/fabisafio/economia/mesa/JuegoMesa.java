@@ -7,7 +7,7 @@ public enum JuegoMesa {
 	MONEDA("moneda", "Cara o cruz", true, 2, 2),
 	DADOS("dados", "Dados", true, 2, 3),
 	MAYOR("mayor", "Mayor o menor", false, 2, 2),
-	RULETA_RUSA("ruleta_rusa", "Ruleta rusa", false, 2, 2),
+	RULETA_RUSA("ruleta_rusa", "Ruleta rusa", true, 2, 2),
 	RULETA("ruleta", "Ruleta de casino", true, 4, 4);
 
 	public static final JuegoMesa[] VALORES = values();
