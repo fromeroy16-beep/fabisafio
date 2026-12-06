@@ -13,6 +13,9 @@ public final class MesaCliente {
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(MesaRed.EstadoS2C.ID, (m, ctx) -> recibir(m));
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.mesa.Mesa.BE_RULETA, RuletaRender::new);
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.economia.mesa.Mesa.BE_RUSA, RusaRender::new);
+		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tick) -> RusaRender.hud(ctx));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(RusaRender::alTick);
 	}
 
 	private static void recibir(MesaRed.EstadoS2C m) {

@@ -61,6 +61,8 @@ public class PantallaMesa extends Screen {
 	private long revelar;
 	private long bloqueo;
 	private boolean cerrarAlGirar;
+	/** Se mandó una acción de la ruleta rusa y falta su respuesta (para cerrar el menú y mirar la escena en la mesa). */
+	private boolean esperaRusa;
 	private boolean estiloAbierto;
 	private long golpe;
 	private boolean sonidoPendiente;
@@ -168,6 +170,17 @@ public class PantallaMesa extends Screen {
 				nPrevio = n;
 				// otro jugador está girando: las apuestas esperan a que termine
 				bloqueo = Math.max(bloqueo, t + l(o, "resto"));
+			}
+			case RULETA_RUSA -> {
+				if (primera || (!s(o, "fase").equals("apuesta") && !s(o, "fase").equals("fin"))) {
+					apuesta = l(o, "apuesta");
+				}
+				// el revólver se mueve en la mesa: se cierra el menú para mirarlo y los botones esperan a que termine
+				bloqueo = Math.max(bloqueo, t + l(o, "resto"));
+				if (!primera && esperaRusa && l(o, "resto") > 0L && s(o, "aviso").isEmpty()) {
+					cerrarAlGirar = true;
+				}
+				esperaRusa = false;
 			}
 			case DADOS -> {
 				int n = (int) l(o, "n");
@@ -350,6 +363,7 @@ public class PantallaMesa extends Screen {
 			return;
 		}
 		bloqueo = ahora() + 300L;
+		esperaRusa = juego == JuegoMesa.RULETA_RUSA;
 		ClientPlayNetworking.send(new MesaRed.AccionC2S(pos, accion));
 	}
 
@@ -431,6 +445,7 @@ public class PantallaMesa extends Screen {
 		switch (juego) {
 			case MONEDA -> mesaMoneda(g, t);
 			case RULETA -> mesaRuleta(g, t);
+			case RULETA_RUSA -> mesaRusa(g);
 			case DADOS -> mesaDados(g, t);
 			case COLOR -> mesaColor(g);
 			case BLACKJACK -> mesaBlackjack(g, t);
@@ -525,7 +540,8 @@ public class PantallaMesa extends Screen {
 		MesaDibujo.textoD(g, textRenderer, "mín " + fmt(min()) + " · máx " + fmt(max()), 248.0F, 157.0F, GRIS, 0.75F);
 		boolean libre = !ocupado();
 		boolean jugando = juego == JuegoMesa.BLACKJACK && s(e, "fase").equals("jugando");
-		if (jugando) {
+		boolean rusaEnRonda = juego == JuegoMesa.RULETA_RUSA && (s(e, "fase").equals("cargando") || s(e, "fase").equals("listo"));
+		if (jugando || rusaEnRonda) {
 			return;
 		}
 		for (int i = 0; i < 3; i++) {
@@ -569,6 +585,10 @@ public class PantallaMesa extends Screen {
 				boolean ok = libre && apuesta >= min() && apuesta <= dispo();
 				boton(g, 152, 165, 46, 14, "Cara", ok, true, () -> enviar("tirar:cara:" + apuesta));
 				boton(g, 202, 165, 46, 14, "Cruz", ok, true, () -> enviar("tirar:cruz:" + apuesta));
+			}
+			case RULETA_RUSA -> {
+				boolean ok = libre && apuesta >= min() && apuesta <= dispo();
+				boton(g, 152, 165, 96, 14, "Apostar y cargar", ok, true, () -> enviar("apostar:" + apuesta));
 			}
 			case RULETA -> {
 				boolean ok = libre && apuesta >= min() && apuesta <= dispo();
@@ -768,6 +788,89 @@ public class PantallaMesa extends Screen {
 			txt = "Elige cuánto apostar y a qué color";
 		}
 		mensajeFila(g, txt, cc);
+	}
+
+	// ---- ruleta rusa ----
+
+	/** Un pago en centésimas (115 = ×1,15). */
+	private static String multC(long c) {
+		return c % 100L == 0L ? "×" + c / 100L : "×" + c / 100L + "," + String.format("%02d", c % 100L);
+	}
+
+	private void mesaRusa(DrawContext g) {
+		String fase = s(e, "fase");
+		int sobrevividos = (int) l(e, "k");
+		long apostado = l(e, "apuesta");
+		String res = s(e, "resultado");
+		String[] pag = s(e, "pagos").split(",");
+		long[] pagos = new long[pag.length];
+		for (int i = 0; i < pag.length; i++) {
+			try {
+				pagos[i] = Long.parseLong(pag[i].trim());
+			} catch (NumberFormatException ex) {
+				pagos[i] = 0L;
+			}
+		}
+		boolean enRonda = fase.equals("cargando") || fase.equals("listo");
+		// el tambor: seis recámaras; verdes las que ya aguantaste, la que sigue marcada y, si salió la bala, roja
+		int cx = 62;
+		int cy = 82;
+		MesaDibujo.cajaBorde(g, 14, 30, 96, 104, EstiloMesa.tarjeta(), EstiloMesa.borde());
+		for (int i = 0; i < 6; i++) {
+			double an = i * Math.PI / 3.0;
+			int x = (int) Math.round(cx + 28.0 * Math.sin(an)) - 7 + 0;
+			int y = (int) Math.round(cy - 28.0 * Math.cos(an)) - 7 + 0;
+			boolean paso = (enRonda || !res.isEmpty()) && i < sobrevividos;
+			boolean salio = res.equals("bang") && i == sobrevividos;
+			boolean sigue = fase.equals("listo") && i == sobrevividos && sobrevividos < 6;
+			int col = salio ? 0xFFC62828 : (paso ? 0xFF2E9E55 : 0xFF1B2A22);
+			g.fill(x, y, x + 14, y + 14, col);
+			int borde = sigue ? EstiloMesa.claro() : (salio ? 0xFFFFB0A0 : EstiloMesa.borde());
+			g.fill(x, y, x + 14, y + 1, borde);
+			g.fill(x, y + 13, x + 14, y + 14, borde);
+			g.fill(x, y, x + 1, y + 14, borde);
+			g.fill(x + 13, y, x + 14, y + 14, borde);
+			g.fill(x + 4, y + 4, x + 10, y + 10, salio ? 0xFFFFD9D0 : 0xFF0A0F0C);
+		}
+		g.fill(cx - 4, cy - 4, cx + 4, cy + 4, EstiloMesa.borde());
+		MesaDibujo.textoC(g, textRenderer, "1 bala · 6 recámaras", cx, 124.0F, GRIS, 0.7F);
+		// la escalera de lo que se cobra
+		for (int i = 4; i >= 0; i--) {
+			int y = 30 + (4 - i) * 21;
+			boolean alcanzado = (enRonda || !res.isEmpty()) && sobrevividos > i;
+			boolean actual = alcanzado && sobrevividos == i + 1;
+			long m = i < pagos.length ? pagos[i] : 0L;
+			MesaDibujo.cajaBorde(g, 122, y, 128, 18, actual ? EstiloMesa.boton() : EstiloMesa.tarjeta(), alcanzado ? EstiloMesa.claro() : EstiloMesa.borde());
+			MesaDibujo.texto(g, textRenderer, (i + 1) + (i == 0 ? " disparo" : " disparos"), 128.0F, y + 10.0F, alcanzado ? 0xFFFFFFFF : GRIS, 0.8F);
+			long monto = apostado > 0L ? apostado * m / 100L : 0L;
+			MesaDibujo.textoD(g, textRenderer, multC(m) + (monto > 0L ? " · " + fmt(monto) : ""), 246.0F, y + 10.0F, alcanzado ? EstiloMesa.claro() : 0xFFFFFFFF, 0.8F);
+		}
+		String txt;
+		int cc = GRIS;
+		if (fase.equals("cargando")) {
+			txt = "Cargando el revólver…";
+			cc = EstiloMesa.claro();
+		} else if (fase.equals("listo")) {
+			txt = sobrevividos == 0 ? "Dispara: cada disparo que aguantes sube lo que cobras" : "Cobras " + multC(pagos[Math.min(pagos.length, sobrevividos) - 1]) + " si te retiras";
+			cc = EstiloMesa.claro();
+		} else if (res.equals("bang")) {
+			txt = "¡BANG! Perdiste " + fmt(apostado);
+			cc = ROJO;
+		} else if (res.equals("retiro")) {
+			txt = "Te retiraste: ganaste +" + fmt(l(e, "recibido") - apostado);
+			cc = VERDE;
+		} else {
+			txt = "Una bala, seis recámaras: ¿cuántos disparos aguantas?";
+		}
+		mensajeFila(g, txt, cc);
+		if (enRonda) {
+			boolean libre = !ocupado();
+			boolean puedeSeguir = fase.equals("listo") && sobrevividos < pagos.length;
+			boolean puedeCobrar = fase.equals("listo") && sobrevividos > 0;
+			long cobro = puedeCobrar ? apostado * pagos[sobrevividos - 1] / 100L : 0L;
+			boton(g, 60, 165, 90, 14, fase.equals("cargando") ? "Cargando…" : "Disparar", libre && puedeSeguir, true, () -> enviar("disparar"));
+			boton(g, 152, 165, 96, 14, puedeCobrar ? "Retirarse y cobrar " + fmt(cobro) : "Retirarse", libre && puedeCobrar, false, () -> enviar("retirar"));
+		}
 	}
 
 	// ---- dados ----

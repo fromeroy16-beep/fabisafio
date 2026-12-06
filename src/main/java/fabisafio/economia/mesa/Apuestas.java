@@ -45,6 +45,7 @@ public final class Apuestas {
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			SESIONES.clear();
 			AVISOS.clear();
+			JuegoRuletaRusa.reiniciar();
 			Saldos.get(s).devolverPendientes();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> cerrar(h.player.getUuid()));
@@ -91,6 +92,7 @@ public final class Apuestas {
 			case COLOR -> new JuegoColor(s);
 			case BLACKJACK -> new JuegoBlackjack(s);
 			case RULETA -> new JuegoRuleta(s);
+			case RULETA_RUSA -> new JuegoRuletaRusa(s);
 			default -> throw new IllegalStateException("juego sin abrir: " + s.juego);
 		};
 	}
