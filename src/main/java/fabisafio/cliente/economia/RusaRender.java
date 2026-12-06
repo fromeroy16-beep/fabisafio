@@ -16,6 +16,9 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -157,6 +160,8 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		Vec3d balaPos;
 		Quaternionf balaQ;
 		PlayerEntity jug;
+		Vec3d izqRef;
+		Vec3d izqRefD;
 	}
 
 	/** Calcula en qué punto de la secuencia está la mesa y dónde quedan el revólver y las manos. {@code cam} != null = primera persona del que juega. */
@@ -321,8 +326,8 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 				Vec3d atras = puntoRevolver(o, q, cuna, -0.085, 0.0165, 0.0);
 				Vec3d adentro = puntoRevolver(o, q, cuna, -0.004, 0.0165, 0.0);
 				Quaternionf giroBala = new Quaternionf(q).rotateZ(-PI * 0.5F);
-				// la mano toma la bala por el lado de afuera (por arriba si se ve desde el costado)
-				Vec3d sobreBala = primera ? izqC.multiply(0.075).add(arribaC.multiply(0.02)) : new Vec3d(0.0, 0.058, 0.0);
+				// la punta de los dedos queda justo en la bala (el brazo se acomoda detrás)
+				Vec3d sobreBala = Vec3d.ZERO;
 				Vec3d barridoAbajo = puntoRevolver(o, q, 0.0F, 0.002, -0.035, -0.05);
 				Vec3d barridoArriba = puntoRevolver(o, q, 0.0F, 0.002, 0.035, -0.05);
 				if (t < 1.6F) {
@@ -431,7 +436,9 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		r.manoI = izqMano;
 		r.hombroD = primera ? ojos.add(derC.multiply(0.31)).add(0.0, -0.26, 0.0).add(fh.multiply(-0.02)) : pie.add(0.0, 1.38, 0.0).add(der.multiply(0.31));
 		r.hombroI = primera ? ojos.add(izqC.multiply(0.31)).add(0.0, -0.26, 0.0).add(fh.multiply(-0.02)) : pie.add(0.0, 1.38, 0.0).add(izq.multiply(0.31));
-		r.manoD = o.add(rota(q, -0.0165 - 0.01, -0.0345, 0.0));
+		r.manoD = o.add(rota(q, -0.075, -0.05, 0.0));
+		r.izqRef = primera ? izqC : izq;
+		r.izqRefD = primera ? derC : der;
 		if (suena) {
 			sonidos(be, w, escena, t, o, q, tam, bang, jug, mc);
 		}
@@ -459,7 +466,7 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		VertexConsumer vc = buf.getBuffer(RenderLayer.getEntityCutoutNoCull(BLANCO));
 		bandeja(vc, ps, e.reposo, e.f, e.der, e.izq, luz, e.sinUna ? 5 : 6);
 		if (!propio) {
-			jugador(vc, ps, e, luz);
+			jugador(vc, buf, ps, e, luz);
 		}
 		ps.pop();
 	}
@@ -492,12 +499,12 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		RenderLayer capa = RenderLayer.getEntityCutoutNoCull(BLANCO);
 		VertexConsumer vc = im.getBuffer(capa);
 		int luz = WorldRenderer.getLightmapCoordinates(mc.world, BlockPos.ofFloored(c));
-		jugador(vc, ps, e, luz);
-		im.draw(capa);
+		jugador(vc, im, ps, e, luz);
+		im.draw();
 	}
 
-	/** El revólver, la bala en la mano, los brazos y el fogonazo de este cuadro (con el origen del mundo ya puesto). */
-	private static void jugador(VertexConsumer vc, MatrixStack ps, Esc e, int luz) {
+	/** El revólver, la bala en la mano, los brazos del propio jugador (con su piel) y el fogonazo de este cuadro, con el origen del mundo ya puesto. */
+	private static void jugador(VertexConsumer vc, VertexConsumerProvider cons, MatrixStack ps, Esc e, int luz) {
 		if (e.balaPos != null && e.balaQ != null) {
 			pieza(vc, ps, e.balaPos, e.balaQ, luz, () -> bala(vc, ps, luz));
 		}
@@ -509,13 +516,6 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 			ps.translate(0.064F, 0.062F, 0.0F);
 			revolver(vc, ps.peek(), luz, fc, ft, fm);
 		});
-		if (e.escena != 0 && e.jug != null) {
-			Vec3d bajo = new Vec3d(0.0, -0.7, 0.0);
-			brazo(vc, ps, e.hombroD, e.manoD, e.der.multiply(0.7).add(bajo), luz);
-			if (e.verIzq && e.manoI != null) {
-				brazo(vc, ps, e.hombroI, e.manoI, e.izq.multiply(0.7).add(bajo), luz);
-			}
-		}
 		if (e.flash > 0.0F) {
 			Vec3d boca = puntoRevolver(e.o, e.q, 0.0F, 0.215, 0.0175, 0.0);
 			float r = 0.05F + 0.07F * (1.0F - e.flash);
@@ -523,6 +523,48 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 			cuboMundo(vc, ps, boca, r * 0.9F, luz, FOGONAZO_B);
 			cuboMundo(vc, ps, boca.add(rota(e.q, 0.06, 0.0, 0.0)), r * 0.6F, luz, FOGONAZO);
 		}
+		if (e.escena != 0 && e.jug instanceof AbstractClientPlayerEntity ap) {
+			brazoJugador(cons, ps, ap, true, e.manoD, e.hombroD, e.izqRef, luz);
+			if (e.verIzq && e.manoI != null) {
+				brazoJugador(cons, ps, ap, false, e.manoI, e.hombroI, e.izqRef, luz);
+			}
+		}
+	}
+
+	/**
+	 * El brazo del propio jugador (su piel y su manga, el mismo modelo que se ve en primera persona), recto, con la punta de
+	 * los dedos en {@code punta} y saliendo desde el lado de su hombro.
+	 */
+	private static void brazoJugador(VertexConsumerProvider cons, MatrixStack ps, AbstractClientPlayerEntity ap, boolean derecho, Vec3d punta, Vec3d hombro, Vec3d izq, int luz) {
+		Vec3d d = punta.subtract(hombro);
+		if (d.lengthSquared() < 1.0e-6) {
+			return;
+		}
+		Vec3d dir = d.normalize();
+		// el puño queda un poco antes de la punta para que lo que se sostiene asome entre los dedos
+		Vec3d fin = punta.subtract(dir.multiply(derecho ? 0.0 : 0.05));
+		Vec3d lado = izq.subtract(dir.multiply(izq.dotProduct(dir)));
+		if (lado.lengthSquared() < 1.0e-4) {
+			lado = new Vec3d(1.0, 0.0, 0.0);
+		}
+		lado = lado.normalize();
+		Vec3d z = lado.crossProduct(dir);
+		Quaternionf q = base(lado, dir, z);
+		EntityRenderer<?> er = MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(ap);
+		if (!(er instanceof PlayerEntityRenderer pr)) {
+			return;
+		}
+		// en el modelo el brazo cuelga hacia +y desde el hombro: su extremo (la mano) está en (±0,375; 0,75; 0)
+		ps.push();
+		ps.translate(fin.x, fin.y, fin.z);
+		ps.multiply(q);
+		ps.translate(derecho ? 0.375 : -0.375, -0.75, 0.0);
+		if (derecho) {
+			pr.renderRightArm(ps, cons, luz, ap);
+		} else {
+			pr.renderLeftArm(ps, cons, luz, ap);
+		}
+		ps.pop();
 	}
 
 	/** Un punto del revólver (en sus medidas de dibujo) llevado al mundo; con el tambor abierto, las piezas del tambor giran con él. */
@@ -640,35 +682,6 @@ public class RusaRender implements BlockEntityRenderer<RusaBE> {
 		cilY(vc, e, -0.0125F, -0.0105F, 0.0053F, 8, luz, LATON_C);
 		cilY(vc, e, 0.011F, 0.0165F, 0.0040F, 8, luz, PLOMO);
 		ps.pop();
-	}
-
-	/** Un brazo de dos tramos (hombro, codo, mano) con el codo hacia el lado que indica {@code polo}. */
-	private static void brazo(VertexConsumer vc, MatrixStack ps, Vec3d hombro, Vec3d mano, Vec3d polo, int luz) {
-		double largo = 0.38;
-		Vec3d d = mano.subtract(hombro);
-		double dist = Math.min(d.length(), largo * 2.0 * 0.998);
-		if (d.lengthSquared() < 1.0e-6) {
-			return;
-		}
-		Vec3d dn = d.normalize();
-		double h = Math.sqrt(Math.max(0.0, largo * largo - (dist / 2.0) * (dist / 2.0)));
-		Vec3d p = polo.subtract(dn.multiply(polo.dotProduct(dn)));
-		p = p.lengthSquared() < 1.0e-6 ? new Vec3d(0.0, -1.0, 0.0) : p.normalize();
-		Vec3d codo = hombro.add(dn.multiply(dist / 2.0)).add(p.multiply(h));
-		Vec3d punta = hombro.add(dn.multiply(dist));
-		segmento(vc, ps, hombro, codo, 0.2F, luz, CAMISA);
-		segmento(vc, ps, codo, punta, 0.18F, luz, PIEL);
-		cuboMundo(vc, ps, punta, 0.075F, luz, PIEL);
-	}
-
-	private static void segmento(VertexConsumer vc, MatrixStack ps, Vec3d a, Vec3d b, float ancho, int luz, int[] col) {
-		Vec3d d = b.subtract(a);
-		double l = d.length();
-		if (l < 1.0e-4) {
-			return;
-		}
-		Quaternionf q = new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, (float) (d.x / l), (float) (d.y / l), (float) (d.z / l));
-		pieza(vc, ps, a.add(b).multiply(0.5), q, luz, () -> caja(vc, ps.peek(), 0.0F, 0.0F, 0.0F, ancho / 2.0F, (float) (l / 2.0), ancho / 2.0F, luz, col));
 	}
 
 	private static void cuboMundo(VertexConsumer vc, MatrixStack ps, Vec3d c, float m, int luz, int[] col) {
