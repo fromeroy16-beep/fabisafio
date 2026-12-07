@@ -25,6 +25,7 @@ public class FabisafioPanel implements ModInitializer, ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.CasinoDatosS2C.ID, (p, ctx) -> PantallaTragamonedas.recibir(p.json()));
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.ApuestasDatosS2C.ID, (p, ctx) -> PantallaApuestas.recibir(p.json()));
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.AldeanoDatosS2C.ID, (p, ctx) -> PantallaAldeanoPanel.recibir(p.json()));
+		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.ReglasDatosS2C.ID, (p, ctx) -> PantallaReglas.recibir(p.json()));
 		// al salir del servidor el panel se queda sin nada: lo que sabe es de ese servidor
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> ClienteDatos.olvidarCatalogo());
 	}

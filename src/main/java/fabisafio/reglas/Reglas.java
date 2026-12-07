@@ -7,6 +7,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import fabisafio.Fabisafio;
+import fabisafio.red.ReglasDatosS2C;
+import fabisafio.red.ReglasEditarC2S;
+import fabisafio.red.ReglasPedirC2S;
 import fabisafio.red.ReglasS2C;
 import java.io.IOException;
 import java.io.Reader;
@@ -27,6 +30,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -36,6 +40,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 
 /**
@@ -48,31 +53,10 @@ public final class Reglas {
 	/** Para quién se está armando el árbol de comandos (el autocompletado), mientras dura esa llamada. */
 	public static final ThreadLocal<ServerPlayerEntity> ARBOL = new ThreadLocal<>();
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final List<String> BASICOS = List.of("help", "list", "me", "msg", "tell", "w", "teammsg", "tm", "trigger");
-	private static Datos datos;
+		private static ReglasDatos datos;
 	private static boolean filtroVisto;
 
 	private Reglas() {
-	}
-
-	public static final class Grupo {
-		public List<String> objetos = new ArrayList<>();
-		public List<String> comandos = new ArrayList<>(BASICOS);
-	}
-
-	public static final class Datos {
-		/** Quienes no tienen ninguna regla (por nombre de jugador). */
-		public List<String> jefes = new ArrayList<>(List.of("R0m3roUndPanzer"));
-		public List<String> roleplayers = new ArrayList<>();
-		/** Si está apagado nadie pierde ningún comando. */
-		public boolean comandosActivo = false;
-		public boolean objetosActivo = true;
-		public Grupo jugador = new Grupo();
-		public Grupo roleplayer = new Grupo();
-
-		Datos() {
-			jugador.objetos.add("*_spawn_egg");
-		}
 	}
 
 	// ---- archivo ----
@@ -81,18 +65,18 @@ public final class Reglas {
 		return FabricLoader.getInstance().getConfigDir().resolve("fabisafio_reglas.json");
 	}
 
-	private static synchronized Datos datos() {
+	private static synchronized ReglasDatos datos() {
 		if (datos == null) {
-			Datos d = null;
+			ReglasDatos d = null;
 			if (Files.exists(ruta())) {
 				try (Reader r = Files.newBufferedReader(ruta())) {
-					d = GSON.fromJson(r, Datos.class);
+					d = GSON.fromJson(r, ReglasDatos.class);
 				} catch (Exception e) {
 					Fabisafio.LOG.error("No se pudo leer {}; se usan las reglas por defecto", ruta(), e);
 				}
 			}
 			if (d == null) {
-				d = new Datos();
+				d = new ReglasDatos();
 			}
 			datos = sanear(d);
 			guardar();
@@ -100,7 +84,7 @@ public final class Reglas {
 		return datos;
 	}
 
-	private static Datos sanear(Datos d) {
+	private static ReglasDatos sanear(ReglasDatos d) {
 		if (d.jefes == null) {
 			d.jefes = new ArrayList<>();
 		}
@@ -108,14 +92,17 @@ public final class Reglas {
 			d.roleplayers = new ArrayList<>();
 		}
 		if (d.jugador == null) {
-			d.jugador = new Grupo();
+			d.jugador = new ReglasDatos.Grupo();
 		}
 		if (d.roleplayer == null) {
-			d.roleplayer = new Grupo();
+			d.roleplayer = new ReglasDatos.Grupo();
 		}
-		for (Grupo g : new Grupo[] {d.jugador, d.roleplayer}) {
+		for (ReglasDatos.Grupo g : new ReglasDatos.Grupo[] {d.jugador, d.roleplayer}) {
 			if (g.objetos == null) {
 				g.objetos = new ArrayList<>();
+			}
+			if (g.excepciones == null) {
+				g.excepciones = new ArrayList<>();
 			}
 			if (g.comandos == null) {
 				g.comandos = new ArrayList<>();
@@ -144,8 +131,8 @@ public final class Reglas {
 	}
 
 	/** Las reglas que le tocan a este jugador, o null si no tiene ninguna (los jefes). */
-	private static Grupo grupoDe(ServerPlayerEntity p) {
-		Datos d = datos();
+	private static ReglasDatos.Grupo grupoDe(ServerPlayerEntity p) {
+		ReglasDatos d = datos();
 		String nombre = p.getGameProfile().getName();
 		if (esta(d.jefes, nombre)) {
 			return null;
@@ -153,15 +140,17 @@ public final class Reglas {
 		return esta(d.roleplayers, nombre) ? d.roleplayer : d.jugador;
 	}
 
-	private static Grupo grupo(String nombre) {
+	private static ReglasDatos.Grupo grupo(String nombre) {
 		return nombre.equals("roleplayer") ? datos().roleplayer : (nombre.equals("jugador") ? datos().jugador : null);
 	}
 
-	/** Lo que este jugador tiene prohibido en el creativo (vacío si no tiene reglas). */
-	private static List<String> objetosDe(ServerPlayerEntity p) {
-		Datos d = datos();
-		Grupo g = d.objetosActivo ? grupoDe(p) : null;
-		return g == null ? List.of() : g.objetos;
+	/** Las reglas de objetos que le tocan a este jugador, o null si no tiene (jefe, o las reglas de objetos apagadas). */
+	private static ReglasDatos.Grupo objetosDe(ServerPlayerEntity p) {
+		return datos().objetosActivo ? grupoDe(p) : null;
+	}
+
+	private static boolean esJefe(ServerPlayerEntity p) {
+		return p.hasPermissionLevel(2) && esta(datos().jefes, p.getGameProfile().getName());
 	}
 
 	// ---- registro ----
@@ -195,7 +184,8 @@ public final class Reglas {
 	// ---- objetos ----
 
 	private static boolean prohibido(ServerPlayerEntity p, ItemStack pila) {
-		return p.isCreative() && !pila.isEmpty() && Patrones.coincide(pila, objetosDe(p));
+		ReglasDatos.Grupo g = p.isCreative() && !pila.isEmpty() ? objetosDe(p) : null;
+		return g != null && g.prohibido(pila);
 	}
 
 	private static void tick(MinecraftServer s) {
@@ -206,15 +196,15 @@ public final class Reglas {
 			if (!p.isCreative()) {
 				continue;
 			}
-			List<String> lista = objetosDe(p);
-			if (lista.isEmpty()) {
+			ReglasDatos.Grupo g = objetosDe(p);
+			if (g == null || (!g.soloEsos && g.objetos.isEmpty())) {
 				continue;
 			}
 			PlayerInventory inv = p.getInventory();
 			boolean quito = false;
 			for (int i = 0; i < inv.size(); i++) {
 				ItemStack pila = inv.getStack(i);
-				if (!pila.isEmpty() && Patrones.coincide(pila, lista)) {
+				if (!pila.isEmpty() && g.prohibido(pila)) {
 					inv.setStack(i, ItemStack.EMPTY);
 					quito = true;
 				}
@@ -228,7 +218,9 @@ public final class Reglas {
 
 	private static void enviar(ServerPlayerEntity p) {
 		if (ServerPlayNetworking.canSend(p, ReglasS2C.ID)) {
-			ServerPlayNetworking.send(p, new ReglasS2C(new ArrayList<>(objetosDe(p))));
+			ReglasDatos.Grupo g = objetosDe(p);
+			ServerPlayNetworking.send(p, g == null ? new ReglasS2C(false, List.of(), List.of())
+				: new ReglasS2C(g.soloEsos, new ArrayList<>(g.objetos), new ArrayList<>(g.excepciones)));
 		}
 	}
 
@@ -240,12 +232,102 @@ public final class Reglas {
 		}
 	}
 
+	// ---- panel ----
+
+	/** Los paquetes del panel (hay que llamarlo cuando ya están registrados los tipos). */
+	public static void registrarRed() {
+		ServerPlayNetworking.registerGlobalReceiver(ReglasPedirC2S.ID, (m, ctx) -> panel(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(ReglasEditarC2S.ID, (m, ctx) -> editar(ctx.player(), m));
+	}
+
+	private static void panel(ServerPlayerEntity p) {
+		if (esJefe(p) && ServerPlayNetworking.canSend(p, ReglasDatosS2C.ID)) {
+			ServerPlayNetworking.send(p, new ReglasDatosS2C(ReglasDatos.aJson(datos(), raices(p.getServer()))));
+		}
+	}
+
+	private static void editar(ServerPlayerEntity quien, ReglasEditarC2S m) {
+		if (!esJefe(quien)) {
+			return;
+		}
+		ReglasDatos d = datos();
+		ReglasDatos.Grupo g = grupo(m.grupo());
+		boolean arbol = false;
+		switch (m.accion()) {
+			case "obj-on", "obj-off" -> d.objetosActivo = m.accion().equals("obj-on");
+			case "cmd-on", "cmd-off" -> {
+				d.comandosActivo = m.accion().equals("cmd-on");
+				arbol = true;
+			}
+			case "prohibir", "permitir" -> {
+				if (g != null) {
+					for (String id : m.items()) {
+						Identifier rl = Identifier.tryParse(id);
+						Item item = rl == null ? null : Registries.ITEM.getOrEmpty(rl).orElse(null);
+						if (item != null) {
+							g.poner(new ItemStack(item), rl.toString(), m.accion().equals("prohibir"));
+						}
+					}
+				}
+			}
+			case "todo-prohibido" -> {
+				if (g != null) {
+					g.todoProhibido();
+				}
+			}
+			case "todo-permitido" -> {
+				if (g != null) {
+					g.todoPermitido();
+				}
+			}
+			case "cmd+", "cmd-" -> {
+				if (g != null) {
+					for (String c : m.items()) {
+						String n = c.trim().toLowerCase(Locale.ROOT);
+						if (m.accion().equals("cmd+")) {
+							if (!n.isEmpty() && !g.comandos.contains(n)) {
+								g.comandos.add(n);
+							}
+						} else {
+							g.comandos.remove(n);
+						}
+					}
+					arbol = true;
+				}
+			}
+			case "cmd-todos" -> {
+				if (g != null) {
+					g.comandos = new ArrayList<>(raices(quien.getServer()));
+					arbol = true;
+				}
+			}
+			case "cmd-basicos" -> {
+				if (g != null) {
+					g.comandos = new ArrayList<>(ReglasDatos.BASICOS);
+					arbol = true;
+				}
+			}
+			default -> {
+				return;
+			}
+		}
+		guardar();
+		MinecraftServer s = quien.getServer();
+		for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
+			enviar(p);
+			if (arbol) {
+				s.getPlayerManager().sendCommandTree(p);
+			}
+		}
+		panel(quien);
+	}
+
 	// ---- comandos ----
 
 	/** Lo llama el mixin antes de ejecutar cualquier comando; true = no se ejecuta. Solo mira a quien lo escribió, no a las entidades que ejecutan por otro. */
 	public static boolean bloquear(ServerCommandSource fuente, String comando) {
 		filtroVisto = true;
-		Datos d = datos();
+		ReglasDatos d = datos();
 		if (!d.comandosActivo) {
 			return false;
 		}
@@ -253,7 +335,7 @@ public final class Reglas {
 		if (p == null) {
 			return false;
 		}
-		Grupo g = grupoDe(p);
+		ReglasDatos.Grupo g = grupoDe(p);
 		if (g == null || g.comandos.contains(raiz(comando))) {
 			return false;
 		}
@@ -287,7 +369,7 @@ public final class Reglas {
 		public boolean test(ServerCommandSource fuente) {
 			ServerPlayerEntity para = ARBOL.get();
 			if (para != null && datos().comandosActivo && fuente.getEntity() == para) {
-				Grupo g = grupoDe(para);
+				ReglasDatos.Grupo g = grupoDe(para);
 				if (g != null && !g.comandos.contains(nombre)) {
 					return false;
 				}
@@ -372,7 +454,7 @@ public final class Reglas {
 						.executes(c -> objeto(c.getSource(), StringArgumentType.getString(c, "grupo"), null, false))
 						.then(CommandManager.argument("objeto", StringArgumentType.greedyString())
 							.suggests((c, b) -> {
-								Grupo g = grupo(StringArgumentType.getString(c, "grupo"));
+								ReglasDatos.Grupo g = grupo(StringArgumentType.getString(c, "grupo"));
 								if (g != null) {
 									g.objetos.forEach(b::suggest);
 								}
@@ -394,7 +476,7 @@ public final class Reglas {
 					.then(grupoArg()
 						.then(CommandManager.argument("nombre", StringArgumentType.word())
 							.suggests((c, b) -> {
-								Grupo g = grupo(StringArgumentType.getString(c, "grupo"));
+								ReglasDatos.Grupo g = grupo(StringArgumentType.getString(c, "grupo"));
 								if (g != null) {
 									g.comandos.forEach(b::suggest);
 								}
@@ -431,7 +513,7 @@ public final class Reglas {
 	}
 
 	private static int estado(ServerCommandSource f) {
-		Datos d = datos();
+		ReglasDatos d = datos();
 		decir(f, "Objetos: " + (d.objetosActivo ? "on" : "off") + " · Comandos: " + (d.comandosActivo ? "on" : "off")
 			+ (filtroVisto ? "" : " · filtro de comandos sin comprobar"));
 		decir(f, "Jefes: " + (d.jefes.isEmpty() ? "nadie" : String.join(", ", d.jefes)));
@@ -440,19 +522,20 @@ public final class Reglas {
 	}
 
 	private static int lista(ServerCommandSource f, String nombre, boolean objetos) {
-		Grupo g = grupo(nombre);
+		ReglasDatos.Grupo g = grupo(nombre);
 		if (g == null) {
 			decir(f, "Grupo: jugador o roleplayer");
 			return 0;
 		}
 		List<String> l = objetos ? g.objetos : g.comandos;
-		decir(f, l.isEmpty() ? "Vacío" : String.join(", ", l));
+		String modo = objetos ? (g.soloEsos ? "Solo estos: " : "Bloqueados: ") : "";
+		decir(f, l.isEmpty() ? modo + "vacío" : modo + String.join(", ", l));
 		return l.size();
 	}
 
 	/** Bloquea o permite un objeto de un grupo; sin patrón toma el objeto que el jefe tiene en la mano. */
 	private static int objeto(ServerCommandSource f, String nombre, String patron, boolean bloquear) {
-		Grupo g = grupo(nombre);
+		ReglasDatos.Grupo g = grupo(nombre);
 		if (g == null) {
 			decir(f, "Grupo: jugador o roleplayer");
 			return 0;
@@ -471,15 +554,16 @@ public final class Reglas {
 		if (p.isEmpty()) {
 			return 0;
 		}
-		boolean cambio = bloquear ? (!g.objetos.contains(p) && g.objetos.add(p)) : g.objetos.remove(p);
+		boolean cambio = true;
+		g.ponerPatron(p, bloquear);
 		guardar();
 		refrescar(f.getServer());
-		decir(f, cambio ? (bloquear ? "Bloqueado: " : "Permitido: ") + p : (bloquear ? "Ya estaba: " : "No estaba: ") + p);
+		decir(f, (bloquear ? "Bloqueado: " : "Permitido: ") + p);
 		return cambio ? 1 : 0;
 	}
 
 	private static int comando(ServerCommandSource f, String nombre, String cual, boolean permitir) {
-		Grupo g = grupo(nombre);
+		ReglasDatos.Grupo g = grupo(nombre);
 		if (g == null) {
 			decir(f, "Grupo: jugador o roleplayer");
 			return 0;
@@ -493,7 +577,7 @@ public final class Reglas {
 	}
 
 	private static int persona(ServerCommandSource f, boolean jefes, String jugador, boolean agregar) {
-		Datos d = datos();
+		ReglasDatos d = datos();
 		List<String> l = jefes ? d.jefes : d.roleplayers;
 		if (!agregar && jefes && l.size() <= 1 && esta(l, jugador)) {
 			decir(f, "Tiene que quedar al menos un jefe");

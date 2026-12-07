@@ -83,6 +83,7 @@ public class Fabisafio implements ModInitializer {
 				Panel.responder(ctx.player());
 			}
 		});
+		fabisafio.reglas.Reglas.registrarRed();
 		MobsVida.registrar();
 		fabisafio.mobs.Saltarina.registrar();
 		fabisafio.momento.Maldiciones.registrar();
