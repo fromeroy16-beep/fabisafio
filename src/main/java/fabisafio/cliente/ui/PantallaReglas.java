@@ -28,6 +28,9 @@ public class PantallaReglas extends PantallaEditor {
 	private static final String[] GRUPOS_NOMBRE = {"Jugadores", "Roleplayers"};
 	private ReglasDatos datos;
 	private List<String> raices = new ArrayList<>();
+	private List<String> registro = new ArrayList<>();
+	private List<String> conectados = new ArrayList<>();
+	private long ultimoPedido;
 	private int grupo;
 	private int pestana;
 	private final List<Item> todos = new ArrayList<>();
@@ -74,8 +77,13 @@ public class PantallaReglas extends PantallaEditor {
 		if (mc.currentScreen instanceof PantallaReglas pr) {
 			pr.datos = p.d;
 			pr.raices = p.r;
+			pr.registro = p.reg == null ? new ArrayList<>() : p.reg;
+			pr.conectados = p.conectados == null ? new ArrayList<>() : p.conectados;
 		} else if (!(mc.currentScreen instanceof PantallaEditor)) {
-			mc.setScreen(new PantallaReglas(mc.currentScreen, p.d, p.r));
+			PantallaReglas nueva = new PantallaReglas(mc.currentScreen, p.d, p.r);
+			nueva.registro = p.reg == null ? new ArrayList<>() : p.reg;
+			nueva.conectados = p.conectados == null ? new ArrayList<>() : p.conectados;
+			mc.setScreen(nueva);
 		}
 	}
 
@@ -140,23 +148,31 @@ public class PantallaReglas extends PantallaEditor {
 	protected void dibujar(DrawContext c, int mx, int my, float d) {
 		cabecera(c, "REGLAS", "Lo que no administran");
 		boton(c, mx, my, ox + ancho - 92, oy + 8, 76, 19, "Cerrar", false, this::close);
-		for (int i = 0; i < GRUPOS.length; i++) {
-			int idx = i;
-			chip(c, mx, my, ox + 16 + i * 116, oy + 44, 110, 24, GRUPOS_NOMBRE[i], grupo == i, Ui.ORO, false, () -> grupo = idx);
+		if (pestana != 2) {
+			for (int i = 0; i < GRUPOS.length; i++) {
+				int idx = i;
+				chip(c, mx, my, ox + 16 + i * 102, oy + 44, 96, 24, GRUPOS_NOMBRE[i], grupo == i, Ui.ORO, false, () -> grupo = idx);
+			}
 		}
-		chip(c, mx, my, ox + 262, oy + 44, 90, 24, "Objetos", pestana == 0, Ui.ORO, false, () -> pestana = 0);
-		chip(c, mx, my, ox + 358, oy + 44, 90, 24, "Comandos", pestana == 1, Ui.ORO, false, () -> pestana = 1);
-		chip(c, mx, my, ox + 470, oy + 44, 94, 24, datos.objetosActivo ? "Objetos: sí" : "Objetos: no", datos.objetosActivo, VERDE, false,
+		chip(c, mx, my, ox + 228, oy + 44, 80, 24, "Objetos", pestana == 0, Ui.ORO, false, () -> pestana = 0);
+		chip(c, mx, my, ox + 312, oy + 44, 90, 24, "Comandos", pestana == 1, Ui.ORO, false, () -> pestana = 1);
+		chip(c, mx, my, ox + 406, oy + 44, 80, 24, "Registro", pestana == 2, Ui.ORO, false, () -> {
+			pestana = 2;
+			pedir();
+		});
+		chip(c, mx, my, ox + 490, oy + 44, 84, 24, datos.objetosActivo ? "Objetos: sí" : "Objetos: no", datos.objetosActivo, VERDE, false,
 			() -> enviar(datos.objetosActivo ? "obj-off" : "obj-on", List.of()));
-		chip(c, mx, my, ox + 570, oy + 44, 94, 24, datos.comandosActivo ? "Comandos: sí" : "Comandos: no", datos.comandosActivo, VERDE, false,
+		chip(c, mx, my, ox + 578, oy + 44, 90, 24, datos.comandosActivo ? "Comandos: sí" : "Comandos: no", datos.comandosActivo, VERDE, false,
 			() -> enviar(datos.comandosActivo ? "cmd-off" : "cmd-on", List.of()));
 		if (busqueda != null) {
 			busqueda.visible = pestana == 0;
 		}
 		if (pestana == 0) {
 			objetos(c, mx, my);
-		} else {
+		} else if (pestana == 1) {
 			comandos(c, mx, my);
+		} else {
+			registro(c, mx, my);
 		}
 	}
 
@@ -233,5 +249,40 @@ public class PantallaReglas extends PantallaEditor {
 		}
 		cerrarLista(c);
 		Ui.tx(c, raices.size() + " comandos", ox + ancho - 100, oy + alto - 18, Ui.GRIS, Ui.CHICA);
+	}
+
+	// ---- registro ----
+
+	private void registro(DrawContext c, int mx, int my) {
+		long ahora = System.currentTimeMillis();
+		if (ahora - ultimoPedido > 3000L) {
+			ultimoPedido = ahora;
+			pedir();
+		}
+		chip(c, mx, my, ox + 16, oy + 80, 200, 24, datos.enVivo ? "En vivo: sí" : "En vivo: no", datos.enVivo, VERDE, false,
+			() -> enviar(datos.enVivo ? "vivo-off" : "vivo-on", List.of()));
+		List<String> nombres = new ArrayList<>(conectados);
+		for (String v : datos.vigilados) {
+			if (nombres.stream().noneMatch(n -> n.equalsIgnoreCase(v))) {
+				nombres.add(v);
+			}
+		}
+		for (int i = 0; i < nombres.size() && i < 12; i++) {
+			String n = nombres.get(i);
+			boolean si = datos.vigilados.stream().anyMatch(v -> v.equalsIgnoreCase(n));
+			chip(c, mx, my, ox + 16, oy + 112 + i * 28, 200, 24, n, si, Ui.ORO, false, () -> enviar(si ? "vig-" : "vig+", List.of(n)));
+		}
+		int x = ox + 232;
+		int w = ancho - 248;
+		abrirLista(c, x, oy + 80, w, alto - 80 - 20, registro.size() * 14);
+		for (int i = 0; i < registro.size(); i++) {
+			String l = registro.get(i);
+			int color = l.contains(" agarró ") ? VERDE : Ui.ORO;
+			Ui.tx(c, l, x + 4, vy + i * 14 + 8 - (int) scroll, color, Ui.CHICA);
+		}
+		cerrarLista(c);
+		if (registro.isEmpty()) {
+			Ui.tx(c, "Sin registros", x + 4, oy + 90, Ui.GRIS, Ui.CHICA);
+		}
 	}
 }

@@ -6,21 +6,25 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 
 /**
- * Lo que guarda config/fabisafio_reglas.json: quién es jefe o roleplayer y qué puede tener y usar cada grupo.
+ * Lo que guarda config/fabisafio_reglas.json: quién es el dueño y los roleplayers, qué puede tener y usar cada grupo y a quiénes se les anotan los objetos.
  * Es solo datos (el servidor y el panel la comparten); la lógica que aplica las reglas está en {@link Reglas}.
  */
 public final class ReglasDatos {
 	public static final List<String> BASICOS = List.of("help", "list", "me", "msg", "tell", "w", "teammsg", "tm", "trigger");
 	private static final Gson GSON = new Gson();
 
-	/** Quienes no tienen ninguna regla (por nombre de jugador). */
-	public List<String> jefes = new ArrayList<>(List.of("R0m3roUndPanzer"));
+	/** El único que no tiene reglas y el único que las maneja (nombre de jugador). */
+	public String dueno = "R0m3roUndPanzer";
 	public List<String> roleplayers = new ArrayList<>();
 	/** Si está apagado nadie pierde ningún comando. */
 	public boolean comandosActivo = false;
 	public boolean objetosActivo = true;
 	public Grupo jugador = new Grupo();
 	public Grupo roleplayer = new Grupo();
+	/** De quiénes se anota lo que sueltan y lo que agarran. */
+	public List<String> vigilados = new ArrayList<>();
+	/** Si cada anotación le llega al dueño por el chat apenas se escribe. */
+	public boolean enVivo = false;
 
 	public ReglasDatos() {
 		jugador.objetos.add("*_spawn_egg");
@@ -87,12 +91,18 @@ public final class ReglasDatos {
 	public static final class Paquete {
 		public ReglasDatos d;
 		public List<String> r = new ArrayList<>();
+		/** Los últimos registros de objetos (el más nuevo primero). */
+		public List<String> reg = new ArrayList<>();
+		/** Quiénes están conectados ahora. */
+		public List<String> conectados = new ArrayList<>();
 	}
 
-	public static String aJson(ReglasDatos d, List<String> raices) {
+	public static String aJson(ReglasDatos d, List<String> raices, List<String> registro, List<String> conectados) {
 		Paquete p = new Paquete();
 		p.d = d;
 		p.r = raices;
+		p.reg = registro;
+		p.conectados = conectados;
 		return GSON.toJson(p);
 	}
 

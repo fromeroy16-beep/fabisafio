@@ -45,7 +45,7 @@ import net.minecraft.util.TypedActionResult;
 
 /**
  * Reglas para quienes no administran: qué objetos no pueden tener en el creativo y qué comandos pueden usar.
- * Hay tres clases de gente: los jefes (sin ninguna regla), los roleplayers y los jugadores; cada grupo tiene sus listas.
+ * Hay tres clases de gente: el dueño (sin ninguna regla y el único que las maneja), los roleplayers y los jugadores; cada grupo tiene sus listas.
  * Todo se decide aquí, en el servidor; a la vista solo le llega la lista de objetos para esconderlos de la pestaña.
  * Vive en config/fabisafio_reglas.json y se maneja con /reglas.
  */
@@ -65,7 +65,7 @@ public final class Reglas {
 		return FabricLoader.getInstance().getConfigDir().resolve("fabisafio_reglas.json");
 	}
 
-	private static synchronized ReglasDatos datos() {
+	static synchronized ReglasDatos datos() {
 		if (datos == null) {
 			ReglasDatos d = null;
 			if (Files.exists(ruta())) {
@@ -85,8 +85,11 @@ public final class Reglas {
 	}
 
 	private static ReglasDatos sanear(ReglasDatos d) {
-		if (d.jefes == null) {
-			d.jefes = new ArrayList<>();
+		if (d.dueno == null) {
+			d.dueno = "R0m3roUndPanzer";
+		}
+		if (d.vigilados == null) {
+			d.vigilados = new ArrayList<>();
 		}
 		if (d.roleplayers == null) {
 			d.roleplayers = new ArrayList<>();
@@ -130,11 +133,11 @@ public final class Reglas {
 		return false;
 	}
 
-	/** Las reglas que le tocan a este jugador, o null si no tiene ninguna (los jefes). */
+	/** Las reglas que le tocan a este jugador, o null si no tiene ninguna (el dueño). */
 	private static ReglasDatos.Grupo grupoDe(ServerPlayerEntity p) {
 		ReglasDatos d = datos();
 		String nombre = p.getGameProfile().getName();
-		if (esta(d.jefes, nombre)) {
+		if (nombre.equalsIgnoreCase(d.dueno)) {
 			return null;
 		}
 		return esta(d.roleplayers, nombre) ? d.roleplayer : d.jugador;
@@ -144,19 +147,26 @@ public final class Reglas {
 		return nombre.equals("roleplayer") ? datos().roleplayer : (nombre.equals("jugador") ? datos().jugador : null);
 	}
 
-	/** Las reglas de objetos que le tocan a este jugador, o null si no tiene (jefe, o las reglas de objetos apagadas). */
+	/** Las reglas de objetos que le tocan a este jugador, o null si no tiene (el dueño, o las reglas de objetos apagadas). */
 	private static ReglasDatos.Grupo objetosDe(ServerPlayerEntity p) {
 		return datos().objetosActivo ? grupoDe(p) : null;
 	}
 
-	private static boolean esJefe(ServerPlayerEntity p) {
-		return p.hasPermissionLevel(2) && esta(datos().jefes, p.getGameProfile().getName());
+	/** El dueño: el único sin reglas y el único que las maneja. */
+	private static boolean esDueno(ServerPlayerEntity p) {
+		return p.hasPermissionLevel(2) && p.getGameProfile().getName().equalsIgnoreCase(datos().dueno);
+	}
+
+	private static boolean esDueno(ServerCommandSource f) {
+		ServerPlayerEntity p = f.getPlayer();
+		return p == null ? f.getEntity() == null : esDueno(p);
 	}
 
 	// ---- registro ----
 
 	public static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(Reglas::tick);
+		RegistroObjetos.registrar();
 		UseBlockCallback.EVENT.register((jugador, mundo, mano, golpe) -> {
 			if (jugador instanceof ServerPlayerEntity p && prohibido(p, p.getStackInHand(mano))) {
 				return ActionResult.FAIL;
@@ -241,13 +251,17 @@ public final class Reglas {
 	}
 
 	private static void panel(ServerPlayerEntity p) {
-		if (esJefe(p) && ServerPlayNetworking.canSend(p, ReglasDatosS2C.ID)) {
-			ServerPlayNetworking.send(p, new ReglasDatosS2C(ReglasDatos.aJson(datos(), raices(p.getServer()))));
+		if (esDueno(p) && ServerPlayNetworking.canSend(p, ReglasDatosS2C.ID)) {
+			List<String> conectados = new ArrayList<>();
+			for (ServerPlayerEntity o : p.getServer().getPlayerManager().getPlayerList()) {
+				conectados.add(o.getGameProfile().getName());
+			}
+			ServerPlayNetworking.send(p, new ReglasDatosS2C(ReglasDatos.aJson(datos(), raices(p.getServer()), RegistroObjetos.recientes(), conectados)));
 		}
 	}
 
 	private static void editar(ServerPlayerEntity quien, ReglasEditarC2S m) {
-		if (!esJefe(quien)) {
+		if (!esDueno(quien)) {
 			return;
 		}
 		ReglasDatos d = datos();
@@ -301,6 +315,19 @@ public final class Reglas {
 					arbol = true;
 				}
 			}
+			case "vig+", "vig-" -> {
+				for (String n : m.items()) {
+					String nombre = n.trim();
+					if (m.accion().equals("vig+")) {
+						if (!nombre.isEmpty() && !esta(d.vigilados, nombre)) {
+							d.vigilados.add(nombre);
+						}
+					} else {
+						d.vigilados.removeIf(v -> v.equalsIgnoreCase(nombre));
+					}
+				}
+			}
+			case "vivo-on", "vivo-off" -> d.enVivo = m.accion().equals("vivo-on");
 			case "cmd-basicos" -> {
 				if (g != null) {
 					g.comandos = new ArrayList<>(ReglasDatos.BASICOS);
@@ -435,8 +462,8 @@ public final class Reglas {
 
 	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
 		d.register(CommandManager.literal("reglas")
-			.requires(s -> s.getPlayer() == null || s.hasPermissionLevel(2))
-			.executes(c -> estado(c.getSource()))
+			.requires(Reglas::esDueno)
+			.executes(c -> abrir(c.getSource()))
 			.then(encender("comandos", false))
 			.then(encender("objetos", true))
 			.then(CommandManager.literal("objeto")
@@ -485,38 +512,51 @@ public final class Reglas {
 							.executes(c -> comando(c.getSource(), StringArgumentType.getString(c, "grupo"), StringArgumentType.getString(c, "nombre"), false)))))
 				.then(CommandManager.literal("lista")
 					.then(grupoArg().executes(c -> lista(c.getSource(), StringArgumentType.getString(c, "grupo"), false)))))
-			.then(personas("roleplayer", false))
-			.then(personas("jefe", true)));
+			.then(CommandManager.literal("estado").executes(c -> estado(c.getSource())))
+			.then(personas()));
 	}
 
-	private static LiteralArgumentBuilder<ServerCommandSource> personas(String nombre, boolean jefes) {
-		return CommandManager.literal(nombre)
+	private static LiteralArgumentBuilder<ServerCommandSource> personas() {
+		return CommandManager.literal("roleplayer")
 			.then(CommandManager.literal("agregar")
 				.then(CommandManager.argument("jugador", StringArgumentType.word())
 					.suggests((c, b) -> {
 						c.getSource().getServer().getPlayerManager().getPlayerList().forEach(p -> b.suggest(p.getGameProfile().getName()));
 						return b.buildFuture();
 					})
-					.executes(c -> persona(c.getSource(), jefes, StringArgumentType.getString(c, "jugador"), true))))
+					.executes(c -> persona(c.getSource(), StringArgumentType.getString(c, "jugador"), true))))
 			.then(CommandManager.literal("quitar")
 				.then(CommandManager.argument("jugador", StringArgumentType.word())
 					.suggests((c, b) -> {
-						(jefes ? datos().jefes : datos().roleplayers).forEach(b::suggest);
+						datos().roleplayers.forEach(b::suggest);
 						return b.buildFuture();
 					})
-					.executes(c -> persona(c.getSource(), jefes, StringArgumentType.getString(c, "jugador"), false))))
+					.executes(c -> persona(c.getSource(), StringArgumentType.getString(c, "jugador"), false))))
 			.then(CommandManager.literal("lista").executes(c -> {
-				List<String> l = jefes ? datos().jefes : datos().roleplayers;
+				List<String> l = datos().roleplayers;
 				decir(c.getSource(), l.isEmpty() ? "Nadie" : String.join(", ", l));
 				return l.size();
 			}));
+	}
+
+	/** /reglas: le abre al dueño su pantalla (los datos llegan al panel y este la abre). */
+	private static int abrir(ServerCommandSource f) {
+		ServerPlayerEntity p = f.getPlayer();
+		if (p == null) {
+			return estado(f);
+		}
+		if (!ServerPlayNetworking.canSend(p, ReglasDatosS2C.ID)) {
+			decir(f, "Falta el panel");
+			return 0;
+		}
+		panel(p);
+		return 1;
 	}
 
 	private static int estado(ServerCommandSource f) {
 		ReglasDatos d = datos();
 		decir(f, "Objetos: " + (d.objetosActivo ? "on" : "off") + " · Comandos: " + (d.comandosActivo ? "on" : "off")
 			+ (filtroVisto ? "" : " · filtro de comandos sin comprobar"));
-		decir(f, "Jefes: " + (d.jefes.isEmpty() ? "nadie" : String.join(", ", d.jefes)));
 		decir(f, "Roleplayers: " + (d.roleplayers.isEmpty() ? "nadie" : String.join(", ", d.roleplayers)));
 		return 1;
 	}
@@ -533,7 +573,7 @@ public final class Reglas {
 		return l.size();
 	}
 
-	/** Bloquea o permite un objeto de un grupo; sin patrón toma el objeto que el jefe tiene en la mano. */
+	/** Bloquea o permite un objeto de un grupo; sin patrón toma el objeto que el dueño tiene en la mano. */
 	private static int objeto(ServerCommandSource f, String nombre, String patron, boolean bloquear) {
 		ReglasDatos.Grupo g = grupo(nombre);
 		if (g == null) {
@@ -576,13 +616,9 @@ public final class Reglas {
 		return cambio ? 1 : 0;
 	}
 
-	private static int persona(ServerCommandSource f, boolean jefes, String jugador, boolean agregar) {
+	private static int persona(ServerCommandSource f, String jugador, boolean agregar) {
 		ReglasDatos d = datos();
-		List<String> l = jefes ? d.jefes : d.roleplayers;
-		if (!agregar && jefes && l.size() <= 1 && esta(l, jugador)) {
-			decir(f, "Tiene que quedar al menos un jefe");
-			return 0;
-		}
+		List<String> l = d.roleplayers;
 		boolean cambio;
 		if (agregar) {
 			cambio = !esta(l, jugador) && l.add(jugador);

@@ -20,6 +20,8 @@
   },
   "mixins": [
     "CommandManagerMixin",
+    "PlayerEntityRegistroMixin",
+    "ItemEntityRegistroMixin",
     "EnderPearlEntityMixin",
     "LivingEntityMixin",
     "ZombieEntityMixin",

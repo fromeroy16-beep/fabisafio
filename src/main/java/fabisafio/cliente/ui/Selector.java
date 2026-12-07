@@ -128,10 +128,6 @@ public class Selector extends Screen {
 		Ui.rrb(c, cx, cy + ch + 86, cw, 21, 9, hovAld ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
 		Ui.txc(c, "Aldeano Fabisafío", cx + cw / 2, cy + ch + 97, Ui.TXT, Ui.SEMI);
 
-		boolean hovReg = Ui.sobre(mx, my, cx, cy + ch + 112, cw, 21);
-		Ui.rrb(c, cx, cy + ch + 112, cw, 21, 9, hovReg ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
-		Ui.txc(c, "Reglas", cx + cw / 2, cy + ch + 123, Ui.TXT, Ui.SEMI);
-
 		// atajos 1-8
 		for (int i = 0; i < 8; i++) {
 			Color k = Color.byIndex(i);
@@ -177,10 +173,6 @@ public class Selector extends Screen {
 			}
 			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 86, 176, 21)) {
 				PantallaAldeanoPanel.pedir();
-				return true;
-			}
-			if (Ui.sobre(mx, my, ox + 452, oy + 64 + 150 + 112, 176, 21)) {
-				PantallaReglas.pedir();
 				return true;
 			}
 			if (Ui.sobre(mx, my, ox + 528, oy + 8, 100, 19)) {
