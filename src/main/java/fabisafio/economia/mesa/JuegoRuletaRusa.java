@@ -13,13 +13,16 @@ import net.minecraft.server.world.ServerWorld;
  * Cada disparo que se aguanta sube lo que se cobra; en cualquier momento se puede retirar lo ganado, y si sale la bala
  * se pierde lo apostado (sin daño). El disparo donde sale la bala solo lo sabe esta clase: a las pantallas y a la escena
  * de la mesa ({@link RusaBE}) nunca les llega. La casa carga el revólver de modo que la bala sale más seguido en los primeros
- * disparos (ver {@link #PESO}) y el pago se calcula para devolver cerca del 88 % de lo apostado en cada escalón.
+ * disparos (ver {@link #PESO}) y el pago se calcula para devolver cerca del 85 % de lo apostado en los primeros escalones.
  */
 final class JuegoRuletaRusa extends Partida {
 	/** Probabilidad (en %) de que la bala salga en el disparo 1, 2, 3, 4 o 5, y de que no salga en ninguno de los cinco (el último valor). */
-	static final int[] PESO = {22, 22, 20, 18, 12, 6};
-	/** Lo que se cobra (en centésimas) al aguantar 1, 2, 3, 4 y 5 disparos: el 88 % de lo justo según {@link #PESO} (se aguanta 78, 56, 36, 18 y 6 de cada 100). */
-	static final int[] PAGO = {113, 157, 244, 489, 1467};
+	static final int[] PESO = {30, 26, 20, 14, 8, 2};
+	/**
+	 * Lo que se cobra (en centésimas) al aguantar 1, 2, 3, 4 y 5 disparos. Según {@link #PESO} se aguanta 70, 44, 24, 10 y 2 de cada 100:
+	 * los cuatro primeros devuelven el 85 % de lo justo y el quinto, que casi nadie alcanza, se deja en ×25.
+	 */
+	static final int[] PAGO = {121, 193, 354, 850, 2500};
 	/** En qué momento del disparo suena el tiro (el mensaje llega justo después). */
 	private static final int TIRO = 56;
 	/** Las mesas que tienen una ronda en juego (posición -> jugador). Solo en la memoria del servidor. */
@@ -132,6 +135,7 @@ final class JuegoRuletaRusa extends Partida {
 					fase = "fin";
 					resultado = "bang";
 					recibido = 0L;
+					fabisafio.Fabisafio.LOG.info("[ruleta rusa] {}: la bala salió en el disparo {} (apostó {})", p.getName().getString(), k + 1, apuesta);
 					MESAS.remove(ses.pos.asLong());
 					Apuestas.liquidar(ses, p, apuesta, 0L);
 					Apuestas.avisarDespues(ses.jugador, TIRO, "¡BANG! Perdiste " + apuesta, false);
@@ -149,6 +153,8 @@ final class JuegoRuletaRusa extends Partida {
 				resultado = "retiro";
 				recibido = paga;
 				MESAS.remove(ses.pos.asLong());
+				fabisafio.Fabisafio.LOG.info("[ruleta rusa] {}: se retiró tras {} disparos; la bala estaba en el {} (apostó {})", p.getName().getString(), k,
+					balaEn >= PAGO.length ? "ninguno de los cinco" : "disparo " + (balaEn + 1), apuesta);
 				be.guardar(ahora, k);
 				Apuestas.liquidar(ses, p, apuesta, paga);
 				Apuestas.avisarDespues(ses.jugador, RusaBE.GUARDAR, "Te retiraste: ganaste +" + (paga - apuesta), true);
