@@ -43,6 +43,7 @@ public class FabisafioCliente implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Opciones.cargar();
+		fabisafio.cliente.reglas.ReglasCliente.registrar();
 		KeyBindingHelper.registerKeyBinding(ABRIR);
 		KeyBindingHelper.registerKeyBinding(AvisoHud.OCULTAR);
 
