@@ -1040,7 +1040,7 @@ public class PantallaMesa extends Screen {
 		}
 		if (cr.isEmpty()) {
 			MesaDibujo.textoC(g, textRenderer, "Haz tu apuesta y reparte", 128.0F, 50.0F, GRIS, 0.9F);
-			MesaDibujo.textoC(g, textRenderer, "Blackjack paga 3 a 2 · la casa se planta en 17", 128.0F, 64.0F, GRIS, 0.75F);
+			MesaDibujo.textoC(g, textRenderer, "Blackjack paga 6 a 5 · la casa pide con 17 blando", 128.0F, 64.0F, GRIS, 0.75F);
 		}
 		int activa = (int) l(e, "activa");
 		for (int h = 0; h < ms.size(); h++) {

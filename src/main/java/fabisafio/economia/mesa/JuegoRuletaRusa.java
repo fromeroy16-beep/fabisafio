@@ -11,12 +11,15 @@ import net.minecraft.server.world.ServerWorld;
 /**
  * Ruleta rusa contra la casa: un revólver de seis recámaras con una sola bala, que se carga y se gira una vez.
  * Cada disparo que se aguanta sube lo que se cobra; en cualquier momento se puede retirar lo ganado, y si sale la bala
- * se pierde lo apostado (sin daño). La recámara de la bala solo la sabe esta clase: a las pantallas y a la escena
- * de la mesa ({@link RusaBE}) nunca les llega.
+ * se pierde lo apostado (sin daño). El disparo donde sale la bala solo lo sabe esta clase: a las pantallas y a la escena
+ * de la mesa ({@link RusaBE}) nunca les llega. La casa carga el revólver de modo que la bala sale más seguido en los primeros
+ * disparos (ver {@link #PESO}) y el pago se calcula para devolver cerca del 88 % de lo apostado en cada escalón.
  */
 final class JuegoRuletaRusa extends Partida {
-	/** Lo que se cobra (en centésimas) al aguantar 1, 2, 3, 4 y 5 disparos. Lo justo sería 6/(6-k): este paga el 96 %. */
-	static final int[] PAGO = {115, 144, 192, 288, 576};
+	/** Probabilidad (en %) de que la bala salga en el disparo 1, 2, 3, 4 o 5, y de que no salga en ninguno de los cinco (el último valor). */
+	static final int[] PESO = {22, 22, 20, 18, 12, 6};
+	/** Lo que se cobra (en centésimas) al aguantar 1, 2, 3, 4 y 5 disparos: el 88 % de lo justo según {@link #PESO} (se aguanta 78, 56, 36, 18 y 6 de cada 100). */
+	static final int[] PAGO = {113, 157, 244, 489, 1467};
 	/** En qué momento del disparo suena el tiro (el mensaje llega justo después). */
 	private static final int TIRO = 56;
 	/** Las mesas que tienen una ronda en juego (posición -> jugador). Solo en la memoria del servidor. */
@@ -25,8 +28,8 @@ final class JuegoRuletaRusa extends Partida {
 	private String fase = "apuesta";
 	private long apuesta;
 	private int k;
-	/** Cuánto está girado el tambor al empezar: la bala sale en el disparo donde (j + k + 1) % 6 == 0. */
-	private int j;
+	/** En qué disparo (0 a 4) sale la bala; 5 si no sale en ninguno de los cinco que se pueden hacer. */
+	private int balaEn;
 	private int n;
 	private String resultado = "";
 	private long recibido;
@@ -96,7 +99,15 @@ final class JuegoRuletaRusa extends Partida {
 				ThreadLocalRandom r = ThreadLocalRandom.current();
 				apuesta = monto;
 				k = 0;
-				j = r.nextInt(6);
+				int dado = r.nextInt(100);
+				balaEn = PESO.length - 1;
+				for (int i = 0, acum = 0; i < PESO.length; i++) {
+					acum += PESO[i];
+					if (dado < acum) {
+						balaEn = i;
+						break;
+					}
+				}
 				n++;
 				resultado = "";
 				recibido = 0L;
@@ -115,7 +126,7 @@ final class JuegoRuletaRusa extends Partida {
 					ses.aviso = "No hay más disparos: retírate";
 					return;
 				}
-				boolean bang = (j + k + 1) % 6 == 0;
+				boolean bang = k == balaEn;
 				be.disparar(ahora, k, bang);
 				if (bang) {
 					fase = "fin";

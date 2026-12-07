@@ -17,21 +17,24 @@ public final class ConfigApuestas {
 		public long max = 500L;
 	}
 
+	/** Versión de los pagos por defecto: si el archivo guardado es de una anterior, los pagos pasan a los de esta (los límites no se tocan). */
+	public static final int VERSION = 2;
+	public int version;
 	public Map<String, Limites> limites = new LinkedHashMap<>();
-	/** Lo que paga cada color de la ruleta, en décimas (70 = ×7). Mismo orden que los colores de la rueda. */
-	public int[] color = {70, 70, 70, 70, 70, 70, 70, 70};
-	public int dadosBajo = 23;
-	public int dadosAlto = 23;
-	public int dadosSiete = 55;
-	public int dadosDobles = 55;
-	public int monedaPago = 20;
+	/** Lo que paga cada color de la ruleta, en décimas (65 = ×6,5). Mismo orden que los colores de la rueda. */
+	public int[] color = {65, 65, 65, 65, 65, 65, 65, 65};
+	public int dadosBajo = 21;
+	public int dadosAlto = 21;
+	public int dadosSiete = 50;
+	public int dadosDobles = 50;
+	public int monedaPago = 19;
 	/** Probabilidad (en %) de que la moneda caiga de canto: pierde quien apostó. */
-	public int monedaCanto = 2;
+	public int monedaCanto = 6;
 	/** Ruleta de casino: lo que paga rojo o negro y lo que paga verde, en décimas (20 = ×2). */
-	public int ruletaRojoNegro = 20;
-	public int ruletaVerde = 400;
+	public int ruletaRojoNegro = 19;
+	public int ruletaVerde = 200;
 	/** Probabilidad (en %) de que salga verde; el resto se reparte mitad rojo, mitad negro. */
-	public int ruletaVerdePct = 2;
+	public int ruletaVerdePct = 4;
 	/** Cuántas de las 20 casillas de la rueda son verdes (par; el resto se reparte mitad rojas, mitad negras). */
 	public int ruletaVerdes = 2;
 	public static final int CASILLAS = 20;
@@ -45,7 +48,18 @@ public final class ConfigApuestas {
 		return l == null ? new Limites() : l;
 	}
 
+	/** Un archivo guardado con pagos de una versión anterior: pasa a los pagos de ahora y conserva los límites. */
+	public static ConfigApuestas migrar(ConfigApuestas c) {
+		if (c.version >= VERSION) {
+			return c;
+		}
+		ConfigApuestas n = new ConfigApuestas();
+		n.limites = c.limites;
+		return n;
+	}
+
 	public static ConfigApuestas sanear(ConfigApuestas c) {
+		c.version = VERSION;
 		if (c.limites == null) {
 			c.limites = new LinkedHashMap<>();
 		}

@@ -31,6 +31,8 @@ public final class ConfigTragamonedas {
 	public int version;
 	/** Fabitas que cuesta cada tirada. */
 	public long cobro = 5L;
+	/** De cada 100 tiradas que saldrían con premio, cuántas la casa deja sin premio (se rompe la repetición). */
+	public int casa = 25;
 	public List<Simbolo> simbolos = new ArrayList<>();
 
 	/** Una cara de los rodillos: cuánto sale y cuántos de ese objeto da cuando se repite 2 o 3 veces. */
@@ -232,6 +234,7 @@ public final class ConfigTragamonedas {
 		}
 		c.simbolos = sim;
 		c.cobro = Math.max(1L, Math.min(MAX_COBRO, c.cobro));
+		c.casa = Math.max(0, Math.min(90, c.casa));
 		c.version = VERSION;
 		return c;
 	}
@@ -286,13 +289,13 @@ public final class ConfigTragamonedas {
 	/** Probabilidad de que el símbolo se repita en las tres. */
 	public double probabilidadTres(Simbolo s) {
 		double p = probabilidad(s);
-		return p * p * p;
+		return p * p * p * (1.0 - casa / 100.0);
 	}
 
 	/** Probabilidad de que se repita en exactamente dos. */
 	public double probabilidadDos(Simbolo s) {
 		double p = probabilidad(s);
-		return 3 * p * p * (1 - p);
+		return 3 * p * p * (1 - p) * (1.0 - casa / 100.0);
 	}
 
 	/** Probabilidad de ganar algo (que se repita un símbolo que da al menos un objeto). */

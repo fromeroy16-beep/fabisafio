@@ -10,7 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /**
  * Blackjack contra la casa. Cada jugador tiene su propia mano (sin turnos). Mazo de 6 barajas barajado en cada mano;
- * la casa se planta en 17; gana 1 a 1, el blackjack natural paga 3 a 2 y el empate devuelve lo apostado.
+ * la casa pide con 17 blando y se planta en 17 duro; gana 1 a 1, el blackjack natural paga 6 a 5 y el empate devuelve lo apostado.
  * Se puede pedir, plantarse, doblar (con las dos primeras cartas) y dividir una vez.
  */
 final class JuegoBlackjack extends Partida {
@@ -249,7 +249,7 @@ final class JuegoBlackjack extends Partida {
 			}
 		}
 		if (algunaViva) {
-			while (valor(crupier) < 17) {
+			while (valor(crupier) < 17 || (valor(crupier) == 17 && blando(crupier))) {
 				crupier.add(sacar());
 			}
 		}
@@ -272,7 +272,7 @@ final class JuegoBlackjack extends Partida {
 				pago = m.blackjack ? m.apuesta : 0L;
 			} else if (m.blackjack) {
 				res = "blackjack";
-				pago = m.apuesta + m.apuesta * 3L / 2L;
+				pago = m.apuesta + m.apuesta * 6L / 5L;
 			} else if (casa > 21 || v > casa) {
 				res = "gana";
 				pago = m.apuesta * 2L;

@@ -189,7 +189,7 @@ public class PantallaApuestas extends PantallaEditor {
 		Ui.rrb(c, ox + 16, y2, ancho - 32, 28, 7, Ui.CARTA, Ui.LINEA);
 		Ui.tx(c, "Cae de canto (pierde quien apostó), en %", ox + 30, y2 + 14, Ui.TXT, Ui.SEMI);
 		numero(c, mx, my, ox + 300, y2 + 2, 70, 24, "canto", cfg.monedaCanto, 0, 50, false, v -> cfg.monedaCanto = v);
-		Ui.tx(c, "Blackjack paga 3 a 2 en blackjack natural y 1 a 1 el resto. No se cambia.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
+		Ui.tx(c, "Blackjack paga 6 a 5 en blackjack natural y 1 a 1 el resto. No se cambia.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
 	}
 
 	// ---- ruleta de casino ----

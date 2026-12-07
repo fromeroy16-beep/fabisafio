@@ -52,6 +52,12 @@ public final class ArchivoApuestas {
 			guardar(c);
 			return c;
 		}
+		if (c.version < ConfigApuestas.VERSION) {
+			Fabisafio.LOG.info("[apuestas] pagos de una versión anterior: pasan a los nuevos (más difíciles); los límites se conservan");
+			c = ConfigApuestas.sanear(ConfigApuestas.migrar(c));
+			guardar(c);
+			return c;
+		}
 		return ConfigApuestas.sanear(c);
 	}
 }

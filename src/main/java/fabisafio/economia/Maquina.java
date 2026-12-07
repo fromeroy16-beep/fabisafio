@@ -97,6 +97,9 @@ public final class Maquina {
 			}
 			be.resultado[r] = candidatas.get(level.random.nextInt(candidatas.size()));
 		}
+		if (cfg.casa > 0 && simbolos.size() >= 3 && level.random.nextInt(100) < cfg.casa) {
+			sinPremio(level, be, simbolos.size());
+		}
 		be.duracion = TragamonedasBE.DURACION.clone();
 		be.inicio = level.getTime();
 		be.pagoPendiente = true;
@@ -104,6 +107,34 @@ public final class Maquina {
 		be.sincronizar();
 		level.playSound(null, be.getPos(), Tragamonedas.SONIDO_PALANCA, SoundCategory.BLOCKS, 1.0F, 1.0F);
 		be.sonidoGiroPendiente = true;
+	}
+
+	/** La casa se queda esta tirada: si salió una repetición, se cambian rodillos para que las tres caras sean distintas. */
+	private static void sinPremio(ServerWorld level, TragamonedasBE be, int n) {
+		int[] s = new int[3];
+		for (int r = 0; r < 3; r++) {
+			s[r] = be.resultado[r] % n;
+		}
+		for (int r = 1; r < 3; r++) {
+			int a = s[(r + 1) % 3];
+			int b = s[(r + 2) % 3];
+			if (s[r] != a && s[r] != b) {
+				continue;
+			}
+			List<Integer> libres = new ArrayList<>();
+			for (int i = 0; i < n; i++) {
+				if (i != a && i != b) {
+					libres.add(i);
+				}
+			}
+			int nuevo = libres.get(level.random.nextInt(libres.size()));
+			List<Integer> caras = new ArrayList<>();
+			for (int f = nuevo; f < TragamonedasBE.CARAS; f += n) {
+				caras.add(f);
+			}
+			s[r] = nuevo;
+			be.resultado[r] = caras.get(level.random.nextInt(caras.size()));
+		}
 	}
 
 	private static void ponerCaras(TragamonedasBE be, ConfigTragamonedas cfg) {
