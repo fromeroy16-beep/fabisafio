@@ -16,6 +16,18 @@ public final class Patrones {
 	private Patrones() {
 	}
 
+	/**
+	 * Si el objeto está prohibido: en el modo normal lo están los de la lista (menos las excepciones); en el modo "solo estos"
+	 * lo están todos menos los de la lista (más las excepciones).
+	 */
+	public static boolean prohibido(ItemStack pila, boolean soloEsos, List<String> objetos, List<String> excepciones) {
+		if (pila.isEmpty()) {
+			return false;
+		}
+		boolean afectado = coincide(pila, objetos) && !coincide(pila, excepciones);
+		return soloEsos != afectado;
+	}
+
 	public static boolean coincide(ItemStack pila, List<String> patrones) {
 		if (pila.isEmpty() || patrones.isEmpty()) {
 			return false;
