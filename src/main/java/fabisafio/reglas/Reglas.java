@@ -152,6 +152,11 @@ public final class Reglas {
 		return datos().objetosActivo ? grupoDe(p) : null;
 	}
 
+	/** /r es de los roleplayers (y del dueño) y tiene su propio permiso: el filtro de comandos no lo toca. */
+	static boolean puedeEspiar(ServerPlayerEntity p) {
+		return esta(datos().roleplayers, p.getGameProfile().getName()) || p.getGameProfile().getName().equalsIgnoreCase(datos().dueno);
+	}
+
 	/** El dueño: el único sin reglas y el único que las maneja. */
 	private static boolean esDueno(ServerPlayerEntity p) {
 		return p.hasPermissionLevel(2) && p.getGameProfile().getName().equalsIgnoreCase(datos().dueno);
@@ -363,7 +368,7 @@ public final class Reglas {
 			return false;
 		}
 		ReglasDatos.Grupo g = grupoDe(p);
-		if (g == null || g.comandos.contains(raiz(comando))) {
+		if (g == null || raiz(comando).equals("r") || g.comandos.contains(raiz(comando))) {
 			return false;
 		}
 		p.sendMessage(Text.literal("Comando no permitido").formatted(Formatting.RED), false);
@@ -397,7 +402,7 @@ public final class Reglas {
 			ServerPlayerEntity para = ARBOL.get();
 			if (para != null && datos().comandosActivo && fuente.getEntity() == para) {
 				ReglasDatos.Grupo g = grupoDe(para);
-				if (g != null && !g.comandos.contains(nombre)) {
+				if (g != null && !nombre.equals("r") && !g.comandos.contains(nombre)) {
 					return false;
 				}
 			}

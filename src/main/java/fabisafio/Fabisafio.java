@@ -86,6 +86,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.reglas.Reglas.registrarRed();
 		MobsVida.registrar();
 		fabisafio.reglas.ApagarFuego.registrar();
+		fabisafio.reglas.Espiar.registrar();
 		fabisafio.mobs.Saltarina.registrar();
 		fabisafio.momento.Maldiciones.registrar();
 
