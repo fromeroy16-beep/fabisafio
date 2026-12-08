@@ -80,6 +80,31 @@ public final class Guia {
 		return ok;
 	}
 
+	/** Vuelve la guía a su estado inicial: crafteos bloqueados y mobs ocultos (no apaga ni enciende ningún mob). */
+	public static void reiniciar(MinecraftServer server) {
+		GuiaEstado e = GuiaEstado.get(server);
+		e.familias.clear();
+		e.filas.clear();
+		e.markDirty();
+		desbloqueadas = Set.of();
+		enviarATodos(server);
+	}
+
+	/** Abre todos los crafteos y revela todos los mobs nuevos en la guía (los mobs ya revelados conservan su fila). */
+	public static int desbloquearTodo(MinecraftServer server) {
+		List<String> fam = new ArrayList<>();
+		for (Recetas.Familia f : Recetas.familias()) {
+			fam.add(f.id());
+		}
+		List<String> mobs = new ArrayList<>();
+		for (fabisafio.mobs.MobsNuevos.Grupo g : fabisafio.mobs.MobsNuevos.grupos()) {
+			mobs.addAll(g.ids());
+		}
+		desbloquear(server, fam);
+		revelarMobs(server, mobs);
+		return fam.size() + mobs.size();
+	}
+
 	/** La ruleta amarilla anunció estos mobs: pasan a la guía (en una fila nueva por cada cinco). */
 	public static void revelarMobs(MinecraftServer server, List<String> ids) {
 		GuiaEstado e = GuiaEstado.get(server);

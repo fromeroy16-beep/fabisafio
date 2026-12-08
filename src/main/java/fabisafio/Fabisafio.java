@@ -165,6 +165,17 @@ public class Fabisafio implements ModInitializer {
 				}
 				return 1;
 			}))
+			.then(CommandManager.literal("guia")
+				.then(CommandManager.literal("reiniciar").executes(c -> {
+					fabisafio.guia.Guia.reiniciar(c.getSource().getServer());
+					c.getSource().sendFeedback(() -> Text.literal("Guía reiniciada: crafteos bloqueados y mobs ocultos."), true);
+					return 1;
+				}))
+				.then(CommandManager.literal("desbloquear").executes(c -> {
+					int n = fabisafio.guia.Guia.desbloquearTodo(c.getSource().getServer());
+					c.getSource().sendFeedback(() -> Text.literal("Guía desbloqueada: todos los crafteos y mobs (" + n + ")."), true);
+					return n;
+				})))
 			.then(CommandManager.literal("parar").executes(c -> {
 				Anuncios.parar(c.getSource().getServer());
 				fabisafio.momento.MomentoPenis.parar(c.getSource().getServer());
