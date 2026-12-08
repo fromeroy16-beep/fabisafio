@@ -91,7 +91,7 @@ public final class Traficante {
 					primero = new TradedItem(f10, decenas);
 				}
 			}
-			l.add(new TradeOffer(primero, segundo, new ItemStack(item), 0, 1_000_000, false, 0, 0, 0.0F, 0));
+			l.add(new TradeOffer(primero, segundo, new ItemStack(item), 1_000_000, 0, 0.0F));
 		}
 		return l;
 	}
