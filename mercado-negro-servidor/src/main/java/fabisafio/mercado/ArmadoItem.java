@@ -60,7 +60,7 @@ public class ArmadoItem extends Item implements ConDef {
 				return TypedActionResult.fail(pila);
 			}
 			if (encendedor(jugador).isEmpty()) {
-				jugador.sendMessage(Text.literal("Necesitas yesquero"), true);
+				jugador.sendMessage(Text.literal("Necesitas encendedor"), true);
 				return TypedActionResult.fail(pila);
 			}
 			world.playSound(null, jugador.getBlockPos(), SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.PLAYERS, 0.6F, 1.0F);
