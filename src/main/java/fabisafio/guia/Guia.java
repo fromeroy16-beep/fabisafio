@@ -183,6 +183,19 @@ public final class Guia {
 				l.add(b.toString());
 			}
 		}
+		// las familias aún cerradas: solo cuántos objetos esconden, para dibujar esas incógnitas y ninguna más
+		for (Recetas.Familia f : Recetas.familias()) {
+			if (!e.familias.contains(f.id())) {
+				java.util.Set<String> res = new java.util.HashSet<>();
+				for (String rid : f.recetas()) {
+					Recetas.Receta r = Recetas.receta(rid);
+					if (r != null) {
+						res.add(net.minecraft.registry.Registries.ITEM.getId(r.resultado()).toString());
+					}
+				}
+				l.add("P" + SEP + Math.min(6, res.size()));
+			}
+		}
 		for (int fila = 0; fila < e.filas.size(); fila++) {
 			for (String mob : e.filas.get(fila)) {
 				String nombre = TextosAviso.nombre(mob);

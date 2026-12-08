@@ -35,6 +35,8 @@ public final class GuiaCliente {
 	private static volatile List<Receta> recetas = List.of();
 	private static volatile List<List<Mob>> filas = List.of();
 	private static volatile List<String> familias = List.of();
+	/** Objetos que esconde cada familia aún cerrada. */
+	private static volatile List<Integer> pendientes = List.of();
 
 	private GuiaCliente() {
 	}
@@ -57,6 +59,7 @@ public final class GuiaCliente {
 		List<Receta> rs = new ArrayList<>();
 		Map<String, Boolean> fams = new LinkedHashMap<>();
 		java.util.TreeMap<Integer, List<Mob>> filasMob = new java.util.TreeMap<>();
+		List<Integer> pend = new ArrayList<>();
 		for (String l : lineas) {
 			String[] x = l.split("\u001f", -1);
 			if (x.length == 14 && x[0].equals("R")) {
@@ -70,6 +73,12 @@ public final class GuiaCliente {
 				}
 				rs.add(new Receta(x[1], x[2], x[3], n, mesa));
 				fams.put(x[1], true);
+			} else if (x.length == 2 && x[0].equals("P")) {
+				try {
+					pend.add(Integer.parseInt(x[1]));
+				} catch (NumberFormatException e) {
+					// línea rara
+				}
 			} else if (x.length == 5 && x[0].equals("M")) {
 				try {
 					filasMob.computeIfAbsent(Integer.parseInt(x[4]), k -> new ArrayList<>()).add(new Mob(x[1], x[2], x[3]));
@@ -86,6 +95,7 @@ public final class GuiaCliente {
 		recetas = List.copyOf(rs);
 		familias = List.copyOf(fams.keySet());
 		filas = List.copyOf(fs);
+		pendientes = List.copyOf(pend);
 	}
 
 	public static Receta receta(String resultado) {
@@ -99,43 +109,69 @@ public final class GuiaCliente {
 
 	public static final int MOB_COLS = 9, OBJ_COLS = 14;
 
-	/** Pestaña de mobs: cada fila lleva la ruleta y hasta cinco mobs; lo demás son incógnitas. */
+	/** Cuántos mobs nuevos faltan por revelar (los que traen los mods menos los ya revelados). */
+	private static int mobsPendientes() {
+		java.util.Set<String> todos = new java.util.HashSet<>();
+		for (fabisafio.mobs.MobsNuevos.Grupo g : fabisafio.mobs.MobsNuevos.grupos()) {
+			todos.addAll(g.ids());
+		}
+		for (List<Mob> f : filas) {
+			for (Mob m : f) {
+				todos.remove(m.id());
+			}
+		}
+		return todos.size();
+	}
+
+	/** Pestaña de mobs: cada anuncio es una fila con la ruleta y sus mobs; después, solo las incógnitas que de verdad esconden un mob. */
 	public static List<Celda> paginaMobs() {
 		List<List<Mob>> fs = filas;
-		int n = Math.max(12, fs.size());
+		int pend = mobsPendientes();
 		List<Celda> l = new ArrayList<>();
-		for (int f = 0; f < n; f++) {
-			for (int c = 0; c < MOB_COLS; c++) {
-				if (c == 0) {
-					l.add(Celda.RULETA);
-				} else if (c <= 5) {
-					List<Mob> fila = f < fs.size() ? fs.get(f) : List.of();
-					l.add(c - 1 < fila.size() ? new Celda(Tipo.MOB, fila.get(c - 1).id()) : Celda.INCOGNITA);
-				} else {
-					l.add(Celda.VACIA);
-				}
-			}
+		for (List<Mob> fila : fs) {
+			fila(l, fila.size(), fila);
+		}
+		while (pend > 0) {
+			int n = Math.min(5, pend);
+			fila(l, n, List.of());
+			pend -= n;
 		}
 		return l;
 	}
 
-	/** Pestaña de objetos: cada familia abierta ocupa un bloque de seis casillas (dos bloques por fila, con hueco en medio). */
-	public static List<Celda> paginaObjetos() {
-		List<String> fams = familias;
-		int n = Math.max(20, (fams.size() + 1) / 2);
-		Celda[] g = new Celda[n * OBJ_COLS];
-		for (int f = 0; f < n; f++) {
-			for (int c = 0; c < OBJ_COLS; c++) {
-				g[f * OBJ_COLS + c] = c == 6 || c == 7 ? Celda.VACIA : Celda.INCOGNITA;
+	private static void fila(List<Celda> l, int n, List<Mob> mobs) {
+		for (int c = 0; c < MOB_COLS; c++) {
+			if (c == 0) {
+				l.add(Celda.RULETA);
+			} else if (c <= 5 && c - 1 < n) {
+				l.add(c - 1 < mobs.size() ? new Celda(Tipo.MOB, mobs.get(c - 1).id()) : Celda.INCOGNITA);
+			} else {
+				l.add(Celda.VACIA);
 			}
 		}
-		for (int b = 0; b < fams.size(); b++) {
+	}
+
+	/** Pestaña de objetos: cada familia ocupa un bloque de seis casillas (dos por fila, con hueco en medio); las cerradas, solo tantas incógnitas como objetos esconden. */
+	public static List<Celda> paginaObjetos() {
+		List<String> fams = familias;
+		List<Integer> pend = pendientes;
+		int bloques = fams.size() + pend.size();
+		int n = (bloques + 1) / 2;
+		Celda[] g = new Celda[n * OBJ_COLS];
+		java.util.Arrays.fill(g, Celda.VACIA);
+		for (int b = 0; b < bloques; b++) {
 			int fila = b / 2, col = b % 2 == 0 ? 0 : 8, k = 0;
-			List<String> vistos = new ArrayList<>();
-			for (Receta r : recetas) {
-				if (r.familia().equals(fams.get(b)) && !vistos.contains(r.resultado()) && k < 6) {
-					vistos.add(r.resultado());
-					g[fila * OBJ_COLS + col + k++] = new Celda(Tipo.ITEM, r.resultado());
+			if (b < fams.size()) {
+				List<String> vistos = new ArrayList<>();
+				for (Receta r : recetas) {
+					if (r.familia().equals(fams.get(b)) && !vistos.contains(r.resultado()) && k < 6) {
+						vistos.add(r.resultado());
+						g[fila * OBJ_COLS + col + k++] = new Celda(Tipo.ITEM, r.resultado());
+					}
+				}
+			} else {
+				for (; k < pend.get(b - fams.size()); k++) {
+					g[fila * OBJ_COLS + col + k] = Celda.INCOGNITA;
 				}
 			}
 		}

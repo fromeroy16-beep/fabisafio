@@ -2,7 +2,13 @@ package fabisafio.estelita;
 
 import java.util.EnumMap;
 import java.util.List;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.block.Block;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
@@ -100,10 +106,19 @@ public final class Estelita {
 		ARMADURA = Registry.registerReference(Registries.ARMOR_MATERIAL, ARMADURA_ID, new ArmorMaterial(defensa, 24,
 			SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, () -> Ingredient.ofItems(CRISTAL),
 			List.of(new ArmorMaterial.Layer(ARMADURA_ID)), 5.0F, 0.2F));
-		CASCO = objeto("estelita_helmet", new ArmorItem(ARMADURA, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(94))));
-		PETO = objeto("estelita_chestplate", new ArmorItem(ARMADURA, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(94))));
-		GREBAS = objeto("estelita_leggings", new ArmorItem(ARMADURA, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(94))));
-		BOTAS = objeto("estelita_boots", new ArmorItem(ARMADURA, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(94))));
+		CASCO = objeto("estelita_helmet", new PiezaEstelita(ARMADURA, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(94))));
+		PETO = objeto("estelita_chestplate", new PiezaEstelita(ARMADURA, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(94))));
+		GREBAS = objeto("estelita_leggings", new PiezaEstelita(ARMADURA, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(94))));
+		BOTAS = objeto("estelita_boots", new PiezaEstelita(ARMADURA, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(94))));
+
+		// el bonus del set completo se revisa cada medio segundo
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTicks() % 10 == 0) {
+				for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+					bonusSet(p);
+				}
+			}
+		});
 
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.NETHERITE_INGOT, FRAGMENTO, PARTE, CRISTAL));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.addAfter(Items.NETHERITE_HOE, PALA, PICO, HACHA, AZADA));
@@ -112,5 +127,35 @@ public final class Estelita {
 			e.addAfter(Items.NETHERITE_AXE, HACHA);
 			e.addAfter(Items.NETHERITE_BOOTS, CASCO, PETO, GREBAS, BOTAS);
 		});
+	}
+
+	private static final EquipmentSlot[] PIEZAS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+	public static boolean setCompleto(ServerPlayerEntity p) {
+		for (EquipmentSlot ranura : PIEZAS) {
+			if (!(p.getEquippedStack(ranura).getItem() instanceof PiezaEstelita)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Con las 4 piezas puestas: Fuerza I, Regeneración I y Visión nocturna I sin fin; al quitarse una, se van. */
+	private static void bonusSet(ServerPlayerEntity p) {
+		boolean completo = setCompleto(p);
+		efectoSet(p, StatusEffects.STRENGTH, completo);
+		efectoSet(p, StatusEffects.REGENERATION, completo);
+		efectoSet(p, StatusEffects.NIGHT_VISION, completo);
+	}
+
+	/** El del set es infinito y sin partículas; un efecto de poción o de otro origen no se toca. */
+	private static void efectoSet(ServerPlayerEntity p, RegistryEntry<StatusEffect> ef, boolean dar) {
+		StatusEffectInstance actual = p.getStatusEffect(ef);
+		boolean delSet = actual != null && actual.isInfinite() && !actual.shouldShowParticles() && actual.getAmplifier() == 0;
+		if (dar && actual == null) {
+			p.addStatusEffect(new StatusEffectInstance(ef, -1, 0, false, false, true));
+		} else if (!dar && delSet) {
+			p.removeStatusEffect(ef);
+		}
 	}
 }

@@ -345,32 +345,41 @@ public final class PantallaGuia extends Screen {
 				}
 			}
 		}
-		// las líneas finas entre casillas
+		// las líneas finas entre casillas: solo alrededor de las que tienen algo (ni huecos ni la ruleta)
 		int linea = 0x1E3F6FD0;
 		for (int f = f0; f <= Math.min(filas - 1, f1 + 1); f++) {
 			int y = Math.round(GRID_Y + f * celda - sc);
 			for (int c = 0; c < cols; c++) {
 				int i = f * cols + c;
-				if (i < lista.size() && lista.get(i).tipo() != Tipo.RULETA) {
-					int x = gx + c * celda;
-					boolean derR = c + 1 < cols && i + 1 < lista.size() && lista.get(i + 1).tipo() == Tipo.RULETA;
-					boolean abaR = i + cols < lista.size() && lista.get(i + cols).tipo() == Tipo.RULETA;
-					if (!derR) {
-						g.fill(x + celda - 1, y, x + celda + 1, y + celda, linea);
-					}
-					if (!abaR) {
-						g.fill(x, y + celda - 1, x + celda, y + celda + 1, linea);
-					}
-					if (c == 0) {
-						g.fill(x - 1, y, x + 1, y + celda, linea);
-					}
-					if (f == 0) {
-						g.fill(x, y - 1, x + celda, y + 1, linea);
-					}
+				if (i >= lista.size() || sinBorde(lista, i)) {
+					continue;
+				}
+				int x = gx + c * celda;
+				boolean izqVacia = c == 0 || sinBorde(lista, i - 1) && lista.get(i - 1).tipo() != Tipo.RULETA;
+				boolean arrVacia = f == 0 || sinBorde(lista, i - cols) && lista.get(i - cols).tipo() != Tipo.RULETA;
+				boolean derR = c + 1 < cols && i + 1 < lista.size() && lista.get(i + 1).tipo() == Tipo.RULETA;
+				boolean abaR = i + cols < lista.size() && lista.get(i + cols).tipo() == Tipo.RULETA;
+				if (!derR) {
+					g.fill(x + celda - 1, y, x + celda + 1, y + celda, linea);
+				}
+				if (!abaR) {
+					g.fill(x, y + celda - 1, x + celda, y + celda + 1, linea);
+				}
+				if (izqVacia) {
+					g.fill(x - 1, y, x + 1, y + celda, linea);
+				}
+				if (arrVacia) {
+					g.fill(x, y - 1, x + celda, y + 1, linea);
 				}
 			}
 		}
 		return tip;
+	}
+
+	/** true si la casilla no lleva borde propio: es un hueco o la ruleta. */
+	private static boolean sinBorde(List<Celda> l, int i) {
+		Tipo t = l.get(i).tipo();
+		return t == Tipo.VACIO || t == Tipo.RULETA;
 	}
 
 	private List<Text> tooltipMob(String id) {
