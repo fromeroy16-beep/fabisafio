@@ -26,6 +26,7 @@
     "LivingEntityMixin",
     "ZombieEntityMixin",
     "ServerWorldMixin",
+    "ExplosionCajaMixin",
     "CarvedPumpkinBlockMixin",
     "DoorBlockMixin",
     "MobEntityMixin",

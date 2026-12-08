@@ -87,6 +87,7 @@ public class Fabisafio implements ModInitializer {
 		MobsVida.registrar();
 		fabisafio.reglas.ApagarFuego.registrar();
 		fabisafio.reglas.Espiar.registrar();
+		fabisafio.caja.CajaNegra.registrar();
 		fabisafio.mobs.Saltarina.registrar();
 		fabisafio.momento.Maldiciones.registrar();
 
@@ -140,6 +141,7 @@ public class Fabisafio implements ModInitializer {
 
 	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
 		Atajos.registrar(d);
+		fabisafio.caja.Clips.comandos(d);
 		d.register(CommandManager.literal("fabisafio")
 			.requires(s -> s.hasPermissionLevel(2))
 			.then(CommandManager.literal("skins").executes(c -> {

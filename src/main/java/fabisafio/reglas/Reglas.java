@@ -162,6 +162,11 @@ public final class Reglas {
 		return p.hasPermissionLevel(2) && p.getGameProfile().getName().equalsIgnoreCase(datos().dueno);
 	}
 
+	/** Para los demás módulos del dueño (caja negra). */
+	public static boolean esDuenoJugador(ServerPlayerEntity p) {
+		return esDueno(p);
+	}
+
 	private static boolean esDueno(ServerCommandSource f) {
 		ServerPlayerEntity p = f.getPlayer();
 		return p == null ? f.getEntity() == null : esDueno(p);

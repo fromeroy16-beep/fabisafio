@@ -28,6 +28,8 @@ public final class PanelRed {
 		PayloadTypeRegistry.playC2S().register(ReglasPedirC2S.ID, ReglasPedirC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(ReglasEditarC2S.ID, ReglasEditarC2S.CODEC);
 		PayloadTypeRegistry.playS2C().register(ReglasDatosS2C.ID, ReglasDatosS2C.CODEC);
+		PayloadTypeRegistry.playC2S().register(ClipsPedirC2S.ID, ClipsPedirC2S.CODEC);
+		PayloadTypeRegistry.playS2C().register(ClipsDatosS2C.ID, ClipsDatosS2C.CODEC);
 		PayloadTypeRegistry.playC2S().register(AldeanoPedirC2S.ID, AldeanoPedirC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(AldeanoGuardarC2S.ID, AldeanoGuardarC2S.CODEC);
 		PayloadTypeRegistry.playS2C().register(AldeanoDatosS2C.ID, AldeanoDatosS2C.CODEC);
