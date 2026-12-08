@@ -16,6 +16,8 @@ final class GuiaEstado extends PersistentState {
 	private static final PersistentState.Type<GuiaEstado> TIPO = new PersistentState.Type<>(GuiaEstado::new, GuiaEstado::leer, null);
 
 	final Set<String> familias = new LinkedHashSet<>();
+	/** Ya se abrieron las familias iniciales (madera, piedra, cuero) en este mundo. */
+	boolean sembrado;
 	/** Una fila por anuncio de mobs: ids separados por coma. */
 	final List<List<String>> filas = new ArrayList<>();
 
@@ -34,6 +36,7 @@ final class GuiaEstado extends PersistentState {
 
 	private static GuiaEstado leer(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
 		GuiaEstado e = new GuiaEstado();
+		e.sembrado = nbt.getBoolean("Sembrado");
 		NbtList a = nbt.getList("Familias", NbtElement.STRING_TYPE);
 		for (int i = 0; i < a.size(); i++) {
 			e.familias.add(a.getString(i));
@@ -55,6 +58,7 @@ final class GuiaEstado extends PersistentState {
 			a.add(NbtString.of(s));
 		}
 		nbt.put("Familias", a);
+		nbt.putBoolean("Sembrado", sembrado);
 		NbtList f = new NbtList();
 		for (List<String> fila : filas) {
 			f.add(NbtString.of(String.join(",", fila)));

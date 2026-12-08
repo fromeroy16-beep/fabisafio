@@ -6,7 +6,8 @@
    "recetas": [
     "silvestrita_fragmento",
     "silvestrita_lingote"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "silvestrita_armadura",
@@ -16,7 +17,8 @@
     "silvestrita_chestplate",
     "silvestrita_leggings",
     "silvestrita_boots"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "silvestrita_herramientas",
@@ -27,7 +29,8 @@
     "silvestrita_axe",
     "silvestrita_shovel",
     "silvestrita_hoe"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "aurorita_materiales",
@@ -35,7 +38,8 @@
    "recetas": [
     "aurorita_parte",
     "aurorita"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "aurorita_armadura",
@@ -45,7 +49,8 @@
     "aurorita_chestplate",
     "aurorita_leggings",
     "aurorita_boots"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "aurorita_herramientas",
@@ -56,7 +61,8 @@
     "aurorita_axe",
     "aurorita_shovel",
     "aurorita_hoe"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "estelita_materiales",
@@ -64,7 +70,8 @@
    "recetas": [
     "estelita_parte",
     "estelita_cristal"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "estelita_armadura",
@@ -74,7 +81,8 @@
     "estelita_chestplate",
     "estelita_leggings",
     "estelita_boots"
-   ]
+   ],
+   "grupo": "Minerales Fabisafío"
   },
   {
    "id": "estelita_herramientas",
@@ -85,6 +93,154 @@
     "estelita_axe",
     "estelita_shovel",
     "estelita_hoe"
+   ],
+   "grupo": "Minerales Fabisafío"
+  },
+  {
+   "id": "madera_herramientas",
+   "nombre": "Madera · herramientas",
+   "grupo": "Armaduras y herramientas",
+   "inicial": true,
+   "recetas": [
+    "v_wooden_sword",
+    "v_wooden_pickaxe",
+    "v_wooden_axe",
+    "v_wooden_shovel",
+    "v_wooden_hoe"
+   ]
+  },
+  {
+   "id": "piedra_herramientas",
+   "nombre": "Piedra · herramientas",
+   "grupo": "Armaduras y herramientas",
+   "inicial": true,
+   "recetas": [
+    "v_stone_sword",
+    "v_stone_pickaxe",
+    "v_stone_axe",
+    "v_stone_shovel",
+    "v_stone_hoe"
+   ]
+  },
+  {
+   "id": "cuero_armadura",
+   "nombre": "Cuero · armadura",
+   "grupo": "Armaduras y herramientas",
+   "inicial": true,
+   "recetas": [
+    "v_leather_helmet",
+    "v_leather_chestplate",
+    "v_leather_leggings",
+    "v_leather_boots"
+   ]
+  },
+  {
+   "id": "hierro_armadura",
+   "nombre": "Hierro · armadura",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_iron_helmet",
+    "v_iron_chestplate",
+    "v_iron_leggings",
+    "v_iron_boots"
+   ]
+  },
+  {
+   "id": "hierro_herramientas",
+   "nombre": "Hierro · herramientas",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_iron_sword",
+    "v_iron_pickaxe",
+    "v_iron_axe",
+    "v_iron_shovel",
+    "v_iron_hoe"
+   ]
+  },
+  {
+   "id": "oro_armadura",
+   "nombre": "Oro · armadura",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_golden_helmet",
+    "v_golden_chestplate",
+    "v_golden_leggings",
+    "v_golden_boots"
+   ]
+  },
+  {
+   "id": "oro_herramientas",
+   "nombre": "Oro · herramientas",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_golden_sword",
+    "v_golden_pickaxe",
+    "v_golden_axe",
+    "v_golden_shovel",
+    "v_golden_hoe"
+   ]
+  },
+  {
+   "id": "diamante_armadura",
+   "nombre": "Diamante · armadura",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_diamond_helmet",
+    "v_diamond_chestplate",
+    "v_diamond_leggings",
+    "v_diamond_boots"
+   ]
+  },
+  {
+   "id": "diamante_herramientas",
+   "nombre": "Diamante · herramientas",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_diamond_sword",
+    "v_diamond_pickaxe",
+    "v_diamond_axe",
+    "v_diamond_shovel",
+    "v_diamond_hoe"
+   ]
+  },
+  {
+   "id": "netherita_armadura",
+   "nombre": "Netherita · armadura",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_netherite_helmet",
+    "v_netherite_chestplate",
+    "v_netherite_leggings",
+    "v_netherite_boots"
+   ]
+  },
+  {
+   "id": "netherita_herramientas",
+   "nombre": "Netherita · herramientas",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_netherite_sword",
+    "v_netherite_pickaxe",
+    "v_netherite_axe",
+    "v_netherite_shovel",
+    "v_netherite_hoe"
+   ]
+  },
+  {
+   "id": "tortuga_casco",
+   "nombre": "Casco de tortuga",
+   "grupo": "Armaduras y herramientas",
+   "inicial": false,
+   "recetas": [
+    "v_turtle_helmet"
    ]
   }
  ],
@@ -538,6 +694,763 @@
     "X": "fabisafio:estelita_cristal",
     "#": "minecraft:stick"
    }
+  },
+  "v_wooden_sword": {
+   "res": "minecraft:wooden_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:oak_planks",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:wooden_sword"
+  },
+  "v_wooden_pickaxe": {
+   "res": "minecraft:wooden_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " S ",
+    " S "
+   ],
+   "clave": {
+    "X": "minecraft:oak_planks",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:wooden_pickaxe"
+  },
+  "v_wooden_axe": {
+   "res": "minecraft:wooden_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "XS",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:oak_planks",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:wooden_axe"
+  },
+  "v_wooden_shovel": {
+   "res": "minecraft:wooden_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "S",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:oak_planks",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:wooden_shovel"
+  },
+  "v_wooden_hoe": {
+   "res": "minecraft:wooden_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " S",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:oak_planks",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:wooden_hoe"
+  },
+  "v_stone_sword": {
+   "res": "minecraft:stone_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:cobblestone",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:stone_sword"
+  },
+  "v_stone_pickaxe": {
+   "res": "minecraft:stone_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " S ",
+    " S "
+   ],
+   "clave": {
+    "X": "minecraft:cobblestone",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:stone_pickaxe"
+  },
+  "v_stone_axe": {
+   "res": "minecraft:stone_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "XS",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:cobblestone",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:stone_axe"
+  },
+  "v_stone_shovel": {
+   "res": "minecraft:stone_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "S",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:cobblestone",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:stone_shovel"
+  },
+  "v_stone_hoe": {
+   "res": "minecraft:stone_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " S",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:cobblestone",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:stone_hoe"
+  },
+  "v_leather_helmet": {
+   "res": "minecraft:leather_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:leather"
+   },
+   "vanilla": "minecraft:leather_helmet"
+  },
+  "v_leather_chestplate": {
+   "res": "minecraft:leather_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "minecraft:leather"
+   },
+   "vanilla": "minecraft:leather_chestplate"
+  },
+  "v_leather_leggings": {
+   "res": "minecraft:leather_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:leather"
+   },
+   "vanilla": "minecraft:leather_leggings"
+  },
+  "v_leather_boots": {
+   "res": "minecraft:leather_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:leather"
+   },
+   "vanilla": "minecraft:leather_boots"
+  },
+  "v_iron_helmet": {
+   "res": "minecraft:iron_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot"
+   },
+   "vanilla": "minecraft:iron_helmet"
+  },
+  "v_iron_chestplate": {
+   "res": "minecraft:iron_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot"
+   },
+   "vanilla": "minecraft:iron_chestplate"
+  },
+  "v_iron_leggings": {
+   "res": "minecraft:iron_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot"
+   },
+   "vanilla": "minecraft:iron_leggings"
+  },
+  "v_iron_boots": {
+   "res": "minecraft:iron_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot"
+   },
+   "vanilla": "minecraft:iron_boots"
+  },
+  "v_iron_sword": {
+   "res": "minecraft:iron_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:iron_sword"
+  },
+  "v_iron_pickaxe": {
+   "res": "minecraft:iron_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " S ",
+    " S "
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:iron_pickaxe"
+  },
+  "v_iron_axe": {
+   "res": "minecraft:iron_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "XS",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:iron_axe"
+  },
+  "v_iron_shovel": {
+   "res": "minecraft:iron_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "S",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:iron_shovel"
+  },
+  "v_iron_hoe": {
+   "res": "minecraft:iron_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " S",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:iron_hoe"
+  },
+  "v_golden_helmet": {
+   "res": "minecraft:golden_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot"
+   },
+   "vanilla": "minecraft:golden_helmet"
+  },
+  "v_golden_chestplate": {
+   "res": "minecraft:golden_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot"
+   },
+   "vanilla": "minecraft:golden_chestplate"
+  },
+  "v_golden_leggings": {
+   "res": "minecraft:golden_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot"
+   },
+   "vanilla": "minecraft:golden_leggings"
+  },
+  "v_golden_boots": {
+   "res": "minecraft:golden_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot"
+   },
+   "vanilla": "minecraft:golden_boots"
+  },
+  "v_golden_sword": {
+   "res": "minecraft:golden_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:golden_sword"
+  },
+  "v_golden_pickaxe": {
+   "res": "minecraft:golden_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " S ",
+    " S "
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:golden_pickaxe"
+  },
+  "v_golden_axe": {
+   "res": "minecraft:golden_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "XS",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:golden_axe"
+  },
+  "v_golden_shovel": {
+   "res": "minecraft:golden_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "S",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:golden_shovel"
+  },
+  "v_golden_hoe": {
+   "res": "minecraft:golden_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " S",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:golden_hoe"
+  },
+  "v_diamond_helmet": {
+   "res": "minecraft:diamond_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:diamond"
+   },
+   "vanilla": "minecraft:diamond_helmet"
+  },
+  "v_diamond_chestplate": {
+   "res": "minecraft:diamond_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "minecraft:diamond"
+   },
+   "vanilla": "minecraft:diamond_chestplate"
+  },
+  "v_diamond_leggings": {
+   "res": "minecraft:diamond_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:diamond"
+   },
+   "vanilla": "minecraft:diamond_leggings"
+  },
+  "v_diamond_boots": {
+   "res": "minecraft:diamond_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:diamond"
+   },
+   "vanilla": "minecraft:diamond_boots"
+  },
+  "v_diamond_sword": {
+   "res": "minecraft:diamond_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:diamond",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:diamond_sword"
+  },
+  "v_diamond_pickaxe": {
+   "res": "minecraft:diamond_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " S ",
+    " S "
+   ],
+   "clave": {
+    "X": "minecraft:diamond",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:diamond_pickaxe"
+  },
+  "v_diamond_axe": {
+   "res": "minecraft:diamond_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "XS",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:diamond",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:diamond_axe"
+  },
+  "v_diamond_shovel": {
+   "res": "minecraft:diamond_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "S",
+    "S"
+   ],
+   "clave": {
+    "X": "minecraft:diamond",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:diamond_shovel"
+  },
+  "v_diamond_hoe": {
+   "res": "minecraft:diamond_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " S",
+    " S"
+   ],
+   "clave": {
+    "X": "minecraft:diamond",
+    "S": "minecraft:stick"
+   },
+   "vanilla": "minecraft:diamond_hoe"
+  },
+  "v_netherite_helmet": {
+   "res": "minecraft:netherite_helmet",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_helmet",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_helmet_smithing"
+  },
+  "v_netherite_chestplate": {
+   "res": "minecraft:netherite_chestplate",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_chestplate",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_chestplate_smithing"
+  },
+  "v_netherite_leggings": {
+   "res": "minecraft:netherite_leggings",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_leggings",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_leggings_smithing"
+  },
+  "v_netherite_boots": {
+   "res": "minecraft:netherite_boots",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_boots",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_boots_smithing"
+  },
+  "v_netherite_sword": {
+   "res": "minecraft:netherite_sword",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_sword_smithing"
+  },
+  "v_netherite_pickaxe": {
+   "res": "minecraft:netherite_pickaxe",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_pickaxe",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_pickaxe_smithing"
+  },
+  "v_netherite_axe": {
+   "res": "minecraft:netherite_axe",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_axe_smithing"
+  },
+  "v_netherite_shovel": {
+   "res": "minecraft:netherite_shovel",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_shovel",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_shovel_smithing"
+  },
+  "v_netherite_hoe": {
+   "res": "minecraft:netherite_hoe",
+   "n": 1,
+   "tipo": "vista",
+   "mesa": [
+    "",
+    "",
+    "",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:diamond_hoe",
+    "minecraft:netherite_ingot",
+    "",
+    "",
+    ""
+   ],
+   "vanilla": "minecraft:netherite_hoe_smithing"
+  },
+  "v_turtle_helmet": {
+   "res": "minecraft:turtle_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "minecraft:scute"
+   },
+   "vanilla": "minecraft:turtle_helmet"
   }
  }
 }

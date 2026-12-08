@@ -29,16 +29,17 @@ import net.minecraft.util.Identifier;
  */
 public final class Recetas {
 	/** Un grupo de crafteos que se desbloquean juntos. */
-	public record Familia(String id, String nombre, List<String> recetas) {
+	public record Familia(String id, String nombre, String grupo, boolean inicial, List<String> recetas) {
 	}
 
 	/** conForma: la rejilla recortada tal cual; si no, solo cuenta qué objetos y cuántos. */
 	public record Receta(String id, String familia, boolean conForma, int ancho, int alto, Item[] rejilla, Item resultado, int cantidad,
-		String[] mesa) {
+		String[] mesa, String vanilla) {
 	}
 
 	private static final Map<String, Familia> FAMILIAS = new LinkedHashMap<>();
 	private static final Map<String, Receta> RECETAS = new LinkedHashMap<>();
+	private static Map<Identifier, String> VANILLA;
 
 	private Recetas() {
 	}
@@ -57,7 +58,8 @@ public final class Recetas {
 					ids.add(n.getAsString());
 				}
 				String fid = f.get("id").getAsString();
-				FAMILIAS.put(fid, new Familia(fid, f.get("nombre").getAsString(), List.copyOf(ids)));
+				FAMILIAS.put(fid, new Familia(fid, f.get("nombre").getAsString(),
+					f.has("grupo") ? f.get("grupo").getAsString() : "Crafteos", f.has("inicial") && f.get("inicial").getAsBoolean(), List.copyOf(ids)));
 				for (String id : ids) {
 					Receta rec = leer(id, fid, rs.getAsJsonObject(id));
 					if (rec != null) {
@@ -84,6 +86,15 @@ public final class Recetas {
 		int n = o.has("n") ? o.get("n").getAsInt() : 1;
 		String[] mesa = new String[9];
 		Arrays.fill(mesa, "");
+		String vanilla = o.has("vanilla") ? o.get("vanilla").getAsString() : null;
+		if (o.get("tipo").getAsString().equals("vista")) {
+			// solo para dibujarse en la guía (por ejemplo la herrería): la receta de verdad es la del juego
+			JsonArray m = o.getAsJsonArray("mesa");
+			for (int i = 0; i < 9 && i < m.size(); i++) {
+				mesa[i] = m.get(i).getAsString();
+			}
+			return new Receta(id, familia, false, 0, 0, new Item[0], res, n, mesa, vanilla);
+		}
 		if (o.get("tipo").getAsString().equals("forma")) {
 			JsonArray filas = o.getAsJsonArray("filas");
 			JsonObject clave = o.getAsJsonObject("clave");
@@ -106,7 +117,7 @@ public final class Recetas {
 					}
 				}
 			}
-			return new Receta(id, familia, true, w, h, g, res, n, mesa);
+			return new Receta(id, familia, true, w, h, g, res, n, mesa, vanilla);
 		}
 		JsonArray ing = o.getAsJsonArray("ing");
 		Item[] g = new Item[ing.size()];
@@ -116,12 +127,29 @@ public final class Recetas {
 				mesa[i] = ing.get(i).getAsString();
 			}
 		}
-		return new Receta(id, familia, false, g.length, 1, g, res, n, mesa);
+		return new Receta(id, familia, false, g.length, 1, g, res, n, mesa, vanilla);
 	}
 
 	public static List<Familia> familias() {
 		cargar();
 		return List.copyOf(FAMILIAS.values());
+	}
+
+	/** Los ids de las recetas del juego que esta tabla esconde (JEI no las ve) y que solo funcionan con su familia abierta. */
+	public static synchronized Map<Identifier, String> vanilla() {
+		cargar();
+		if (VANILLA != null) {
+			return VANILLA;
+		}
+		Map<Identifier, String> m = new HashMap<>();
+		for (Receta r : RECETAS.values()) {
+			Identifier i = r.vanilla() == null ? null : Identifier.tryParse(r.vanilla());
+			if (i != null) {
+				m.put(i, r.familia());
+			}
+		}
+		VANILLA = Map.copyOf(m);
+		return VANILLA;
 	}
 
 	public static Familia familia(String id) {
@@ -158,7 +186,7 @@ public final class Recetas {
 			}
 			for (String rid : fam.recetas()) {
 				Receta r = RECETAS.get(rid);
-				if (r != null && coincide(r, hay)) {
+				if (r != null && r.vanilla() == null && coincide(r, hay)) {
 					return new ItemStack(r.resultado(), r.cantidad());
 				}
 			}

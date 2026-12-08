@@ -34,6 +34,7 @@
     "AngelesMuerteMixin",
     "ServerEntityManagerMixin",
     "TotemAvisoMixin",
-    "EnchantmentHelperMixin"
+    "EnchantmentHelperMixin",
+    "RecipeManagerMixin"
   ]
 }

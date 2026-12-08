@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
 
 /**
  * La guía (tecla G): enseña a todos los jugadores solo lo que la ruleta amarilla ya desbloqueó: los crafteos por familia y los
@@ -19,6 +20,8 @@ public final class Guia {
 	/** Prefijo con el que el panel nombra una familia de crafteos entre los "mobs" de la ruleta amarilla. */
 	public static final String PREFIJO = "craft:";
 	private static volatile Set<String> desbloqueadas = Set.of();
+	/** Recetas del juego de las familias aún cerradas: no funcionan. */
+	private static volatile Set<Identifier> bloqueadasVanilla = Set.of();
 
 	private Guia() {
 	}
@@ -30,11 +33,48 @@ public final class Guia {
 
 	public static void cargar(MinecraftServer server) {
 		Recetas.cargar();
-		desbloqueadas = Set.copyOf(GuiaEstado.get(server).familias);
+		GuiaEstado e = GuiaEstado.get(server);
+		if (!e.sembrado) {
+			sembrar(e);
+			e.markDirty();
+		}
+		recalcular(e);
+	}
+
+	/** Las familias iniciales (lo básico: madera, piedra, cuero) empiezan abiertas. */
+	private static void sembrar(GuiaEstado e) {
+		for (Recetas.Familia f : Recetas.familias()) {
+			if (f.inicial()) {
+				e.familias.add(f.id());
+			}
+		}
+		e.sembrado = true;
+	}
+
+	private static void recalcular(GuiaEstado e) {
+		desbloqueadas = Set.copyOf(e.familias);
+		Set<Identifier> cerradas = new java.util.HashSet<>();
+		for (java.util.Map.Entry<Identifier, String> v : Recetas.vanilla().entrySet()) {
+			if (!e.familias.contains(v.getValue())) {
+				cerradas.add(v.getKey());
+			}
+		}
+		bloqueadasVanilla = Set.copyOf(cerradas);
+	}
+
+	/** true si es una receta del juego que esta tabla maneja (se esconde de JEI aunque esté abierta). */
+	public static boolean esVanillaOculta(Identifier id) {
+		return Recetas.vanilla().containsKey(id);
+	}
+
+	/** true si es una receta del juego cuya familia sigue cerrada. */
+	public static boolean bloqueada(Identifier id) {
+		return bloqueadasVanilla.contains(id);
 	}
 
 	public static void limpiar() {
 		desbloqueadas = Set.of();
+		bloqueadasVanilla = Set.of();
 	}
 
 	/** Las familias abiertas (ids de familia, sin prefijo). */
@@ -60,7 +100,7 @@ public final class Guia {
 			}
 		}
 		e.markDirty();
-		desbloqueadas = Set.copyOf(e.familias);
+		recalcular(e);
 		enviarATodos(server);
 	}
 
@@ -75,18 +115,19 @@ public final class Guia {
 			ok = e.familias.remove(id.startsWith(PREFIJO) ? id.substring(PREFIJO.length()) : id);
 		}
 		e.markDirty();
-		desbloqueadas = Set.copyOf(e.familias);
+		recalcular(e);
 		enviarATodos(server);
 		return ok;
 	}
 
-	/** Vuelve la guía a su estado inicial: crafteos bloqueados y mobs ocultos (no apaga ni enciende ningún mob). */
+	/** Vuelve la guía a su estado inicial: crafteos bloqueados (menos lo básico) y mobs ocultos (no apaga ni enciende ningún mob). */
 	public static void reiniciar(MinecraftServer server) {
 		GuiaEstado e = GuiaEstado.get(server);
 		e.familias.clear();
 		e.filas.clear();
+		sembrar(e);
 		e.markDirty();
-		desbloqueadas = Set.of();
+		recalcular(e);
 		enviarATodos(server);
 	}
 
@@ -125,11 +166,13 @@ public final class Guia {
 
 	/** Para el panel: las familias como un grupo más de la ruleta amarilla. */
 	public static List<String> gruposTexto() {
-		List<String> ids = new ArrayList<>();
+		java.util.Map<String, List<String>> grupos = new java.util.LinkedHashMap<>();
 		for (Recetas.Familia f : Recetas.familias()) {
-			ids.add(PREFIJO + f.id());
+			grupos.computeIfAbsent(f.grupo(), k -> new ArrayList<>()).add(PREFIJO + f.id());
 		}
-		return ids.isEmpty() ? List.of() : List.of("Crafteos|" + String.join(",", ids));
+		List<String> l = new ArrayList<>();
+		grupos.forEach((nombre, ids) -> l.add(nombre + "|" + String.join(",", ids)));
+		return l;
 	}
 
 	/** Para el panel: las familias ya abiertas, como los mobs encendidos. */

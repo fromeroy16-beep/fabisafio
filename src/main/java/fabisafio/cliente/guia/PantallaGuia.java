@@ -190,6 +190,12 @@ public final class PantallaGuia extends Screen {
 		} else if (p.startsWith("estelita")) {
 			return 0x5CA8FF;
 		}
+		for (String[] m : new String[][] {{"wooden", "B88C55"}, {"stone", "BBBBBB"}, {"iron", "E8E8E8"}, {"golden", "FFD84A"},
+			{"netherite", "A08FA8"}, {"leather", "C68642"}, {"turtle", "58C466"}}) {
+			if (p.startsWith(m[0])) {
+				return Integer.parseInt(m[1], 16);
+			}
+		}
 		return 0x55E6FF;
 	}
 
