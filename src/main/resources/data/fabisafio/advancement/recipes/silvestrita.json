@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tiene_fragmento": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:silvestrita_fragmento"
+          }
+        ]
+      }
+    },
+    "tiene_parte": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:silvestrita_parte"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tiene_fragmento",
+      "tiene_parte"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "fabisafio:silvestrita_parte",
+      "fabisafio:silvestrita_lingote",
+      "fabisafio:silvestrita_sword",
+      "fabisafio:silvestrita_pickaxe",
+      "fabisafio:silvestrita_axe",
+      "fabisafio:silvestrita_shovel",
+      "fabisafio:silvestrita_hoe",
+      "fabisafio:silvestrita_helmet",
+      "fabisafio:silvestrita_chestplate",
+      "fabisafio:silvestrita_leggings",
+      "fabisafio:silvestrita_boots"
+    ]
+  }
+}
