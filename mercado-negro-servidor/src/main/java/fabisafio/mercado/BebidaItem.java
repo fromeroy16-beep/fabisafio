@@ -40,6 +40,7 @@ public class BebidaItem extends Item implements ConDef {
 		ItemStack pila = jugador.getStackInHand(mano);
 		if (!world.isClient() && jugador instanceof ServerPlayerEntity p) {
 			if (!Config.bebidas) {
+				p.sendMessage(Text.literal("Apagado"), true);
 				return TypedActionResult.fail(pila);
 			}
 			if (def.tipo() == Catalogo.Tipo.LATA && Alcohol.energiaActiva(p)) {

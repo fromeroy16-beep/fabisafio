@@ -27,6 +27,7 @@ public class HierbaItem extends AliasedBlockItem implements ConDef {
 	@Override
 	public TypedActionResult<ItemStack> use(World world, PlayerEntity jugador, Hand mano) {
 		if (!world.isClient() && !Config.hierba) {
+			jugador.sendMessage(net.minecraft.text.Text.literal("Apagado"), true);
 			return TypedActionResult.fail(jugador.getStackInHand(mano));
 		}
 		return super.use(world, jugador, mano);

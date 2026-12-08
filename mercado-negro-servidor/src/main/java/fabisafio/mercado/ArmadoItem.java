@@ -56,6 +56,7 @@ public class ArmadoItem extends Item implements ConDef {
 		ItemStack pila = jugador.getStackInHand(mano);
 		if (!world.isClient()) {
 			if (!Config.hierba) {
+				jugador.sendMessage(Text.literal("Apagado"), true);
 				return TypedActionResult.fail(pila);
 			}
 			if (encendedor(jugador).isEmpty()) {
