@@ -48,9 +48,9 @@ public final class Silvestrita {
 		@Override public Ingredient getRepairIngredient() { return Ingredient.ofItems(LINGOTE); }
 	};
 	public static final Item ESPADA = new SwordItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(11.0, 1.6)));
-	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(7.5, 1.2)));
-	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(13.0, 1.0)));
-	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(8.0, 1.0)));
+	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(5.0, 1.2)));
+	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(9.0, 1.0)));
+	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(5.5, 1.0)));
 	public static final Item AZADA = new HoeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(1.0, 4.0)));
 
 	// ---------- armadura: defensa 24, dureza 15, empuje 50 %, encantabilidad 17 ----------
