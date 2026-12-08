@@ -29,14 +29,13 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 
 /**
- * Silvestrita: netherita abandonada en el pantano, a medias tomada por el bogged. Fragmento, parte y lingote (9 a 1 a 1), herramientas y armadura.
- * No se genera en el mundo: solo se consigue por tradeo con el Aldeano Fabisafío. Primer escalón sobre la netherita.
+ * Silvestrita: netherita abandonada en el pantano, a medias tomada por el bogged. Fragmento (3 lingotes de netherita + musgo, enredadera y hongos) y lingote (1 fragmento + 4 de oro), herramientas y armadura.
+ * No se genera en el mundo: se craftea a partir de netherita (o se consigue por tradeo con el Aldeano Fabisafío). Primer escalón sobre la netherita.
  */
 public final class Silvestrita {
 	public static final Identifier ARMADURA_ID = id("silvestrita");
 
 	public static final Item FRAGMENTO = new Item(new Item.Settings());
-	public static final Item PARTE = new Item(new Item.Settings());
 	public static final Item LINGOTE = new Item(new Item.Settings());
 
 	// ---------- herramientas: durabilidad 3000, minado 11, encantabilidad 17 ----------
@@ -83,7 +82,6 @@ public final class Silvestrita {
 
 	public static void registrar() {
 		objeto("silvestrita_fragmento", FRAGMENTO);
-		objeto("silvestrita_parte", PARTE);
 		objeto("silvestrita_lingote", LINGOTE);
 		objeto("silvestrita_sword", ESPADA);
 		objeto("silvestrita_pickaxe", PICO);
@@ -105,7 +103,7 @@ public final class Silvestrita {
 		GREBAS = objeto("silvestrita_leggings", new ArmorItem(ARMADURA, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(50))));
 		BOTAS = objeto("silvestrita_boots", new ArmorItem(ARMADURA, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(50))));
 
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.NETHERITE_INGOT, FRAGMENTO, PARTE, LINGOTE));
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.NETHERITE_INGOT, FRAGMENTO, LINGOTE));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.addAfter(Items.NETHERITE_HOE, PALA, PICO, HACHA, AZADA));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> {
 			e.addAfter(Items.NETHERITE_SWORD, ESPADA);
