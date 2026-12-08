@@ -25,6 +25,8 @@ import org.joml.Quaternionf;
 public final class AuroritaArmadura {
 	private static final Identifier BRILLO_1 = Identifier.of("fabisafio", "textures/models/armor/aurorita_layer_1_brillo.png");
 	private static final Identifier BRILLO_2 = Identifier.of("fabisafio", "textures/models/armor/aurorita_layer_2_brillo.png");
+	private static final Identifier E_BRILLO_1 = Identifier.of("fabisafio", "textures/models/armor/estelita_layer_1_brillo.png");
+	private static final Identifier E_BRILLO_2 = Identifier.of("fabisafio", "textures/models/armor/estelita_layer_2_brillo.png");
 	private static final Identifier CRISTAL = Identifier.of("fabisafio", "textures/models/armor/aurorita_cristal.png");
 	private static final int ROSA = 0xFF9AD8;
 
@@ -58,7 +60,9 @@ public final class AuroritaArmadura {
 
 	public static void dibujar(MatrixStack m, VertexConsumerProvider vcp, LivingEntity e, EquipmentSlot slot, int luz, BipedEntityModel<?> modelo) {
 		ItemStack st = e.getEquippedStack(slot);
-		if (!(st.getItem() instanceof ArmorItem ai) || ai.getSlotType() != slot || !ai.getMaterial().matchesId(Aurorita.ARMADURA_ID)) return;
+		if (!(st.getItem() instanceof ArmorItem ai) || ai.getSlotType() != slot) return;
+		boolean estelita = ai.getMaterial().matchesId(fabisafio.estelita.Estelita.ARMADURA_ID);
+		if (!estelita && !ai.getMaterial().matchesId(Aurorita.ARMADURA_ID)) return;
 		int pieza = switch (slot) {
 			case HEAD -> 0;
 			case CHEST -> 1;
@@ -72,9 +76,12 @@ public final class AuroritaArmadura {
 		// gemas: aparecen a medida que oscurece, sin depender de la luz del lugar
 		if (noche > 0.02F) {
 			int a = Math.round(noche * 255.0F);
-			modelo.render(m, vcp.getBuffer(RenderLayer.getEntityTranslucentEmissive(slot == EquipmentSlot.LEGS ? BRILLO_2 : BRILLO_1)),
+			Identifier brillo = estelita ? (slot == EquipmentSlot.LEGS ? E_BRILLO_2 : E_BRILLO_1) : (slot == EquipmentSlot.LEGS ? BRILLO_2 : BRILLO_1);
+			modelo.render(m, vcp.getBuffer(RenderLayer.getEntityTranslucentEmissive(brillo)),
 				LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, (a << 24) | 0xFFFFFF);
 		}
+		// la estelita no lleva cristales 3D: solo el brillo de las estrellas y constelaciones
+		if (estelita) return;
 
 		// cristales (en los bebés el modelo se escala distinto: ahí no van)
 		if (modelo.child) return;

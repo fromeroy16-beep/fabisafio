@@ -31,7 +31,16 @@
   "rewards": {
     "recipes": [
       "fabisafio:estelita_parte",
-      "fabisafio:estelita_cristal"
+      "fabisafio:estelita_cristal",
+      "fabisafio:estelita_sword",
+      "fabisafio:estelita_pickaxe",
+      "fabisafio:estelita_axe",
+      "fabisafio:estelita_shovel",
+      "fabisafio:estelita_hoe",
+      "fabisafio:estelita_helmet",
+      "fabisafio:estelita_chestplate",
+      "fabisafio:estelita_leggings",
+      "fabisafio:estelita_boots"
     ]
   }
 }
