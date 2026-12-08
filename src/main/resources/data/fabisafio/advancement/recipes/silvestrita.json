@@ -11,16 +11,6 @@
         ]
       }
     },
-    "tiene_parte": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "fabisafio:silvestrita_parte"
-          }
-        ]
-      }
-    },
     "tiene_netherita": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -35,14 +25,12 @@
   "requirements": [
     [
       "tiene_fragmento",
-      "tiene_parte",
       "tiene_netherita"
     ]
   ],
   "rewards": {
     "recipes": [
       "fabisafio:silvestrita_fragmento",
-      "fabisafio:silvestrita_parte",
       "fabisafio:silvestrita_lingote",
       "fabisafio:silvestrita_sword",
       "fabisafio:silvestrita_pickaxe",

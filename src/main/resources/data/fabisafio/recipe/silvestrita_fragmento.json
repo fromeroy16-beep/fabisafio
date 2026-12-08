@@ -2,14 +2,30 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "minecraft:netherite_ingot" },
-    { "item": "minecraft:moss_block" },
-    { "item": "minecraft:vine" },
-    { "item": "minecraft:red_mushroom" },
-    { "item": "minecraft:brown_mushroom" }
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:moss_block"
+    },
+    {
+      "item": "minecraft:vine"
+    },
+    {
+      "item": "minecraft:red_mushroom"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    }
   ],
   "result": {
     "id": "fabisafio:silvestrita_fragmento",
-    "count": 27
+    "count": 1
   }
 }
