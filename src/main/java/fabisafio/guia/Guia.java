@@ -39,6 +39,11 @@ public final class Guia {
 			e.markDirty();
 		}
 		recalcular(e);
+		for (Identifier id : Recetas.vanilla().keySet()) {
+			if (server.getRecipeManager().get(id).isEmpty()) {
+				fabisafio.Fabisafio.LOG.warn("Guía: la receta {} no existe en este juego (no se oculta ni se bloquea)", id);
+			}
+		}
 	}
 
 	/** Las familias iniciales (lo básico: madera, piedra, cuero) empiezan abiertas. */
