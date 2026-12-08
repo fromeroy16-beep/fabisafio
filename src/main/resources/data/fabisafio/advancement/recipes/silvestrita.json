@@ -20,16 +20,28 @@
           }
         ]
       }
+    },
+    "tiene_netherita": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:netherite_ingot"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "tiene_fragmento",
-      "tiene_parte"
+      "tiene_parte",
+      "tiene_netherita"
     ]
   ],
   "rewards": {
     "recipes": [
+      "fabisafio:silvestrita_fragmento",
       "fabisafio:silvestrita_parte",
       "fabisafio:silvestrita_lingote",
       "fabisafio:silvestrita_sword",
