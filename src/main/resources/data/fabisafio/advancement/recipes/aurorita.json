@@ -1,17 +1,27 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "tiene_bruto": {
+    "tiene_fragmento": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "fabisafio:raw_aurorita"
+            "items": "fabisafio:aurorita_fragmento"
           }
         ]
       }
     },
-    "tiene_gema": {
+    "tiene_parte": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:aurorita_parte"
+          }
+        ]
+      }
+    },
+    "tiene_cristal": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -24,15 +34,14 @@
   },
   "requirements": [
     [
-      "tiene_bruto",
-      "tiene_gema"
+      "tiene_fragmento",
+      "tiene_parte",
+      "tiene_cristal"
     ]
   ],
   "rewards": {
     "recipes": [
-      "fabisafio:aurorita_from_smelting",
-      "fabisafio:aurorita_from_blasting",
-      "fabisafio:aurorita_block",
+      "fabisafio:aurorita_parte",
       "fabisafio:aurorita",
       "fabisafio:aurorita_sword",
       "fabisafio:aurorita_pickaxe",

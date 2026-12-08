@@ -62,7 +62,7 @@ final class JuegoDados extends Partida {
 			ses.aviso = "Solo una zona a la vez";
 			return;
 		}
-		if (!Apuestas.cobrar(ses, p, total)) {
+		if (!Apuestas.cobrarPartida(ses, p, total)) {
 			return;
 		}
 		ConfigApuestas cfg = ArchivoApuestas.get();

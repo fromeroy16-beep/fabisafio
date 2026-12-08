@@ -145,7 +145,7 @@ public final class ConfigTragamonedas {
 		c.simbolos.add(new Simbolo("fabisafio:fabita_100", 28, 8, 12, 40, 64));
 		c.simbolos.add(new Simbolo("fabisafio:fabita_10", 26, 80, 130, 400, 650));
 		c.simbolos.add(new Simbolo("minecraft:diamond_block", 8, 1, 2, 4, 8));
-		c.simbolos.add(new Simbolo("fabisafio:aurorita_block", 8, 1, 2, 3, 6));
+		c.simbolos.add(new Simbolo("fabisafio:aurorita", 8, 1, 2, 3, 6));
 		c.simbolos.add(new Simbolo("minecraft:netherite_ingot", 12, 2, 3, 6, 10));
 		c.simbolos.add(new Simbolo("minecraft:enchanted_golden_apple", 8, 0, 1, 2, 4));
 		c.simbolos.add(new Simbolo("minecraft:nether_star", 6, 0, 0, 1, 2));

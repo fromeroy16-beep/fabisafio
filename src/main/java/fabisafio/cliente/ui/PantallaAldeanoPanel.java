@@ -19,7 +19,7 @@ public class PantallaAldeanoPanel extends PantallaEditor {
 	private int lista;
 
 	public PantallaAldeanoPanel(Screen padre, ConfigAldeano cfg) {
-		super("Aldeano Fabisafío", padre, 680, 420);
+		super("Aldeano Fabisafío", padre, 680, 440);
 		poner(cfg);
 	}
 
@@ -109,7 +109,7 @@ public class PantallaAldeanoPanel extends PantallaEditor {
 		Ui.tx(c, "Nivel", x0 + 466, oy + 86, Ui.GRIS, Ui.CHICA);
 		Ui.tx(c, "Por unidad", x0 + 520, oy + 86, Ui.GRIS, Ui.CHICA);
 		int n = l.tratos.size();
-		abrirLista(c, x0, oy + 96, ancho - 40, alto - 96 - 92, n * 38 + 40);
+		abrirLista(c, x0, oy + 96, ancho - 40, alto - 96 - 112, n * 38 + 40);
 		for (int i = 0; i < n; i++) {
 			ConfigAldeano.Trato t = l.tratos.get(i);
 			int idx = i;
@@ -146,10 +146,14 @@ public class PantallaAldeanoPanel extends PantallaEditor {
 				})));
 		}
 		cerrarLista(c);
-		int fy = oy + alto - 82;
+		int fy = oy + alto - 102;
 		c.fill(ox + 1, fy - 6, ox + ancho - 1, fy - 5, Ui.LINEA);
 		Ui.tx(c, "Reposición de los usos (minutos de juego)", x0, fy + 12, Ui.TXT, Ui.SEMI);
 		numero(c, mx, my, x0 + 270, fy + 2, 70, 20, "repo", Math.max(1, cfg.reposicion / 1200), 1, 36000, false, v -> cfg.reposicion = v * 1200);
+		Ui.tx(c, "Recargar los usos al instante (fabitas)", x0, fy + 42, Ui.TXT, Ui.SEMI);
+		numero(c, mx, my, x0 + 270, fy + 32, 70, 20, "precioRecarga", cfg.precioRecarga, 0, ConfigAldeano.MAX_PRECIO, false, v -> cfg.precioRecarga = v);
+		Ui.tx(c, "Volverlo a bloque (fabitas)", x0 + 360, fy + 42, Ui.TXT, Ui.SEMI);
+		numero(c, mx, my, x0 + 520, fy + 32, 70, 20, "precioBloque", cfg.precioBloque, 0, ConfigAldeano.MAX_PRECIO, false, v -> cfg.precioBloque = v);
 		if (cfg.listas.size() > 1) {
 			boton(c, mx, my, ox + ancho - 176, fy, 160, 24, "Eliminar esta lista", false, () -> {
 				cfg.listas.remove(lista);
@@ -157,8 +161,8 @@ public class PantallaAldeanoPanel extends PantallaEditor {
 				scroll = 0;
 			});
 		}
-		Ui.tx(c, "Compra: el jugador paga fabitas y recibe el objeto. Venta: entrega el objeto y recibe fabitas.", x0, fy + 34, Ui.GRIS, Ui.CHICA);
-		Ui.tx(c, "El trato se abre cuando el aldeano llega a ese nivel (sube comerciando). Los usos son para todos los jugadores juntos: precios bajos al vender", x0, fy + 46, Ui.GRIS, Ui.CHICA);
-		Ui.tx(c, "y altos al comprar hacen que las fabitas sean difíciles de juntar. Al activarlo sale una lista al azar, distinta de la anterior.", x0, fy + 58, Ui.GRIS, Ui.CHICA);
+		Ui.tx(c, "Compra: el jugador paga fabitas y recibe el objeto. Venta: entrega el objeto y recibe fabitas.", x0, fy + 64, Ui.GRIS, Ui.CHICA);
+		Ui.tx(c, "El trato se abre cuando el aldeano llega a ese nivel (sube comerciando). Los usos son para todos los jugadores juntos: precios bajos al vender", x0, fy + 76, Ui.GRIS, Ui.CHICA);
+		Ui.tx(c, "y altos al comprar hacen que las fabitas sean difíciles de juntar. Al activarlo sale una lista al azar, distinta de la anterior.", x0, fy + 88, Ui.GRIS, Ui.CHICA);
 	}
 }

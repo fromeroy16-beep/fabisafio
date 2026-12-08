@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tiene_fragmento": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:estelita_fragmento"
+          }
+        ]
+      }
+    },
+    "tiene_parte": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fabisafio:estelita_parte"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tiene_fragmento",
+      "tiene_parte"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "fabisafio:estelita_parte",
+      "fabisafio:estelita_cristal"
+    ]
+  }
+}

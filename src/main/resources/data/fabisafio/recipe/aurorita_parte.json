@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    },
+    {
+      "item": "fabisafio:aurorita_fragmento"
+    }
+  ],
+  "result": {
+    "id": "fabisafio:aurorita_parte",
+    "count": 1
+  }
+}

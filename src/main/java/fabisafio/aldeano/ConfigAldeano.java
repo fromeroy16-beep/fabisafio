@@ -83,6 +83,10 @@ public final class ConfigAldeano {
 	public int version = VERSION;
 	/** Cada cuántos ticks se reponen los usos (24000 = un día de juego). */
 	public int reposicion = 24000;
+	/** Lo que cobra el aldeano por recargar de golpe todos sus usos (fabitas). */
+	public int precioRecarga = 10;
+	/** Lo que cobra por volver a ser bloque (fabitas). */
+	public int precioBloque = 100;
 	public List<Lista> listas = new ArrayList<>();
 
 	public static int xpDeNivel(int nivel) {
@@ -227,6 +231,8 @@ public final class ConfigAldeano {
 			c.listas = new ArrayList<>(porDefecto().listas);
 		}
 		c.reposicion = Math.max(1200, Math.min(24000 * 30, c.reposicion));
+		c.precioRecarga = Math.max(0, Math.min(MAX_PRECIO, c.precioRecarga));
+		c.precioBloque = Math.max(0, Math.min(MAX_PRECIO, c.precioBloque));
 		c.version = VERSION;
 		return c;
 	}

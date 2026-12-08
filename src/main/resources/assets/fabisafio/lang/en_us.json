@@ -6,10 +6,7 @@
   "effect.fabisafio.miopia": "Myopia",
   "effect.fabisafio.zona_segura": "Safe zone",
   "effect.fabisafio.daltonismo": "Color Blindness",
-  "block.fabisafio.aurorita_ore": "Aurorita Ore",
-  "block.fabisafio.aurorita_block": "Block of Aurorita",
-  "item.fabisafio.raw_aurorita": "Raw Aurorita",
-  "item.fabisafio.aurorita": "Aurorita",
+  "item.fabisafio.aurorita": "Aurorita Crystal",
   "item.fabisafio.aurorita_sword": "Aurorita Sword",
   "item.fabisafio.aurorita_pickaxe": "Aurorita Pickaxe",
   "item.fabisafio.aurorita_axe": "Aurorita Axe",
@@ -82,5 +79,10 @@
   "block.fabisafio.alfombra_galaxia_campo_lejano": "VIP Carpet: deep field",
   "block.fabisafio.puerta_vip": "VIP Door",
   "item.fabisafio.pase_vip": "VIP Pass",
-  "effect.fabisafio.pase_vip": "VIP Pass"
+  "effect.fabisafio.pase_vip": "VIP Pass",
+  "item.fabisafio.aurorita_fragmento": "Aurorita Fragment",
+  "item.fabisafio.aurorita_parte": "Aurorita Piece",
+  "item.fabisafio.estelita_fragmento": "Estelita Fragment",
+  "item.fabisafio.estelita_parte": "Estelita Piece",
+  "item.fabisafio.estelita_cristal": "Estelita Crystal"
 }

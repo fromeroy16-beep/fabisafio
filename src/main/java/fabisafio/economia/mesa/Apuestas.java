@@ -36,6 +36,14 @@ public final class Apuestas {
 	private record Aviso(long cuando, UUID jugador, String texto, boolean bueno) {
 	}
 
+	/** Cuántas partidas lleva un jugador en un juego y, si llegó al máximo, hasta cuándo espera (en ticks del reloj de las mesas). */
+	private static final class Cupo {
+		int jugadas;
+		long hasta;
+	}
+
+	private static final Map<UUID, Map<JuegoMesa, Cupo>> CUPOS = new HashMap<>();
+
 	private Apuestas() {
 	}
 
@@ -45,6 +53,7 @@ public final class Apuestas {
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			SESIONES.clear();
 			AVISOS.clear();
+			CUPOS.clear();
 			JuegoRuletaRusa.reiniciar();
 			Saldos.get(s).devolverPendientes();
 		});
@@ -204,14 +213,36 @@ public final class Apuestas {
 		return true;
 	}
 
-	/** Revisa límites y cobra una apuesta simple. */
+	/** Revisa límites y cobra una apuesta simple; cuenta como una partida del juego. */
 	static boolean apostar(Sesion s, ServerPlayerEntity p, long monto) {
 		String error = revisar(s, monto);
 		if (error != null) {
 			s.aviso = error;
 			return false;
 		}
-		return cobrar(s, p, monto);
+		return cobrarPartida(s, p, monto);
+	}
+
+	/** Cobra el inicio de una partida (cuenta una de las permitidas por tanda); false si debe esperar o no alcanza. */
+	static boolean cobrarPartida(Sesion s, ServerPlayerEntity p, long monto) {
+		Cupo cupo = CUPOS.computeIfAbsent(s.jugador, k -> new HashMap<>()).computeIfAbsent(s.juego, k -> new Cupo());
+		ConfigApuestas cfg = ArchivoApuestas.get();
+		if (cupo.jugadas >= cfg.partidasMax) {
+			if (reloj < cupo.hasta) {
+				long seg = (cupo.hasta - reloj + 19L) / 20L;
+				s.aviso = "Espera " + seg / 60L + ":" + String.format("%02d", seg % 60L) + " para volver a jugar";
+				return false;
+			}
+			cupo.jugadas = 0;
+		}
+		if (!cobrar(s, p, monto)) {
+			return false;
+		}
+		cupo.jugadas++;
+		if (cupo.jugadas >= cfg.partidasMax) {
+			cupo.hasta = reloj + cfg.esperaMin * 1200L;
+		}
+		return true;
 	}
 
 	/** Cierra la parte apostada de una jugada y paga lo que le toca (p puede ser null si ya no está). */

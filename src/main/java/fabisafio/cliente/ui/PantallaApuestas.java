@@ -19,7 +19,7 @@ public class PantallaApuestas extends PantallaEditor {
 	private int pestana;
 
 	public PantallaApuestas(Screen padre, ConfigApuestas cfg) {
-		super("Apuestas", padre, 680, 420);
+		super("Apuestas", padre, 680, 470);
 		poner(cfg);
 	}
 
@@ -128,6 +128,11 @@ public class PantallaApuestas extends PantallaEditor {
 				lim.min = Math.min(lim.min, v);
 			});
 		}
+		int yp = oy + 104 + JuegoMesa.VALORES.length * 40 + 6;
+		Ui.tx(c, "Partidas seguidas por juego", ox + 30, yp + 12, Ui.TXT, Ui.SEMI);
+		numero(c, mx, my, ox + 280, yp, 110, 24, "partidasMax", cfg.partidasMax, 1, 1000, false, v -> cfg.partidasMax = v);
+		Ui.tx(c, "Espera (min)", ox + 420, yp + 12, Ui.TXT, Ui.SEMI);
+		numero(c, mx, my, ox + 520, yp, 70, 24, "esperaMin", cfg.esperaMin, 1, 1440, false, v -> cfg.esperaMin = v);
 		Ui.tx(c, "En los dados, el máximo vale para cada zona. En el color de la ruleta, para cada apuesta.", ox + 16, oy + alto - 34, Ui.GRIS, Ui.CHICA);
 	}
 

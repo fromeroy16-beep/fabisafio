@@ -3,11 +3,35 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "fabisafio:aurorita_block"
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
+    },
+    {
+      "item": "fabisafio:aurorita_parte"
     }
   ],
   "result": {
     "id": "fabisafio:aurorita",
-    "count": 9
+    "count": 1
   }
 }

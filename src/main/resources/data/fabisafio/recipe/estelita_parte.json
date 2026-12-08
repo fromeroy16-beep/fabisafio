@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    },
+    {
+      "item": "fabisafio:estelita_fragmento"
+    }
+  ],
+  "result": {
+    "id": "fabisafio:estelita_parte",
+    "count": 1
+  }
+}

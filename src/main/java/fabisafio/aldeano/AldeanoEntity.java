@@ -268,6 +268,8 @@ public class AldeanoEntity extends PathAwareEntity {
 		o.addProperty("nivel", nivelAldeano());
 		o.addProperty("progreso", ConfigAldeano.progreso(xp));
 		o.addProperty("op", p.hasPermissionLevel(2));
+		o.addProperty("pRecarga", ArchivoAldeano.get().precioRecarga);
+		o.addProperty("pBloque", ArchivoAldeano.get().precioBloque);
 		JsonArray ts = new JsonArray();
 		for (ConfigAldeano.Trato t : tratos()) {
 			JsonObject j = new JsonObject();
@@ -320,6 +322,8 @@ public class AldeanoEntity extends PathAwareEntity {
 			clientes.remove(p.getUuid());
 		} else if (accion.equals("regenerar")) {
 			regenerar(p);
+		} else if (accion.equals("recargar")) {
+			recargar(p);
 		} else if (accion.startsWith("tratar:")) {
 			try {
 				tratar(p, Integer.parseInt(accion.substring(7)));
@@ -329,15 +333,58 @@ public class AldeanoEntity extends PathAwareEntity {
 		}
 	}
 
-	/** Solo operadores: el aldeano vuelve a ser bloque y al activarlo otra vez sale con otra lista. */
+	/** Cobra al jugador con monedas en la mano o con su cuenta, igual que un trato. Falso (y avisa) si no le alcanza. */
+	private boolean cobrar(ServerPlayerEntity p, long precio) {
+		if (precio <= 0L) {
+			return true;
+		}
+		if (Pago.monedaEnMano(p)) {
+			if (Pago.enInventario(p) < precio) {
+				aviso(p, "No te alcanzan las fabitas");
+				return false;
+			}
+			Pago.cobrar(p, precio);
+		} else {
+			if (Cuenta.saldo(p) < precio) {
+				aviso(p, "No te alcanzan las fabitas");
+				return false;
+			}
+			Cuenta.restar(p, precio);
+		}
+		p.playerScreenHandler.sendContentUpdates();
+		return true;
+	}
+
+	/** Cualquiera paga para que el aldeano reponga ya todos los usos, sin esperar el tiempo normal. */
+	private void recargar(ServerPlayerEntity p) {
+		if (gastados.isEmpty()) {
+			aviso(p, "No hace falta recargar");
+			return;
+		}
+		if (!cobrar(p, ArchivoAldeano.get().precioRecarga)) {
+			return;
+		}
+		gastados.clear();
+		playSound(Aldeano.SONIDO_VOZ, 1.0F, 1.0F);
+		refrescar();
+	}
+
+	/** Solo operadores: el aldeano vuelve a ser bloque y al activarlo otra vez sale con otra lista. Cuesta fabitas. */
 	private void regenerar(ServerPlayerEntity p) {
 		if (!p.hasPermissionLevel(2)) {
+			return;
+		}
+		long precio = ArchivoAldeano.get().precioBloque;
+		long tengo = Pago.monedaEnMano(p) ? Pago.enInventario(p) : Cuenta.saldo(p);
+		if (precio > 0L && tengo < precio) {
+			aviso(p, "No te alcanzan las fabitas");
 			return;
 		}
 		if (!empezarApagado()) {
 			aviso(p, "No hay espacio para que vuelva a ser bloque");
 			return;
 		}
+		cobrar(p, precio);
 		for (UUID id : List.copyOf(clientes.keySet())) {
 			ServerPlayerEntity c = p.getServer().getPlayerManager().getPlayer(id);
 			if (c != null && ServerPlayNetworking.canSend(c, AldeanoRed.EstadoS2C.ID)) {

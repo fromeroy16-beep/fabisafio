@@ -6,10 +6,7 @@
   "effect.fabisafio.miopia": "Miopía",
   "effect.fabisafio.zona_segura": "Zona segura",
   "effect.fabisafio.daltonismo": "Daltonismo",
-  "block.fabisafio.aurorita_ore": "Mineral de aurorita",
-  "block.fabisafio.aurorita_block": "Bloque de aurorita",
-  "item.fabisafio.raw_aurorita": "Aurorita en bruto",
-  "item.fabisafio.aurorita": "Aurorita",
+  "item.fabisafio.aurorita": "Cristal de aurorita",
   "item.fabisafio.aurorita_sword": "Espada de aurorita",
   "item.fabisafio.aurorita_pickaxe": "Pico de aurorita",
   "item.fabisafio.aurorita_axe": "Hacha de aurorita",
@@ -82,5 +79,10 @@
   "block.fabisafio.alfombra_galaxia_campo_lejano": "Alfombra VIP: campo profundo",
   "block.fabisafio.puerta_vip": "Puerta VIP",
   "item.fabisafio.pase_vip": "Pase VIP",
-  "effect.fabisafio.pase_vip": "Pase VIP"
+  "effect.fabisafio.pase_vip": "Pase VIP",
+  "item.fabisafio.aurorita_fragmento": "Fragmento de aurorita",
+  "item.fabisafio.aurorita_parte": "Parte de aurorita",
+  "item.fabisafio.estelita_fragmento": "Fragmento de estelita",
+  "item.fabisafio.estelita_parte": "Parte de estelita",
+  "item.fabisafio.estelita_cristal": "Cristal de estelita"
 }

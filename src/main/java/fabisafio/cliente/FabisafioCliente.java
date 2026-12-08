@@ -68,7 +68,6 @@ public class FabisafioCliente implements ClientModInitializer {
 		for (fabisafio.economia.mesa.MesaBloque mesa : fabisafio.economia.mesa.Mesa.BLOQUES.values()) {
 			BlockRenderLayerMap.INSTANCE.putBlock(mesa, RenderLayer.getCutout());
 		}
-		BlockRenderLayerMap.INSTANCE.putBlock(fabisafio.aurorita.Aurorita.BLOQUE, RenderLayer.getTranslucent());
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fabisafio.bunker.PuertaBunker.BE, fabisafio.cliente.bunker.PuertaBunkerRenderer::new);
 		WorldRenderEvents.END.register(CieloMorado::alDibujarMundo);
 		WorldRenderEvents.END.register(fabisafio.cliente.agujero.AgujeroCliente::alDibujarMundo);

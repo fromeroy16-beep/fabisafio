@@ -60,6 +60,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.red.PanelRed.registrar();
 		Pilar.registrar();
 		Aurorita.registrar();
+		fabisafio.estelita.Estelita.registrar();
 		fabisafio.corazones.Corazones.registrar();
 		fabisafio.totem.Totems.registrar();
 		fabisafio.bunker.PuertaBunker.registrar();

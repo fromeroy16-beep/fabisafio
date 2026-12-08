@@ -138,6 +138,17 @@ public class PantallaAldeano extends Screen {
 		primera = false;
 	}
 
+	/** Algún trato ya usó algo de sus usos. */
+	private boolean hayGasto() {
+		for (int i = 0; i < tratos().size(); i++) {
+			JsonObject t = trato(i);
+			if (t != null && n(t, "quedan") < n(t, "usos")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private void poner(String texto, boolean bueno) {
 		aviso = texto;
 		avisoBueno = bueno;
@@ -272,6 +283,17 @@ public class PantallaAldeano extends Screen {
 		if (op) {
 			c.drawTexture(confirmando ? REGENERAR_ROJO : REGENERAR, gx + 72, gy + 3, 0.0F, 0.0F, 10, 10, 10, 10);
 		}
+		// recargar los usos (cualquiera, paga fabitas): la ficha chica; apagada si no hay nada que recargar
+		boolean hayGasto = hayGasto();
+		c.getMatrices().push();
+		c.getMatrices().translate(gx + 85, gy + 3, 0.0F);
+		float ke = 10.0F / CajeroCliente.FICHA;
+		c.getMatrices().scale(ke, ke, 1.0F);
+		c.drawTexture(CajeroCliente.icono(2), 0, 0, 0.0F, 0.0F, CajeroCliente.FICHA, CajeroCliente.FICHA, CajeroCliente.FICHA, CajeroCliente.FICHA);
+		if (!hayGasto) {
+			c.fill(0, 0, CajeroCliente.FICHA, CajeroCliente.FICHA, 0xAA2A2830);
+		}
+		c.getMatrices().pop();
 		c.drawText(textRenderer, "Inventario", gx + 107, gy + 72, GRIS, false);
 
 		// lista de tratos
@@ -410,7 +432,10 @@ public class PantallaAldeano extends Screen {
 		}
 
 		if (op && !confirmando && sobre(mx, my, 72, 3, 10, 10)) {
-			c.drawTooltip(textRenderer, List.of(Text.literal("Volver a bloque"), Text.literal("Sale otra lista al activarlo")), mx, my);
+			c.drawTooltip(textRenderer, List.of(Text.literal("Volver a bloque: " + fmt(n(e, "pBloque")) + " fab"), Text.literal("Sale otra lista al activarlo")), mx, my);
+		}
+		if (!confirmando && sobre(mx, my, 85, 3, 10, 10)) {
+			c.drawTooltip(textRenderer, List.of(Text.literal("Recargar los usos: " + fmt(n(e, "pRecarga")) + " fab")), mx, my);
 		}
 		if (confirmando) {
 			dialogo(c, mx, my);
@@ -441,7 +466,8 @@ public class PantallaAldeano extends Screen {
 		c.drawBorder(caja, y, ancho, 72, 0xFFC82838);
 		c.drawCenteredTextWithShadow(textRenderer, "¡ADVERTENCIA!", x + 72, y + 7, 0xFFC82838);
 		c.drawText(textRenderer, "El aldeano perderá su nivel", x + 72 - textRenderer.getWidth("El aldeano perderá su nivel") / 2, y + 21, TINTA, false);
-		c.drawText(textRenderer, "y sus usos. ¿Continuar?", x + 72 - textRenderer.getWidth("y sus usos. ¿Continuar?") / 2, y + 31, TINTA, false);
+		String cuesta = "y sus usos. Cuesta " + fmt(n(e, "pBloque")) + " fab";
+		c.drawText(textRenderer, cuesta, x + 72 - textRenderer.getWidth(cuesta) / 2, y + 31, TINTA, false);
 		boton(c, x + 14, y + 48, "Confirmar", 0xFFFFD8DC, 0xFFC82838, mx, my);
 		boton(c, x + 82, y + 48, "Cancelar", 0xFFE3E0D9, 0xFF8C887F, mx, my);
 		c.getMatrices().pop();
@@ -475,6 +501,13 @@ public class PantallaAldeano extends Screen {
 		if (b(e, "op") && sobre(mx, my, 72, 3, 10, 10)) {
 			click();
 			confirmando = true;
+			return true;
+		}
+		if (sobre(mx, my, 85, 3, 10, 10)) {
+			if (hayGasto()) {
+				click();
+				enviar("recargar");
+			}
 			return true;
 		}
 		int nivel = Math.max(1, n(e, "nivel"));

@@ -38,6 +38,10 @@ public final class ConfigApuestas {
 	/** Cuántas de las 20 casillas de la rueda son verdes (par; el resto se reparte mitad rojas, mitad negras). */
 	public int ruletaVerdes = 2;
 	public static final int CASILLAS = 20;
+	/** Cuántas partidas seguidas puede jugar cada jugador en cada juego antes de tener que esperar. */
+	public int partidasMax = 4;
+	/** Minutos de espera al llegar al máximo; después el contador empieza de cero. */
+	public int esperaMin = 8;
 
 	public static ConfigApuestas porDefecto() {
 		return sanear(new ConfigApuestas());
@@ -55,6 +59,8 @@ public final class ConfigApuestas {
 		}
 		ConfigApuestas n = new ConfigApuestas();
 		n.limites = c.limites;
+		n.partidasMax = c.partidasMax;
+		n.esperaMin = c.esperaMin;
 		return n;
 	}
 
@@ -90,6 +96,8 @@ public final class ConfigApuestas {
 		c.ruletaVerde = Math.max(11, Math.min(1000, c.ruletaVerde));
 		c.ruletaVerdePct = Math.max(1, Math.min(20, c.ruletaVerdePct));
 		c.ruletaVerdes = Math.max(2, Math.min(6, c.ruletaVerdes)) & ~1;
+		c.partidasMax = Math.max(1, Math.min(1000, c.partidasMax));
+		c.esperaMin = Math.max(1, Math.min(1440, c.esperaMin));
 		return c;
 	}
 

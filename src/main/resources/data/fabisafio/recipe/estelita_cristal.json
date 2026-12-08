@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    },
+    {
+      "item": "fabisafio:estelita_parte"
+    }
+  ],
+  "result": {
+    "id": "fabisafio:estelita_cristal",
+    "count": 1
+  }
+}
