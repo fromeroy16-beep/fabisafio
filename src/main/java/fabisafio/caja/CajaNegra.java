@@ -14,10 +14,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -254,6 +257,15 @@ public final class CajaNegra {
 			}
 			return ActionResult.PASS;
 		});
+		UseEntityCallback.EVENT.register((jugador, mundo, mano, entidad, golpe) -> {
+			if (!mundo.isClient && entidad instanceof CreeperEntity && jugador instanceof ServerPlayerEntity p && p.getServer() != null) {
+				ItemStack pila = p.getStackInHand(mano);
+				if (pila.isOf(Items.FLINT_AND_STEEL) || pila.isOf(Items.FIRE_CHARGE)) {
+					alEncender(p, entidad, pila);
+				}
+			}
+			return ActionResult.PASS;
+		});
 		Clips.registrarRed();
 	}
 
@@ -362,6 +374,20 @@ public final class CajaNegra {
 		}
 	}
 
+	/** Alguien le prende la mecha a un creeper: se anota y, si hay otro jugador a menos de 10 bloques, es clip. */
+	private static void alEncender(ServerPlayerEntity p, Entity creeper, ItemStack pila) {
+		MinecraftServer s = p.getServer();
+		String quien = nombre(p);
+		String dim = nombreDim(p.getWorld());
+		evento(s, PELIGRO, dim, creeper.getX(), creeper.getY(), creeper.getZ(), quien, corto(Registries.ITEM.getId(pila.getItem())) + " sobre creeper", "", 0f);
+		for (ServerPlayerEntity o : s.getPlayerManager().getPlayerList()) {
+			if (o != p && o.getWorld() == p.getWorld() && o.squaredDistanceTo(creeper) <= 100.0) {
+				disparar(s, "peligro", quien + " encendió un creeper cerca de " + nombre(o), dim, creeper.getX(), creeper.getY(), creeper.getZ(), false);
+				break;
+			}
+		}
+	}
+
 	/** Lo llama ExplosionCajaMixin antes de que la explosión toque el mundo: cubre creepers, TNT, cristales, camas, anclas, ghasts… */
 	public static void explosion(ServerWorld w, double x, double y, double z, float poder, Entity fuente, LivingEntity causante, int bloques) {
 		MinecraftServer s = w.getServer();
@@ -371,7 +397,14 @@ public final class CajaNegra {
 		String origen = fuente == null ? "bloque" : nombreEntidad(fuente);
 		String causa = causante == null ? "" : nombreEntidad(causante);
 		String dim = nombreDim(w);
-		evento(s, EXPLOSION, dim, x, y, z, origen, causa, bloques + " bloques", poder);
+		String detalle = bloques + " bloques";
+		if (fuente instanceof MobEntity m && m.getTarget() != null) {
+			detalle += "; perseguía a " + nombreEntidad(m.getTarget());
+		}
+		if (fuente instanceof CreeperEntity c && c.isIgnited()) {
+			detalle += "; mecha encendida con yesquero";
+		}
+		evento(s, EXPLOSION, dim, x, y, z, origen, causa, detalle, poder);
 		if (poder < 2f) {
 			return;
 		}
