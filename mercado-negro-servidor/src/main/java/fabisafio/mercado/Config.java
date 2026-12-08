@@ -18,6 +18,8 @@ public final class Config {
 	public static boolean hierba = false;
 	/** Nivel de alcohol a partir del cual vienen Náusea y Lentitud. */
 	public static int limiteAlcohol = 5;
+	/** Probabilidad (en %) de que la hierba o el armado den un mal viaje en vez de su efecto; 0 lo apaga. */
+	public static int malViaje = 8;
 	/** Precio en fabitas por objeto; 0 lo saca de la venta. Lo que no está aquí usa el precio del catálogo. */
 	public static final Map<String, Integer> PRECIOS = new LinkedHashMap<>();
 
@@ -27,6 +29,7 @@ public final class Config {
 		boolean bebidas;
 		boolean hierba;
 		int limiteAlcohol = 5;
+		int malViaje = 8;
 		Map<String, Integer> precios = new LinkedHashMap<>();
 	}
 
@@ -49,6 +52,7 @@ public final class Config {
 				bebidas = d.bebidas;
 				hierba = d.hierba;
 				limiteAlcohol = Math.max(1, Math.min(20, d.limiteAlcohol));
+				malViaje = Math.max(0, Math.min(100, d.malViaje));
 				PRECIOS.clear();
 				if (d.precios != null) {
 					PRECIOS.putAll(d.precios);
@@ -64,6 +68,7 @@ public final class Config {
 		d.bebidas = bebidas;
 		d.hierba = hierba;
 		d.limiteAlcohol = limiteAlcohol;
+		d.malViaje = malViaje;
 		d.precios = new LinkedHashMap<>(PRECIOS);
 		try {
 			Files.writeString(archivo(), GSON.toJson(d), StandardCharsets.UTF_8);

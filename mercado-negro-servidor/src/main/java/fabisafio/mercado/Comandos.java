@@ -47,7 +47,7 @@ public final class Comandos {
 	public static void registrar() {
 		CommandRegistrationCallback.EVENT.register((CommandDispatcher<ServerCommandSource> d, net.minecraft.command.CommandRegistryAccess ra, CommandManager.RegistrationEnvironment env) -> {
 			d.register(CommandManager.literal("mercado").requires(s -> s.hasPermissionLevel(2))
-				.executes(c -> decir(c.getSource(), "Bebidas " + onOff(Config.bebidas) + ", hierba " + onOff(Config.hierba) + ", límite de alcohol " + Config.limiteAlcohol))
+				.executes(c -> decir(c.getSource(), "Bebidas " + onOff(Config.bebidas) + ", hierba " + onOff(Config.hierba) + ", límite de alcohol " + Config.limiteAlcohol + ", mal viaje " + Config.malViaje + "%"))
 				.then(CommandManager.literal("bebidas")
 					.then(CommandManager.literal("on").executes(c -> {
 						Config.bebidas = true;
@@ -75,6 +75,12 @@ public final class Comandos {
 						Config.limiteAlcohol = IntegerArgumentType.getInteger(c, "limite");
 						Config.guardar();
 						return decir(c.getSource(), "Límite de alcohol " + Config.limiteAlcohol);
+					})))
+				.then(CommandManager.literal("malviaje")
+					.then(CommandManager.argument("porcentaje", IntegerArgumentType.integer(0, 100)).executes(c -> {
+						Config.malViaje = IntegerArgumentType.getInteger(c, "porcentaje");
+						Config.guardar();
+						return decir(c.getSource(), "Mal viaje: " + Config.malViaje + "%");
 					})))
 				.then(CommandManager.literal("precio")
 					.then(CommandManager.argument("objeto", StringArgumentType.word())

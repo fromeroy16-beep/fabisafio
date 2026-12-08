@@ -14,6 +14,8 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 /**
@@ -60,6 +62,10 @@ public final class Alcohol {
 			TAREAS.removeIf(x -> x.quien().equals(id));
 			return;
 		}
+		if ((d.tipo() == Catalogo.Tipo.HIERBA || d.tipo() == Catalogo.Tipo.ARMADO) && Config.malViaje > 0 && p.getRandom().nextInt(100) < Config.malViaje) {
+			malViaje(p);
+			return;
+		}
 		dar(p, d.efectos());
 		if (!d.bajon().isEmpty()) {
 			TAREAS.add(new Tarea(id, t + d.segundosEfecto() * 20L, d.bajon()));
@@ -73,6 +79,19 @@ public final class Alcohol {
 				pasarse(p);
 			}
 		}
+	}
+
+	/** Un mal viaje reemplaza el efecto bueno: oscuridad, mareo y lentitud, o ceguera y debilidad, con latidos de fondo. */
+	private static void malViaje(ServerPlayerEntity p) {
+		List<Catalogo.Efecto> lista;
+		switch (p.getRandom().nextInt(3)) {
+			case 0 -> lista = List.of(new Catalogo.Efecto(StatusEffects.DARKNESS, 30, 0), new Catalogo.Efecto(StatusEffects.NAUSEA, 25, 0), new Catalogo.Efecto(StatusEffects.SLOWNESS, 25, 0));
+			case 1 -> lista = List.of(new Catalogo.Efecto(StatusEffects.BLINDNESS, 8, 0), new Catalogo.Efecto(StatusEffects.WEAKNESS, 40, 1), new Catalogo.Efecto(StatusEffects.MINING_FATIGUE, 40, 0), new Catalogo.Efecto(StatusEffects.NAUSEA, 15, 0));
+			default -> lista = List.of(new Catalogo.Efecto(StatusEffects.NAUSEA, 35, 0), new Catalogo.Efecto(StatusEffects.HUNGER, 30, 1), new Catalogo.Efecto(StatusEffects.SLOWNESS, 20, 1), new Catalogo.Efecto(StatusEffects.DARKNESS, 15, 0));
+		}
+		dar(p, lista);
+		p.getWorld().playSound(null, p.getBlockPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.PLAYERS, 1.2F, 0.7F);
+		p.sendMessage(Text.literal("Mal viaje"), true);
 	}
 
 	private static void pasarse(ServerPlayerEntity p) {
