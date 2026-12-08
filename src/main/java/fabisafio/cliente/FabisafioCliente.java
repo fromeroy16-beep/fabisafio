@@ -47,6 +47,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		KeyBindingHelper.registerKeyBinding(ABRIR);
 		KeyBindingHelper.registerKeyBinding(AvisoHud.OCULTAR);
 		fabisafio.cliente.guia.GuiaCliente.registrar();
+		fabisafio.cliente.candado.CandadoCliente.registrar();
 
 		CoreShaderRegistrationCallback.EVENT.register(ctx -> {
 			ctx.register(Identifier.of("fabisafio", "ruleta_hd"), VertexFormats.POSITION_TEXTURE_COLOR, RuletaHud::shader);

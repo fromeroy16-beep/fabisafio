@@ -35,6 +35,9 @@
     "ServerEntityManagerMixin",
     "TotemAvisoMixin",
     "EnchantmentHelperMixin",
-    "RecipeManagerMixin"
+    "RecipeManagerMixin",
+    "BlockItemCandadoMixin",
+    "ExplosionCandadoMixin",
+    "HopperCandadoMixin"
   ]
 }

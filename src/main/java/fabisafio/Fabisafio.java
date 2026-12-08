@@ -55,6 +55,8 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisS2C.ID, fabisafio.red.PenisS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.ReglasS2C.ID, fabisafio.red.ReglasS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.GuiaDatosS2C.ID, fabisafio.red.GuiaDatosS2C.CODEC);
+		fabisafio.hermandad.Candados.registrar();
+		fabisafio.hermandad.Hermandades.registrar();
 		fabisafio.guia.Guia.registrar();
 		fabisafio.reglas.Reglas.registrar();
 		Ojos.cargar();
@@ -148,6 +150,7 @@ public class Fabisafio implements ModInitializer {
 
 	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
 		Atajos.registrar(d);
+		fabisafio.hermandad.Hermandades.comandos(d);
 		fabisafio.caja.Clips.comandos(d);
 		d.register(CommandManager.literal("fabisafio")
 			.requires(s -> s.hasPermissionLevel(2))

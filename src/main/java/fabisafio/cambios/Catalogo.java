@@ -55,7 +55,9 @@ public final class Catalogo {
 		new Cambio("ahogamiento-aumentado", 3, "Ahogamiento aumentado"),
 		new Cambio("dano-puertas", 3, "Daño de puertas"),
 		new Cambio("mis-ojos", 3, "Mis Ojos!"),
-		new Cambio("corazones-mobs", 3, "Mobs sueltan corazones")
+		new Cambio("corazones-mobs", 3, "Mobs sueltan corazones"),
+		new Cambio("candados-hermandad", 3, "Bloqueos nacen para la hermandad"),
+		new Cambio("candados-cerrados", 3, "Bloqueos nacen solo para el dueño")
 	);
 
 	private Catalogo() {

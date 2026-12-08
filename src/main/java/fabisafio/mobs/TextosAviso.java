@@ -100,6 +100,8 @@ public final class TextosAviso {
 		cambio("dano-puertas", "Interactuar con puertas ahora te mata. Las Puertas de Hierro no cuentan.");
 		cambio("mis-ojos", "¡Mis ojos! Si miras al Sol tendrás miopía y daltonismo durante 3 minutos, y no podrás ver tu vida.");
 		cambio("corazones-mobs", "Ahora los mobs tienen probabilidad de soltar corazones al morir.");
+		cambio("candados-hermandad", "Desde ahora, tus mesas de crafteo, hornos y cofres nuevos solo los puede usar tu hermandad. Cámbialo agachado con la mano vacía.");
+		cambio("candados-cerrados", "Desde ahora, tus mesas de crafteo, hornos y cofres nuevos solo los puedes usar tú. Cámbialo agachado con la mano vacía.");
 	}
 
 	private static void cambio(String id, String texto) {
