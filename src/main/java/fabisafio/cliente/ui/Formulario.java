@@ -559,7 +559,7 @@ public class Formulario extends Screen {
 		List<MobsNuevos.Grupo> grupos = ClienteDatos.gruposMobs();
 		carta(c, y, 200);
 		int col = Ui.argb(color.rgb);
-		Ui.etiqueta(c, "ENCENDER MOBS NUEVOS", x2 + 12, y + 13);
+		Ui.etiqueta(c, "MOBS NUEVOS Y CRAFTEOS", x2 + 12, y + 13);
 		e.elegidos.removeIf(ClienteDatos.mobs::contains);
 		if (!e.elegidos.isEmpty()) {
 			int n = e.elegidos.size();
@@ -629,8 +629,18 @@ public class Formulario extends Screen {
 			return;
 		}
 		List<String> ids = new ArrayList<>(e.elegidos);
-		String t = color == Color.AMARILLO ? fabisafio.mobs.TextosAviso.mobs(ids, e.frase, Formulario::nombreMob)
-			: fabisafio.mobs.TextosAviso.cambios(ids);
+		String t;
+		if (color == Color.AMARILLO) {
+			// los crafteos viajan entre los "mobs" con el prefijo craft: y llevan su propio texto
+			List<String> crafteos = new ArrayList<>(), mobs = new ArrayList<>();
+			for (String id : ids) {
+				(id.startsWith("craft:") ? crafteos : mobs).add(id);
+			}
+			String tm = mobs.isEmpty() ? "" : fabisafio.mobs.TextosAviso.mobs(mobs, e.frase, Formulario::nombreMob);
+			t = (tm + " " + textoCrafteos(crafteos)).trim();
+		} else {
+			t = fabisafio.mobs.TextosAviso.cambios(ids);
+		}
 		if (t.length() > MAX_MENSAJE) {
 			t = t.substring(0, MAX_MENSAJE);
 		}
@@ -639,6 +649,20 @@ public class Formulario extends Screen {
 		if (mensaje != null) {
 			mensaje.setText(t);
 		}
+	}
+
+	/** El anuncio de una o varias familias de crafteos desbloqueadas. */
+	private static String textoCrafteos(List<String> ids) {
+		if (ids.isEmpty()) {
+			return "";
+		}
+		List<String> n = new ArrayList<>();
+		for (String id : ids) {
+			n.add(nombreMob(id));
+		}
+		String lista = n.size() == 1 ? n.get(0) : String.join(", ", n.subList(0, n.size() - 1)) + " y " + n.get(n.size() - 1);
+		return n.size() == 1 ? "Nuevo crafteo desbloqueado: " + lista + ". Míralo en la guía (G)."
+			: "Nuevos crafteos desbloqueados: " + lista + ". Míralos en la guía (G).";
 	}
 
 	private static String nombreMob(String id) {

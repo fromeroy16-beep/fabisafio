@@ -54,6 +54,8 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(CambiosS2C.ID, CambiosS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisS2C.ID, fabisafio.red.PenisS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.ReglasS2C.ID, fabisafio.red.ReglasS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(fabisafio.red.GuiaDatosS2C.ID, fabisafio.red.GuiaDatosS2C.CODEC);
+		fabisafio.guia.Guia.registrar();
 		fabisafio.reglas.Reglas.registrar();
 		Ojos.cargar();
 		fabisafio.bunker.ZonaSegura.cargar();
@@ -100,6 +102,7 @@ public class Fabisafio implements ModInitializer {
 				Cambios.cargar(s);
 				MobsNuevos.cargar(s);
 				MobsVida.cargar(s);
+				fabisafio.guia.Guia.cargar(s);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
@@ -107,10 +110,12 @@ public class Fabisafio implements ModInitializer {
 			Cambios.cargar(s);
 			MobsNuevos.cargar(s);
 			MobsVida.cargar(s);
+			fabisafio.guia.Guia.cargar(s);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			Cambios.limpiar();
 			MobsNuevos.limpiar();
+			fabisafio.guia.Guia.limpiar();
 			MobsVida.limpiar();
 			Sanciones.limpiar();
 			Misiones.limpiar();
@@ -272,6 +277,13 @@ public class Fabisafio implements ModInitializer {
 				}
 			} else if (todos) {
 				MobsNuevos.apagar(server, null);
+			} else if (fabisafio.guia.Guia.esCrafteo(id)) {
+				// una familia de crafteos: a mano se abre o se cierra sin anuncio
+				if (m.mini()) {
+					fabisafio.guia.Guia.desbloquear(server, List.of(id));
+				} else {
+					fabisafio.guia.Guia.bloquear(server, id);
+				}
 			} else if (MobsNuevos.esNuevo(id)) {
 				if (m.mini()) {
 					MobsNuevos.encender(server, List.of(id));
@@ -369,14 +381,31 @@ public class Fabisafio implements ModInitializer {
 		}
 		if (color == Color.AMARILLO && datos.has("mobs")) {
 			List<String> ids = new ArrayList<>();
+			List<String> crafteos = new ArrayList<>();
 			for (JsonElement el : datos.getAsJsonArray("mobs")) {
 				String id = el.getAsString();
-				if (MobsNuevos.esNuevo(id) && !MobsNuevos.encendido(id)) {
+				if (fabisafio.guia.Guia.esCrafteo(id)) {
+					if (!fabisafio.guia.Guia.desbloqueado(id)) {
+						crafteos.add(id);
+					}
+				} else if (MobsNuevos.esNuevo(id) && !MobsNuevos.encendido(id)) {
 					ids.add(id);
 				}
 			}
-			if (!ids.isEmpty()) {
-				accion = () -> MobsNuevos.encender(server, ids);
+			if (!ids.isEmpty() || !crafteos.isEmpty()) {
+				// el anuncio de solo crafteos lleva su propio encabezado; el de mobs sigue siendo NUEVO MOB
+				if (ids.isEmpty()) {
+					titulo = "NUEVO CRAFTEO:";
+				}
+				accion = () -> {
+					if (!ids.isEmpty()) {
+						MobsNuevos.encender(server, ids);
+						fabisafio.guia.Guia.revelarMobs(server, ids);
+					}
+					if (!crafteos.isEmpty()) {
+						fabisafio.guia.Guia.desbloquear(server, crafteos);
+					}
+				};
 			}
 		}
 		if (color == Color.ROJO) {

@@ -135,6 +135,12 @@ public final class TextosAviso {
 		return m == null ? null : m.nombre;
 	}
 
+	/** Lo que hace el mob nuevo, o null si no está en la lista. */
+	public static String descripcion(String id) {
+		Mob m = MOBS.get(id);
+		return m == null || m.que.isEmpty() ? null : m.que;
+	}
+
 	private static String un(Mob m) {
 		return (m.fem ? "una " : "un ") + m.nombre;
 	}

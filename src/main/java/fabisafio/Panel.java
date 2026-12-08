@@ -36,9 +36,27 @@ public final class Panel {
 		// el catálogo (qué hace cada cambio, momento y mob) solo sale del servidor, y solo a quien tiene el panel
 		if (ServerPlayNetworking.canSend(p, CatalogoS2C.ID)) {
 			ServerPlayNetworking.send(p, new CatalogoS2C(fabisafio.cambios.Catalogo.pestanasLineas(), fabisafio.cambios.Catalogo.lineas(),
-				fabisafio.mobs.TextosAviso.lineas(), fabisafio.momento.Momentos.lineas()));
+				guiaTextos(), fabisafio.momento.Momentos.lineas()));
 		}
-		ServerPlayNetworking.send(p, new PanelS2C(Misiones.get(s).pilaresTexto(), ids, titulos, fabisafio.cambios.Cambios.activos(), fabisafio.mobs.MobsNuevos.encendidos(),
-			fabisafio.mobs.MobsVida.texto(), fabisafio.mobs.MobsNuevos.gruposTexto()));
+		ServerPlayNetworking.send(p, new PanelS2C(Misiones.get(s).pilaresTexto(), ids, titulos, fabisafio.cambios.Cambios.activos(), mobsYCrafteos(),
+			fabisafio.mobs.MobsVida.texto(), gruposYCrafteos()));
+	}
+
+	private static java.util.List<String> guiaTextos() {
+		java.util.List<String> l = new java.util.ArrayList<>(fabisafio.mobs.TextosAviso.lineas());
+		l.addAll(fabisafio.guia.Guia.lineasPanel());
+		return l;
+	}
+
+	private static java.util.List<String> mobsYCrafteos() {
+		java.util.List<String> l = new java.util.ArrayList<>(fabisafio.mobs.MobsNuevos.encendidos());
+		l.addAll(fabisafio.guia.Guia.activos());
+		return l;
+	}
+
+	private static java.util.List<String> gruposYCrafteos() {
+		java.util.List<String> l = new java.util.ArrayList<>(fabisafio.mobs.MobsNuevos.gruposTexto());
+		l.addAll(fabisafio.guia.Guia.gruposTexto());
+		return l;
 	}
 }

@@ -75,6 +75,10 @@ public class PantallaAjustes extends Screen {
 	}
 
 	private static String nombreMob(String id) {
+		String propio = fabisafio.mobs.TextosAviso.nombre(id);
+		if (propio != null) {
+			return propio;
+		}
 		Identifier i = Identifier.tryParse(id);
 		return i != null && Registries.ENTITY_TYPE.containsId(i) ? Registries.ENTITY_TYPE.get(i).getName().getString() : id;
 	}

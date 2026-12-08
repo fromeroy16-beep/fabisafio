@@ -1,0 +1,543 @@
+{
+ "familias": [
+  {
+   "id": "silvestrita_materiales",
+   "nombre": "Silvestrita · materiales",
+   "recetas": [
+    "silvestrita_fragmento",
+    "silvestrita_lingote"
+   ]
+  },
+  {
+   "id": "silvestrita_armadura",
+   "nombre": "Silvestrita · armadura",
+   "recetas": [
+    "silvestrita_helmet",
+    "silvestrita_chestplate",
+    "silvestrita_leggings",
+    "silvestrita_boots"
+   ]
+  },
+  {
+   "id": "silvestrita_herramientas",
+   "nombre": "Silvestrita · herramientas",
+   "recetas": [
+    "silvestrita_sword",
+    "silvestrita_pickaxe",
+    "silvestrita_axe",
+    "silvestrita_shovel",
+    "silvestrita_hoe"
+   ]
+  },
+  {
+   "id": "aurorita_materiales",
+   "nombre": "Aurorita · materiales",
+   "recetas": [
+    "aurorita_parte",
+    "aurorita"
+   ]
+  },
+  {
+   "id": "aurorita_armadura",
+   "nombre": "Aurorita · armadura",
+   "recetas": [
+    "aurorita_helmet",
+    "aurorita_chestplate",
+    "aurorita_leggings",
+    "aurorita_boots"
+   ]
+  },
+  {
+   "id": "aurorita_herramientas",
+   "nombre": "Aurorita · herramientas",
+   "recetas": [
+    "aurorita_sword",
+    "aurorita_pickaxe",
+    "aurorita_axe",
+    "aurorita_shovel",
+    "aurorita_hoe"
+   ]
+  },
+  {
+   "id": "estelita_materiales",
+   "nombre": "Estelita · materiales",
+   "recetas": [
+    "estelita_parte",
+    "estelita_cristal"
+   ]
+  },
+  {
+   "id": "estelita_armadura",
+   "nombre": "Estelita · armadura",
+   "recetas": [
+    "estelita_helmet",
+    "estelita_chestplate",
+    "estelita_leggings",
+    "estelita_boots"
+   ]
+  },
+  {
+   "id": "estelita_herramientas",
+   "nombre": "Estelita · herramientas",
+   "recetas": [
+    "estelita_sword",
+    "estelita_pickaxe",
+    "estelita_axe",
+    "estelita_shovel",
+    "estelita_hoe"
+   ]
+  }
+ ],
+ "recetas": {
+  "silvestrita_fragmento": {
+   "res": "fabisafio:silvestrita_fragmento",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_ingot",
+    "minecraft:moss_block",
+    "minecraft:vine",
+    "minecraft:red_mushroom",
+    "minecraft:brown_mushroom"
+   ]
+  },
+  "silvestrita_lingote": {
+   "res": "fabisafio:silvestrita_lingote",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "fabisafio:silvestrita_fragmento",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot"
+   ]
+  },
+  "silvestrita_helmet": {
+   "res": "fabisafio:silvestrita_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote"
+   }
+  },
+  "silvestrita_chestplate": {
+   "res": "fabisafio:silvestrita_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote"
+   }
+  },
+  "silvestrita_leggings": {
+   "res": "fabisafio:silvestrita_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote"
+   }
+  },
+  "silvestrita_boots": {
+   "res": "fabisafio:silvestrita_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote"
+   }
+  },
+  "silvestrita_sword": {
+   "res": "fabisafio:silvestrita_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "#"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote",
+    "#": "minecraft:stick"
+   }
+  },
+  "silvestrita_pickaxe": {
+   "res": "fabisafio:silvestrita_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " # ",
+    " # "
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote",
+    "#": "minecraft:stick"
+   }
+  },
+  "silvestrita_axe": {
+   "res": "fabisafio:silvestrita_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "X#",
+    " #"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote",
+    "#": "minecraft:stick"
+   }
+  },
+  "silvestrita_shovel": {
+   "res": "fabisafio:silvestrita_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "#",
+    "#"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote",
+    "#": "minecraft:stick"
+   }
+  },
+  "silvestrita_hoe": {
+   "res": "fabisafio:silvestrita_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " #",
+    " #"
+   ],
+   "clave": {
+    "X": "fabisafio:silvestrita_lingote",
+    "#": "minecraft:stick"
+   }
+  },
+  "aurorita_parte": {
+   "res": "fabisafio:aurorita_parte",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento",
+    "fabisafio:aurorita_fragmento"
+   ]
+  },
+  "aurorita": {
+   "res": "fabisafio:aurorita",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte",
+    "fabisafio:aurorita_parte"
+   ]
+  },
+  "aurorita_helmet": {
+   "res": "fabisafio:aurorita_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita"
+   }
+  },
+  "aurorita_chestplate": {
+   "res": "fabisafio:aurorita_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita"
+   }
+  },
+  "aurorita_leggings": {
+   "res": "fabisafio:aurorita_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita"
+   }
+  },
+  "aurorita_boots": {
+   "res": "fabisafio:aurorita_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita"
+   }
+  },
+  "aurorita_sword": {
+   "res": "fabisafio:aurorita_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "#"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita",
+    "#": "minecraft:stick"
+   }
+  },
+  "aurorita_pickaxe": {
+   "res": "fabisafio:aurorita_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " # ",
+    " # "
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita",
+    "#": "minecraft:stick"
+   }
+  },
+  "aurorita_axe": {
+   "res": "fabisafio:aurorita_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "X#",
+    " #"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita",
+    "#": "minecraft:stick"
+   }
+  },
+  "aurorita_shovel": {
+   "res": "fabisafio:aurorita_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "#",
+    "#"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita",
+    "#": "minecraft:stick"
+   }
+  },
+  "aurorita_hoe": {
+   "res": "fabisafio:aurorita_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " #",
+    " #"
+   ],
+   "clave": {
+    "X": "fabisafio:aurorita",
+    "#": "minecraft:stick"
+   }
+  },
+  "estelita_parte": {
+   "res": "fabisafio:estelita_parte",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento",
+    "fabisafio:estelita_fragmento"
+   ]
+  },
+  "estelita_cristal": {
+   "res": "fabisafio:estelita_cristal",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte",
+    "fabisafio:estelita_parte"
+   ]
+  },
+  "estelita_helmet": {
+   "res": "fabisafio:estelita_helmet",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal"
+   }
+  },
+  "estelita_chestplate": {
+   "res": "fabisafio:estelita_chestplate",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "XXX",
+    "XXX"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal"
+   }
+  },
+  "estelita_leggings": {
+   "res": "fabisafio:estelita_leggings",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal"
+   }
+  },
+  "estelita_boots": {
+   "res": "fabisafio:estelita_boots",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X X",
+    "X X"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal"
+   }
+  },
+  "estelita_sword": {
+   "res": "fabisafio:estelita_sword",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "X",
+    "#"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal",
+    "#": "minecraft:stick"
+   }
+  },
+  "estelita_pickaxe": {
+   "res": "fabisafio:estelita_pickaxe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XXX",
+    " # ",
+    " # "
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal",
+    "#": "minecraft:stick"
+   }
+  },
+  "estelita_axe": {
+   "res": "fabisafio:estelita_axe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    "X#",
+    " #"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal",
+    "#": "minecraft:stick"
+   }
+  },
+  "estelita_shovel": {
+   "res": "fabisafio:estelita_shovel",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "X",
+    "#",
+    "#"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal",
+    "#": "minecraft:stick"
+   }
+  },
+  "estelita_hoe": {
+   "res": "fabisafio:estelita_hoe",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "XX",
+    " #",
+    " #"
+   ],
+   "clave": {
+    "X": "fabisafio:estelita_cristal",
+    "#": "minecraft:stick"
+   }
+  }
+ }
+}

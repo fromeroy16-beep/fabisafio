@@ -46,6 +46,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		fabisafio.cliente.reglas.ReglasCliente.registrar();
 		KeyBindingHelper.registerKeyBinding(ABRIR);
 		KeyBindingHelper.registerKeyBinding(AvisoHud.OCULTAR);
+		fabisafio.cliente.guia.GuiaCliente.registrar();
 
 		CoreShaderRegistrationCallback.EVENT.register(ctx -> {
 			ctx.register(Identifier.of("fabisafio", "ruleta_hd"), VertexFormats.POSITION_TEXTURE_COLOR, RuletaHud::shader);
@@ -159,6 +160,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			fabisafio.cliente.meteoritos.MeteoritosCliente.alTick();
 			fabisafio.cliente.supernova.SupernovaSonidos.alTick();
 			MuerteCliente.tick();
+			fabisafio.cliente.guia.GuiaCliente.alTick(c);
 			while (AvisoHud.OCULTAR.wasPressed()) {
 				AvisoHud.alternar();
 			}

@@ -236,5 +236,21 @@
         "stream": true
       }
     ]
+  },
+  "guia.abrir": {
+    "sounds": [
+      {
+        "name": "fabisafio:guia/abrir",
+        "preload": true
+      }
+    ]
+  },
+  "guia.click": {
+    "sounds": [
+      {
+        "name": "fabisafio:guia/click",
+        "preload": true
+      }
+    ]
   }
 }

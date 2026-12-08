@@ -1,0 +1,155 @@
+package fabisafio.cliente.guia;
+
+import fabisafio.red.GuiaDatosS2C;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+/** La guía en el cliente: la tecla y lo último que mandó el servidor (solo lo que ya se desbloqueó). */
+public final class GuiaCliente {
+	public static final KeyBinding ABRIR = new KeyBinding("key.fabisafio.guia", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.fabisafio");
+
+	/** Un crafteo desbloqueado: mesa = los nueve huecos de la rejilla ("" = vacío). */
+	public record Receta(String familia, String nombreFamilia, String resultado, int cantidad, String[] mesa) {
+	}
+
+	/** Un mob revelado. nombre vacío = el que traiga el juego. */
+	public record Mob(String id, String nombre, String descripcion) {
+	}
+
+	public enum Tipo { VACIO, INCOGNITA, RULETA, ITEM, MOB }
+
+	public record Celda(Tipo tipo, String id) {
+		static final Celda VACIA = new Celda(Tipo.VACIO, "");
+		static final Celda INCOGNITA = new Celda(Tipo.INCOGNITA, "");
+		static final Celda RULETA = new Celda(Tipo.RULETA, "");
+	}
+
+	private static volatile List<Receta> recetas = List.of();
+	private static volatile List<List<Mob>> filas = List.of();
+	private static volatile List<String> familias = List.of();
+
+	private GuiaCliente() {
+	}
+
+	public static void registrar() {
+		KeyBindingHelper.registerKeyBinding(ABRIR);
+		ClientPlayNetworking.registerGlobalReceiver(GuiaDatosS2C.ID, (m, ctx) -> recibir(m.lineas()));
+	}
+
+	/** Se llama cada tick del cliente: abre la guía con la tecla. */
+	public static void alTick(MinecraftClient c) {
+		while (ABRIR.wasPressed()) {
+			if (c.currentScreen == null && c.player != null) {
+				c.setScreen(new PantallaGuia(null));
+			}
+		}
+	}
+
+	private static void recibir(List<String> lineas) {
+		List<Receta> rs = new ArrayList<>();
+		Map<String, Boolean> fams = new LinkedHashMap<>();
+		java.util.TreeMap<Integer, List<Mob>> filasMob = new java.util.TreeMap<>();
+		for (String l : lineas) {
+			String[] x = l.split("\u001f", -1);
+			if (x.length == 14 && x[0].equals("R")) {
+				String[] mesa = new String[9];
+				System.arraycopy(x, 5, mesa, 0, 9);
+				int n = 1;
+				try {
+					n = Integer.parseInt(x[4]);
+				} catch (NumberFormatException e) {
+					// se queda en 1
+				}
+				rs.add(new Receta(x[1], x[2], x[3], n, mesa));
+				fams.put(x[1], true);
+			} else if (x.length == 5 && x[0].equals("M")) {
+				try {
+					filasMob.computeIfAbsent(Integer.parseInt(x[4]), k -> new ArrayList<>()).add(new Mob(x[1], x[2], x[3]));
+				} catch (NumberFormatException e) {
+					// línea rara
+				}
+			}
+		}
+		int max = filasMob.isEmpty() ? -1 : filasMob.lastKey();
+		List<List<Mob>> fs = new ArrayList<>();
+		for (int i = 0; i <= max; i++) {
+			fs.add(filasMob.getOrDefault(i, List.of()));
+		}
+		recetas = List.copyOf(rs);
+		familias = List.copyOf(fams.keySet());
+		filas = List.copyOf(fs);
+	}
+
+	public static Receta receta(String resultado) {
+		for (Receta r : recetas) {
+			if (r.resultado().equals(resultado)) {
+				return r;
+			}
+		}
+		return null;
+	}
+
+	public static final int MOB_COLS = 9, OBJ_COLS = 14;
+
+	/** Pestaña de mobs: cada fila lleva la ruleta y hasta cinco mobs; lo demás son incógnitas. */
+	public static List<Celda> paginaMobs() {
+		List<List<Mob>> fs = filas;
+		int n = Math.max(12, fs.size());
+		List<Celda> l = new ArrayList<>();
+		for (int f = 0; f < n; f++) {
+			for (int c = 0; c < MOB_COLS; c++) {
+				if (c == 0) {
+					l.add(Celda.RULETA);
+				} else if (c <= 5) {
+					List<Mob> fila = f < fs.size() ? fs.get(f) : List.of();
+					l.add(c - 1 < fila.size() ? new Celda(Tipo.MOB, fila.get(c - 1).id()) : Celda.INCOGNITA);
+				} else {
+					l.add(Celda.VACIA);
+				}
+			}
+		}
+		return l;
+	}
+
+	/** Pestaña de objetos: cada familia abierta ocupa un bloque de seis casillas (dos bloques por fila, con hueco en medio). */
+	public static List<Celda> paginaObjetos() {
+		List<String> fams = familias;
+		int n = Math.max(20, (fams.size() + 1) / 2);
+		Celda[] g = new Celda[n * OBJ_COLS];
+		for (int f = 0; f < n; f++) {
+			for (int c = 0; c < OBJ_COLS; c++) {
+				g[f * OBJ_COLS + c] = c == 6 || c == 7 ? Celda.VACIA : Celda.INCOGNITA;
+			}
+		}
+		for (int b = 0; b < fams.size(); b++) {
+			int fila = b / 2, col = b % 2 == 0 ? 0 : 8, k = 0;
+			List<String> vistos = new ArrayList<>();
+			for (Receta r : recetas) {
+				if (r.familia().equals(fams.get(b)) && !vistos.contains(r.resultado()) && k < 6) {
+					vistos.add(r.resultado());
+					g[fila * OBJ_COLS + col + k++] = new Celda(Tipo.ITEM, r.resultado());
+				}
+			}
+		}
+		return List.of(g);
+	}
+
+	public static Mob mob(String id) {
+		for (List<Mob> f : filas) {
+			for (Mob m : f) {
+				if (m.id().equals(id)) {
+					return m;
+				}
+			}
+		}
+		return null;
+	}
+}
