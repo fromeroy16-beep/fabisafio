@@ -49,9 +49,9 @@ public final class Estelita {
 		@Override public Ingredient getRepairIngredient() { return Ingredient.ofItems(CRISTAL); }
 	};
 	public static final Item ESPADA = new SwordItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(20.0, 1.6)));
-	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(12.0, 1.2)));
-	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(22.0, 1.0)));
-	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(13.0, 1.0)));
+	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(5.0, 1.2)));
+	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(9.0, 1.0)));
+	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(5.5, 1.0)));
 	public static final Item AZADA = new HoeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(1.0, 4.0)));
 
 	// ---------- armadura: defensa 30, dureza 20, empuje 80 %, encantabilidad 24 ----------

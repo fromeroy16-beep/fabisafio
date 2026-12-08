@@ -47,9 +47,9 @@ public final class Aurorita {
 		@Override public Ingredient getRepairIngredient() { return Ingredient.ofItems(GEMA); }
 	};
 	public static final Item ESPADA = new SwordItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(15.0, 1.6)));
-	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(9.0, 1.2)));
-	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(17.0, 1.0)));
-	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(10.0, 1.0)));
+	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(5.0, 1.2)));
+	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(9.0, 1.0)));
+	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(5.5, 1.0)));
 	public static final Item AZADA = new HoeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(1.0, 4.0)));
 
 	// ---------- armadura: defensa 27, dureza 17,5, empuje 65 %, encantabilidad 20 ----------
