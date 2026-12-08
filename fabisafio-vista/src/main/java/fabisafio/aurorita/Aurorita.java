@@ -37,22 +37,22 @@ public final class Aurorita {
 	public static final Item PARTE = new Item(new Item.Settings());
 	public static final Item GEMA = new Item(new Item.Settings());
 
-	// ---------- herramientas: durabilidad 2200, minado 9.5, encantabilidad 16 ----------
+	// ---------- herramientas: durabilidad 4500, minado 14, encantabilidad 20 ----------
 	public static final ToolMaterial HERRAMIENTA = new ToolMaterial() {
-		@Override public int getDurability() { return 2200; }
-		@Override public float getMiningSpeedMultiplier() { return 9.5F; }
-		@Override public float getAttackDamage() { return 4.5F; }
+		@Override public int getDurability() { return 4500; }
+		@Override public float getMiningSpeedMultiplier() { return 14.0F; }
+		@Override public float getAttackDamage() { return 6.0F; }
 		@Override public TagKey<Block> getInverseTag() { return BlockTags.INCORRECT_FOR_NETHERITE_TOOL; }
-		@Override public int getEnchantability() { return 16; }
+		@Override public int getEnchantability() { return 20; }
 		@Override public Ingredient getRepairIngredient() { return Ingredient.ofItems(GEMA); }
 	};
-	public static final Item ESPADA = new SwordItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(12.0, 1.6)));
-	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(6.5, 1.2)));
-	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(10.5, 1.0)));
-	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(7.0, 1.0)));
+	public static final Item ESPADA = new SwordItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(15.0, 1.6)));
+	public static final Item PICO = new PickaxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(9.0, 1.2)));
+	public static final Item HACHA = new AxeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(17.0, 1.0)));
+	public static final Item PALA = new ShovelItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(10.0, 1.0)));
 	public static final Item AZADA = new HoeItem(HERRAMIENTA, new Item.Settings().attributeModifiers(atributos(1.0, 4.0)));
 
-	// ---------- armadura: defensa 22, dureza 14, empuje 40 %, encantabilidad 18 ----------
+	// ---------- armadura: defensa 27, dureza 17,5, empuje 65 %, encantabilidad 20 ----------
 	public static RegistryEntry<ArmorMaterial> ARMADURA;
 	public static Item CASCO, PETO, GREBAS, BOTAS;
 
@@ -90,18 +90,18 @@ public final class Aurorita {
 		objeto("aurorita_hoe", AZADA);
 
 		EnumMap<ArmorItem.Type, Integer> defensa = new EnumMap<>(ArmorItem.Type.class);
-		defensa.put(ArmorItem.Type.HELMET, 3);
-		defensa.put(ArmorItem.Type.CHESTPLATE, 9);
-		defensa.put(ArmorItem.Type.LEGGINGS, 7);
-		defensa.put(ArmorItem.Type.BOOTS, 3);
-		defensa.put(ArmorItem.Type.BODY, 11);
-		ARMADURA = Registry.registerReference(Registries.ARMOR_MATERIAL, ARMADURA_ID, new ArmorMaterial(defensa, 18,
+		defensa.put(ArmorItem.Type.HELMET, 5);
+		defensa.put(ArmorItem.Type.CHESTPLATE, 10);
+		defensa.put(ArmorItem.Type.LEGGINGS, 8);
+		defensa.put(ArmorItem.Type.BOOTS, 4);
+		defensa.put(ArmorItem.Type.BODY, 13);
+		ARMADURA = Registry.registerReference(Registries.ARMOR_MATERIAL, ARMADURA_ID, new ArmorMaterial(defensa, 20,
 			SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, () -> Ingredient.ofItems(GEMA),
-			List.of(new ArmorMaterial.Layer(ARMADURA_ID)), 3.5F, 0.1F));
-		CASCO = objeto("aurorita_helmet", new ArmorItem(ARMADURA, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(42))));
-		PETO = objeto("aurorita_chestplate", new ArmorItem(ARMADURA, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(42))));
-		GREBAS = objeto("aurorita_leggings", new ArmorItem(ARMADURA, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(42))));
-		BOTAS = objeto("aurorita_boots", new ArmorItem(ARMADURA, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(42))));
+			List.of(new ArmorMaterial.Layer(ARMADURA_ID)), 4.375F, 0.1625F));
+		CASCO = objeto("aurorita_helmet", new ArmorItem(ARMADURA, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(69))));
+		PETO = objeto("aurorita_chestplate", new ArmorItem(ARMADURA, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(69))));
+		GREBAS = objeto("aurorita_leggings", new ArmorItem(ARMADURA, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(69))));
+		BOTAS = objeto("aurorita_boots", new ArmorItem(ARMADURA, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(69))));
 
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.NETHERITE_INGOT, FRAGMENTO, PARTE, GEMA));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.addAfter(Items.NETHERITE_HOE, PALA, PICO, HACHA, AZADA));

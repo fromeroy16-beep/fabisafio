@@ -34,6 +34,7 @@ public class FabisafioVista implements ModInitializer {
 		Ojos.cargar();
 		fabisafio.bunker.ZonaSegura.cargar();
 		Pilar.registrar();
+		fabisafio.silvestrita.Silvestrita.registrar();
 		Aurorita.registrar();
 		fabisafio.estelita.Estelita.registrar();
 		Corazones.registrar();
