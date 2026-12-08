@@ -9,9 +9,6 @@ import java.util.UUID;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -147,44 +144,6 @@ public final class Alcohol {
 					}
 				}
 			}
-			if (Config.bebidas) {
-				limitarLatas(p);
-			}
-		}
-	}
-
-	/** De cada tipo de lata solo se puede llevar una (una de cada sabor sí); lo que sobre cae al suelo y no se puede recoger enseguida. */
-	private static void limitarLatas(ServerPlayerEntity p) {
-		PlayerInventory inv = p.getInventory();
-		java.util.Set<String> vistas = new java.util.HashSet<>();
-		boolean soltado = false;
-		for (int i = 0; i < inv.size(); i++) {
-			ItemStack s = inv.getStack(i);
-			if (s.isEmpty() || !(s.getItem() instanceof BebidaItem b) || b.def().tipo() != Catalogo.Tipo.LATA) {
-				continue;
-			}
-			boolean primera = vistas.add(b.def().id());
-			int n = s.getCount();
-			if (primera && n == 1) {
-				continue;
-			}
-			if (primera) {
-				soltar(p, s.split(n - 1));
-			} else {
-				inv.setStack(i, ItemStack.EMPTY);
-				soltar(p, s);
-			}
-			soltado = true;
-		}
-		if (soltado) {
-			p.sendMessage(Text.literal("Solo una de cada lata"), true);
-		}
-	}
-
-	private static void soltar(ServerPlayerEntity p, ItemStack s) {
-		ItemEntity e = p.dropItem(s, false, false);
-		if (e != null) {
-			e.setPickupDelay(100);
 		}
 	}
 }
