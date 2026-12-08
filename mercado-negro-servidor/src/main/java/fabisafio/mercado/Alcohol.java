@@ -153,24 +153,23 @@ public final class Alcohol {
 		}
 	}
 
-	/** Solo se puede llevar una lata: lo que sobre cae al suelo y no se puede recoger enseguida. */
+	/** De cada tipo de lata solo se puede llevar una (una de cada sabor sí); lo que sobre cae al suelo y no se puede recoger enseguida. */
 	private static void limitarLatas(ServerPlayerEntity p) {
 		PlayerInventory inv = p.getInventory();
-		int quedan = 1;
+		java.util.Set<String> vistas = new java.util.HashSet<>();
 		boolean soltado = false;
 		for (int i = 0; i < inv.size(); i++) {
 			ItemStack s = inv.getStack(i);
 			if (s.isEmpty() || !(s.getItem() instanceof BebidaItem b) || b.def().tipo() != Catalogo.Tipo.LATA) {
 				continue;
 			}
+			boolean primera = vistas.add(b.def().id());
 			int n = s.getCount();
-			if (quedan > 0) {
-				int deja = Math.min(quedan, n);
-				quedan -= deja;
-				if (n == deja) {
-					continue;
-				}
-				soltar(p, s.split(n - deja));
+			if (primera && n == 1) {
+				continue;
+			}
+			if (primera) {
+				soltar(p, s.split(n - 1));
 			} else {
 				inv.setStack(i, ItemStack.EMPTY);
 				soltar(p, s);
@@ -178,7 +177,7 @@ public final class Alcohol {
 			soltado = true;
 		}
 		if (soltado) {
-			p.sendMessage(Text.literal("Solo una lata"), true);
+			p.sendMessage(Text.literal("Solo una de cada lata"), true);
 		}
 	}
 

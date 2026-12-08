@@ -17,7 +17,7 @@ import net.minecraft.util.UseAction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-/** El papel armado: se mantiene el clic derecho 3 s, pide un yesquero y suelta humo que ven los demás. */
+/** El papel armado: se mantiene el clic derecho 3 s, pide un encendedor y suelta humo que ven los demás. */
 public class ArmadoItem extends Item implements ConDef {
 	private final Catalogo.Def def;
 
