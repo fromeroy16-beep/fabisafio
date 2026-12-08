@@ -3,12 +3,7 @@ package fabisafio.aurorita;
 import java.util.EnumMap;
 import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.ExperienceDroppingBlock;
-import net.minecraft.block.MapColor;
-import net.minecraft.block.TransparentBlock;
-import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -16,7 +11,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.AxeItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -31,35 +25,16 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.intprovider.ConstantIntProvider;
 
 /** Aurorita en la vista: mismos objetos y bloques que el servidor (sin la generación del mineral, que es del servidor). */
 public final class Aurorita {
 	public static final Identifier ARMADURA_ID = id("aurorita");
 
-	// ---------- bloques ----------
-	public static final Block MINERAL = new ExperienceDroppingBlock(ConstantIntProvider.create(0), AbstractBlock.Settings.create()
-		.mapColor(MapColor.STONE_GRAY)
-		.instrument(NoteBlockInstrument.BASEDRUM)
-		.requiresTool()
-		.strength(3.0F, 3.0F)
-		.luminance(s -> 3));
-	public static final Block BLOQUE = new TransparentBlock(AbstractBlock.Settings.create()
-		.mapColor(MapColor.PINK)
-		.requiresTool()
-		.strength(5.0F, 6.0F)
-		.sounds(BlockSoundGroup.AMETHYST_BLOCK)
-		.nonOpaque()
-		.allowsSpawning((s, w, p, t) -> false)
-		.solidBlock((s, w, p) -> false)
-		.suffocates((s, w, p) -> false)
-		.blockVision((s, w, p) -> false));
-
 	// ---------- objetos ----------
-	public static final Item EN_BRUTO = new Item(new Item.Settings());
+	public static final Item FRAGMENTO = new Item(new Item.Settings());
+	public static final Item PARTE = new Item(new Item.Settings());
 	public static final Item GEMA = new Item(new Item.Settings());
 
 	// ---------- herramientas: durabilidad 2200, minado 9.5, encantabilidad 16 ----------
@@ -105,11 +80,8 @@ public final class Aurorita {
 	}
 
 	public static void registrar() {
-		Registry.register(Registries.BLOCK, id("aurorita_ore"), MINERAL);
-		Registry.register(Registries.BLOCK, id("aurorita_block"), BLOQUE);
-		objeto("aurorita_ore", new BlockItem(MINERAL, new Item.Settings()));
-		objeto("aurorita_block", new BlockItem(BLOQUE, new Item.Settings()));
-		objeto("raw_aurorita", EN_BRUTO);
+		objeto("aurorita_fragmento", FRAGMENTO);
+		objeto("aurorita_parte", PARTE);
 		objeto("aurorita", GEMA);
 		objeto("aurorita_sword", ESPADA);
 		objeto("aurorita_pickaxe", PICO);
@@ -131,9 +103,7 @@ public final class Aurorita {
 		GREBAS = objeto("aurorita_leggings", new ArmorItem(ARMADURA, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(42))));
 		BOTAS = objeto("aurorita_boots", new ArmorItem(ARMADURA, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(42))));
 
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> e.addAfter(Items.ANCIENT_DEBRIS, MINERAL));
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(e -> e.addAfter(Items.NETHERITE_BLOCK, BLOQUE));
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.NETHERITE_INGOT, EN_BRUTO, GEMA));
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.NETHERITE_INGOT, FRAGMENTO, PARTE, GEMA));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.addAfter(Items.NETHERITE_HOE, PALA, PICO, HACHA, AZADA));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> {
 			e.addAfter(Items.NETHERITE_SWORD, ESPADA);
