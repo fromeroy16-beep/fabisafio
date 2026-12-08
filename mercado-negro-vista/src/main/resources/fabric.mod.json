@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_mercado_vista",
+  "version": "${version}",
+  "name": "Fabisafio: mercado negro (vista)",
+  "description": "Aspecto del mercado negro de Fabisafio: texturas, modelos y nombres. Sin lógica.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["fabisafio.mercado.vista.MercadoVista"],
+    "client": ["fabisafio.mercado.vista.MercadoVistaCliente"]
+  },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

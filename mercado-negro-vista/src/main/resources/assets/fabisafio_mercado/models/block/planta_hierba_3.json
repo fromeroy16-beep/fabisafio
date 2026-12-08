@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "fabisafio_mercado:block/planta_hierba_3"
+  }
+}

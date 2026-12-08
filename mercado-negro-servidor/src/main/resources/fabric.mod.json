@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_mercado",
+  "version": "${version}",
+  "name": "Fabisafio: mercado negro (servidor)",
+  "description": "Lógica del mercado negro de Fabisafio: latas, bebidas, tragos, hierba y traficante. Solo servidor.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["fabisafio.mercado.Mercado"]
+  },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

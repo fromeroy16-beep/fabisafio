@@ -1,0 +1,16 @@
+Fabisafío
+=========
+
+Este mod está basado en ideas, texturas, fuentes, sonidos y shaders de:
+
+  DEDsafio 4 Ruleta Fan Project (c) 2026 DarkPlayer y colaboradores
+  Sonidos: Eufonia Studios
+
+Obra original publicada bajo licencia Creative Commons
+Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0).
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Se han hecho cambios: nombres, paneles, colores y código reescrito para Fabisafío.
+Este mod se distribuye bajo la misma licencia CC BY-NC-SA 4.0.
+
+Fuente Inter (c) The Inter Project Authors, SIL Open Font License 1.1.

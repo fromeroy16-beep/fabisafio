@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "fabisafio_mercado:hierba",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "fabisafio_mercado:planta_hierba",
+                  "properties": { "age": "7" }
+                }
+              ],
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 3 } }
+              ]
+            },
+            { "type": "minecraft:item", "name": "fabisafio_mercado:hierba" }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "fabisafio_mercado:blocks/planta_hierba"
+}
