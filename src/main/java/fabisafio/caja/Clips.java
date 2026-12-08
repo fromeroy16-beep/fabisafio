@@ -119,7 +119,7 @@ public final class Clips {
 		}
 	}
 
-	private record Linea(int t, String texto) {
+	private record Linea(int t, int orden, String texto) {
 	}
 
 	private Clips() {
@@ -244,10 +244,10 @@ public final class Clips {
 	private static List<String> lineas(Foto f) {
 		List<Linea> l = new ArrayList<>();
 		for (CajaNegra.Ev e : f.antes) {
-			l.add(new Linea(e.t, "(antes) " + describir(f, e)));
+			l.add(new Linea(e.t, 0, "(antes) " + describir(f, e)));
 		}
 		for (CajaNegra.Ev e : f.eventos) {
-			l.add(new Linea(e.t, describir(f, e)));
+			l.add(new Linea(e.t, orden(e.tipo), describir(f, e)));
 		}
 		for (Jugador j : f.jugadores) {
 			int saltos = 0;
@@ -260,11 +260,11 @@ public final class Clips {
 				double d = Math.sqrt(dx * dx + dz * dz);
 				if (d > 40.0) {
 					saltos++;
-					l.add(new Linea(j.t[k], j.nombre + " se movió " + (int) d + " bloques de golpe"));
+					l.add(new Linea(j.t[k], 5, j.nombre + " se movió " + (int) d + " bloques de golpe"));
 				}
 			}
 		}
-		Collections.sort(l, (a, b) -> Integer.compare(a.t(), b.t()));
+		Collections.sort(l, (a, b) -> a.t() != b.t() ? Integer.compare(a.t(), b.t()) : Integer.compare(a.orden(), b.orden()));
 		List<String> r = new ArrayList<>();
 		for (Linea x : l) {
 			if (r.size() >= MAX_LINEAS) {
@@ -273,6 +273,17 @@ public final class Clips {
 			r.add(rel(x.t() - f.disparo) + "  " + x.texto());
 		}
 		return r;
+	}
+
+	/** En un mismo tick, primero la causa (peligro, explosión) y después lo que provocó (daño, muerte). */
+	private static int orden(byte tipo) {
+		return switch (tipo) {
+			case CajaNegra.PELIGRO -> 1;
+			case CajaNegra.EXPLOSION -> 2;
+			case CajaNegra.DANIO -> 6;
+			case CajaNegra.MUERTE -> 7;
+			default -> 4;
+		};
 	}
 
 	private static String rel(int ticks) {
