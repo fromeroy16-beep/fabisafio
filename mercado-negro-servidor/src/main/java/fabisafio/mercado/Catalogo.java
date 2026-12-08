@@ -85,7 +85,7 @@ public final class Catalogo {
 		a("trago_remedio", Tipo.REMEDIO, 0, NIVEL[1], 8, l(), l());
 		// hierba
 		a("hierba", Tipo.HIERBA, 0, NIVEL[1], 16, l(e(StatusEffects.RESISTANCE, 45, 0)), l(e(StatusEffects.HUNGER, 15, 0)));
-		a("armado", Tipo.ARMADO, 0, NIVEL[2], 16, l(e(StatusEffects.RESISTANCE, 120, 0), e(StatusEffects.ABSORPTION, 120, 0)), l(e(StatusEffects.SLOWNESS, 30, 0), e(StatusEffects.HUNGER, 30, 0)));
+		a("armado", Tipo.ARMADO, 0, NIVEL[2], 16, l(e(StatusEffects.RESISTANCE, 120, 0), e(StatusEffects.ABSORPTION, 120, 0)), l(e(StatusEffects.SLOWNESS, 30, 0), e(StatusEffects.HUNGER, 30, 1)));
 	}
 
 	public static Def de(String id) {
