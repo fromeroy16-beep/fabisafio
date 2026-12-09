@@ -405,10 +405,19 @@ public final class Reglas {
 		@Override
 		public boolean test(ServerCommandSource fuente) {
 			ServerPlayerEntity para = ARBOL.get();
-			if (para != null && datos().comandosActivo && fuente.getEntity() == para) {
-				ReglasDatos.Grupo g = grupoDe(para);
-				if (g != null && !nombre.equals("r") && !g.comandos.contains(nombre)) {
-					return false;
+			if (datos().comandosActivo && !nombre.equals("r")) {
+				if (para != null && fuente.getEntity() == para) {
+					// armando el autocompletado: lo que no tiene permitido se esconde, lo permitido se muestra
+					ReglasDatos.Grupo g = grupoDe(para);
+					if (g != null) {
+						return g.comandos.contains(nombre);
+					}
+				} else if (para == null && fuente.getEntity() instanceof ServerPlayerEntity quien) {
+					// al ejecutar: un comando de su lista funciona aunque en vanilla pida ser operador
+					ReglasDatos.Grupo g = grupoDe(quien);
+					if (g != null && g.comandos.contains(nombre)) {
+						return true;
+					}
 				}
 			}
 			return original.test(fuente);
