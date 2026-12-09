@@ -32,7 +32,8 @@ public final class Espiar {
 						return b.buildFuture();
 					})
 					.executes(c -> ir(c.getSource(), StringArgumentType.getString(c, "jugador")))))
-			.then(CommandManager.literal("salir").executes(c -> salir(c.getSource())))));
+			.then(CommandManager.literal("salir").executes(c -> salir(c.getSource())))
+			.then(CommandManager.literal("zonas").executes(c -> zonas(c.getSource())))));
 	}
 
 	private static boolean puede(ServerCommandSource f) {
@@ -55,6 +56,20 @@ public final class Espiar {
 		yo.changeGameMode(GameMode.SPECTATOR);
 		yo.teleport(otro.getServerWorld(), otro.getX(), otro.getY(), otro.getZ(), otro.getYaw(), otro.getPitch());
 		return 1;
+	}
+
+	/** Las zonas donde más se ha matado hace poco: blancos para los meteoritos y los sustos. */
+	private static int zonas(ServerCommandSource f) {
+		java.util.List<fabisafio.granjas.Granjas.Caliente> l = fabisafio.granjas.Granjas.calientes(f.getServer(), 5);
+		if (l.isEmpty()) {
+			f.sendFeedback(() -> Text.literal("Nada"), false);
+			return 0;
+		}
+		for (fabisafio.granjas.Granjas.Caliente c : l) {
+			String dim = c.dim().endsWith("the_nether") ? "Nether" : c.dim().endsWith("the_end") ? "End" : c.dim().endsWith("overworld") ? "Overworld" : c.dim();
+			f.sendFeedback(() -> Text.literal(c.x() + ", " + c.z() + " · " + dim + " · " + c.puntaje()), false);
+		}
+		return l.size();
 	}
 
 	private static int salir(ServerCommandSource f) {

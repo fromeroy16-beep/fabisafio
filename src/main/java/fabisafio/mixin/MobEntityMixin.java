@@ -17,6 +17,9 @@ public abstract class MobEntityMixin {
 	@Inject(method = "initialize", at = @At("TAIL"))
 	private void fabisafio$mobNuevo(ServerWorldAccess w, LocalDifficulty dif, SpawnReason motivo, EntityData datos, CallbackInfoReturnable<EntityData> cir) {
 		MobEntity m = (MobEntity) (Object) this;
+		if (SpawnReason.isAnySpawner(motivo)) {
+			m.addCommandTag(fabisafio.granjas.Granjas.TAG_SPAWNER);
+		}
 		if (MobsNuevos.bloquea(m, motivo)) {
 			m.discard();
 		}

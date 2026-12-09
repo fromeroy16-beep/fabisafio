@@ -65,6 +65,12 @@ public final class Recursos {
 			if (entidad instanceof CowEntity && jugador.getStackInHand(mano).isOf(Items.BUCKET) && sinLeche(world)) {
 				return ActionResult.FAIL;
 			}
+			if (entidad instanceof net.minecraft.entity.passive.MerchantEntity && activoEn(world, "sin-comercio") && !esDeFabisafio(entidad)) {
+				if (!world.isClient()) {
+					jugador.sendMessage(net.minecraft.text.Text.literal("No quiere comerciar"), true);
+				}
+				return ActionResult.FAIL;
+			}
 			return ActionResult.PASS;
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new CambiosS2C(Cambios.activos())));
@@ -72,7 +78,16 @@ public final class Recursos {
 	}
 
 	private static boolean sinLeche(World w) {
-		return w.isClient() ? activosCliente.contains("sin-leche") : Cambios.activo("sin-leche");
+		return activoEn(w, "sin-leche");
+	}
+
+	private static boolean activoEn(World w, String id) {
+		return w.isClient() ? activosCliente.contains(id) : Cambios.activo(id);
+	}
+
+	/** El Aldeano Fabisafío (y cualquier criatura de los mods de Fabisafío) sigue comerciando. */
+	private static boolean esDeFabisafio(Entity e) {
+		return net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).getNamespace().startsWith("fabisafio");
 	}
 
 	static void avisarClientes(MinecraftServer server) {

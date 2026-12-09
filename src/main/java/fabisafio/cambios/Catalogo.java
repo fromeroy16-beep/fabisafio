@@ -57,7 +57,13 @@ public final class Catalogo {
 		new Cambio("mis-ojos", 3, "Mis Ojos!"),
 		new Cambio("corazones-mobs", 3, "Mobs sueltan corazones"),
 		new Cambio("candados-hermandad", 3, "Bloqueos nacen para la hermandad"),
-		new Cambio("candados-cerrados", 3, "Bloqueos nacen solo para el dueño")
+		new Cambio("candados-cerrados", 3, "Bloqueos nacen solo para el dueño"),
+		new Cambio("sin-saqueo", 3, "Sin saqueo"),
+		new Cambio("sin-fortuna", 3, "Sin fortuna"),
+		new Cambio("sin-rematar", 3, "Rematar no da botín"),
+		new Cambio("sin-botin-spawners", 3, "Spawners sin botín"),
+		new Cambio("granjas-saturadas", 3, "Las granjas se agotan"),
+		new Cambio("sin-comercio", 3, "Aldeanos sin comercio")
 	);
 
 	private Catalogo() {

@@ -18,7 +18,41 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Daño y visibilidad para los cambios de dificultad. */
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin {
+public abstract class LivingEntityMixin implements fabisafio.granjas.DanoJugador {
+	@org.spongepowered.asm.mixin.Unique
+	private float fabisafio$vidaAntes;
+	@org.spongepowered.asm.mixin.Unique
+	private float fabisafio$danoJugador;
+
+	@Override
+	public float fabisafio$danoJugador() {
+		return fabisafio$danoJugador;
+	}
+
+	/** Cuánta vida le han quitado jugadores a este mob (para los cambios contra granjas): se mide lo que de verdad bajó. */
+	@Inject(method = "damage", at = @At("HEAD"))
+	private void fabisafio$vidaAntes(DamageSource fuente, float cantidad, CallbackInfoReturnable<Boolean> cir) {
+		fabisafio$vidaAntes = ((LivingEntity) (Object) this).getHealth();
+	}
+
+	@Inject(method = "damage", at = @At("RETURN"))
+	private void fabisafio$contarDano(DamageSource fuente, float cantidad, CallbackInfoReturnable<Boolean> cir) {
+		if (cir.getReturnValueZ() && fuente.getAttacker() instanceof net.minecraft.entity.player.PlayerEntity) {
+			float quitado = fabisafio$vidaAntes - Math.max(0.0F, ((LivingEntity) (Object) this).getHealth());
+			if (quitado > 0.0F) {
+				fabisafio$danoJugador += quitado;
+			}
+		}
+	}
+
+	/** Mobs que no suelten botín por los cambios contra granjas (rematar, spawners, zonas exprimidas). */
+	@Inject(method = "drop", at = @At("HEAD"), cancellable = true)
+	private void fabisafio$granjas(net.minecraft.server.world.ServerWorld mundo, DamageSource fuente, CallbackInfo ci) {
+		if (fabisafio.granjas.Granjas.sinBotin((LivingEntity) (Object) this)) {
+			ci.cancel();
+		}
+	}
+
 	@ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float fabisafio$dano(float dano, @Local(argsOnly = true) DamageSource fuente) {
 		return Efectos.alRecibirDano((LivingEntity) (Object) this, fuente, dano);

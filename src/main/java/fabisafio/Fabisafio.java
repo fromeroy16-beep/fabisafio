@@ -57,6 +57,7 @@ public class Fabisafio implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.GuiaDatosS2C.ID, fabisafio.red.GuiaDatosS2C.CODEC);
 		fabisafio.hermandad.Candados.registrar();
 		fabisafio.hermandad.Hermandades.registrar();
+		fabisafio.granjas.Granjas.registrar();
 		fabisafio.guia.Guia.registrar();
 		fabisafio.reglas.Reglas.registrar();
 		Ojos.cargar();
@@ -212,6 +213,7 @@ public class Fabisafio implements ModInitializer {
 							return b.buildFuture();
 						})
 						.executes(c -> apagarMob(c.getSource(), IdentifierArgumentType.getIdentifier(c, "id").toString())))))
+			.then(fabisafio.granjas.Granjas.comando())
 			.then(CommandManager.literal("mision")
 				.then(CommandManager.literal("quitar")
 					.executes(c -> quitarMision(c.getSource(), "todas"))

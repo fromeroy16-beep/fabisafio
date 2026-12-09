@@ -102,6 +102,12 @@ public final class TextosAviso {
 		cambio("corazones-mobs", "Ahora los mobs tienen probabilidad de soltar corazones al morir.");
 		cambio("candados-hermandad", "Desde ahora, tus mesas de crafteo, hornos y cofres nuevos solo los puede usar tu hermandad. Cámbialo agachado con la mano vacía.");
 		cambio("candados-cerrados", "Desde ahora, tus mesas de crafteo, hornos y cofres nuevos solo los puedes usar tú. Cámbialo agachado con la mano vacía.");
+		cambio("sin-saqueo", "Peñis maldijo el Saqueo: ya no aumenta lo que sueltan los mobs.");
+		cambio("sin-fortuna", "Peñis maldijo la Fortuna: ya no aumenta lo que sueltan los bloques.");
+		cambio("sin-rematar", "Los mobs solo sueltan botín si les quitas gran parte de su vida tú mismo. Rematarlos ya no sirve.");
+		cambio("sin-botin-spawners", "Los mobs que salen de un Spawner ya no sueltan botín ni experiencia.");
+		cambio("granjas-saturadas", "Peñis vigila los lugares donde se mata demasiado: mientras más mobs mueran en la misma zona, menos botín dan. Y los Momentos Peñis irán a buscarte ahí.");
+		cambio("sin-comercio", "Los aldeanos dejaron de comerciar con los jugadores.");
 	}
 
 	private static void cambio(String id, String texto) {

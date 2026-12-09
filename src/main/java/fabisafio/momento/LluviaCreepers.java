@@ -93,7 +93,8 @@ final class LluviaCreepers {
 		if (tick < en) {
 			return false;
 		}
-		proximo.put(p.getUuid(), tick + entre(p, CADA_MIN, CADA_MAX));
+		// en una zona exprimida (cambio "granjas-saturadas") caen más seguido
+		proximo.put(p.getUuid(), tick + Math.max(20L, (long) (entre(p, CADA_MIN, CADA_MAX) * fabisafio.granjas.Granjas.factorCaza(p))));
 		return true;
 	}
 
