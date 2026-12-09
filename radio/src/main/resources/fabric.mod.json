@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_radio",
+  "version": "${version}",
+  "name": "Fabisafio: radio",
+  "description": "Una radio al hombro que se deja en el suelo y toca una direccion de internet (MP3 u OGG), con sonido que depende de la distancia.",
+  "authors": [
+    "Fabisafio"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "fabisafio.radio.Radio"
+    ],
+    "client": [
+      "fabisafio.radio.cliente.RadioCliente"
+    ]
+  },
+  "mixins": [
+    "fabisafio_radio.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

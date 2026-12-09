@@ -1,0 +1,8 @@
+Fabisafío: radio
+================
+
+Decodificador de MP3: JLayer 1.0.1 (c) JavaZOOM, licencia LGPL.
+http://www.javazoom.net/javalayer/javalayer.html
+Va incluido como biblioteca aparte dentro del jar (jar-in-jar), se puede reemplazar.
+
+El decodificador de OGG es el que trae el propio Minecraft.

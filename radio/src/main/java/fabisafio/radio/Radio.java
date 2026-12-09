@@ -1,0 +1,108 @@
+package fabisafio.radio;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import java.net.URI;
+import java.util.function.Consumer;
+
+/** Radio de Fabisafío: un parlante 3D que se lleva al hombro, se deja en el suelo y toca una dirección de internet. */
+public class Radio implements ModInitializer {
+	public static final String ID_MOD = "fabisafio_radio";
+	public static final Identifier ID = Identifier.of(ID_MOD, "radio");
+	/** Largo máximo de la dirección. */
+	public static final int MAX_URL = 512;
+
+	public static final RadioBloque BLOQUE = new RadioBloque(AbstractBlock.Settings.create()
+		.mapColor(MapColor.GRAY).strength(0.8f).sounds(BlockSoundGroup.METAL).nonOpaque());
+	public static final Item ITEM = new BlockItem(BLOQUE, new Item.Settings().maxCount(1));
+	public static BlockEntityType<RadioBE> BE;
+
+	/** Lo pone el cliente: abre la pantalla de la dirección. En el servidor queda vacío. */
+	public static Consumer<BlockPos> abrirPantalla;
+	/** Lo pone el cliente: cada tick le avisa que esta radio existe y qué dirección tiene. */
+	public static Consumer<RadioBE> latido = be -> {
+	};
+
+	@Override
+	public void onInitialize() {
+		Registry.register(Registries.BLOCK, ID, BLOQUE);
+		Registry.register(Registries.ITEM, ID, ITEM);
+		BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID, BlockEntityType.Builder.create(RadioBE::new, BLOQUE).build(null));
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.add(ITEM));
+
+		PayloadTypeRegistry.playC2S().register(UrlC2S.ID, UrlC2S.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(UrlC2S.ID, (m, ctx) -> poner(ctx.player(), m));
+
+		// Agachado + clic derecho sobre la radio: abre la pantalla (aunque lleves algo en la mano)
+		UseBlockCallback.EVENT.register((jugador, mundo, mano, golpe) -> {
+			if (mano != Hand.MAIN_HAND || !jugador.isSneaking() || jugador.isSpectator()) {
+				return ActionResult.PASS;
+			}
+			BlockPos pos = golpe.getBlockPos();
+			if (!mundo.getBlockState(pos).isOf(BLOQUE)) {
+				return ActionResult.PASS;
+			}
+			if (mundo.isClient && abrirPantalla != null) {
+				abrirPantalla.accept(pos);
+			}
+			return ActionResult.SUCCESS;
+		});
+	}
+
+	/** El servidor revisa todo: alcance, que sea una radio y que la dirección sea http(s) razonable. */
+	private static void poner(ServerPlayerEntity jugador, UrlC2S m) {
+		BlockPos pos = m.pos();
+		if (jugador.squaredDistanceTo(Vec3d.ofCenter(pos)) > 64 || !jugador.getServerWorld().isChunkLoaded(pos)) {
+			return;
+		}
+		if (!(jugador.getServerWorld().getBlockEntity(pos) instanceof RadioBE be)) {
+			return;
+		}
+		String url = limpiar(m.url());
+		if (url != null) {
+			be.ponerUrl(url);
+		}
+	}
+
+	/** Devuelve la dirección ya limpia, "" si es para apagar, o null si no sirve. */
+	static String limpiar(String cruda) {
+		String u = cruda == null ? "" : cruda.strip();
+		if (u.isEmpty()) {
+			return "";
+		}
+		if (u.length() > MAX_URL || u.chars().anyMatch(c -> c < 33 || c == 127)) {
+			return null;
+		}
+		String bajo = u.toLowerCase(java.util.Locale.ROOT);
+		if (!bajo.startsWith("http://") && !bajo.startsWith("https://")) {
+			return null;
+		}
+		try {
+			URI uri = URI.create(u);
+			if (uri.getHost() == null) {
+				return null;
+			}
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+		return u;
+	}
+}
