@@ -103,7 +103,7 @@ public final class Sonido {
 			if (em.fallo()) {
 				if (!em.url.equals(avisadas.get(e.getKey()))) {
 					avisadas.put(e.getKey(), em.url);
-					mc.inGameHud.setOverlayMessage(Text.literal("Radio: no se pudo reproducir"), false);
+					mc.inGameHud.setOverlayMessage(Text.literal(em.motivo()), false);
 				}
 				continue;
 			}

@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Con la radio en la mano, ese brazo se levanta y la apoya en el hombro. */
 @Mixin(BipedEntityModel.class)
 public abstract class BipedEntityModelMixin {
-	/** Brazo casi vertical, un poco hacia adelante (en radianes). Ajustable. */
-	private static final float CABECEO = -2.6f;
-	private static final float GIRO = -0.12f;
-	private static final float ALABEO = 0.08f;
+	/** Brazo casi vertical, un poco hacia adelante y abierto (en radianes), medido en el boceto 3D. */
+	private static final float CABECEO = -2.5f;
+	private static final float GIRO = 0f;
+	private static final float ALABEO = 0.12f;
 
 	@Inject(method = "setAngles(Lnet/minecraft/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
 	private void fabisafio$radioAlHombro(LivingEntity e, float f, float g, float h, float i, float j, CallbackInfo ci) {

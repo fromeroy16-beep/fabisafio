@@ -110,10 +110,11 @@ item = {"parent": "fabisafio_radio:block/radio", "display": {
     "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
     "fixed": {"rotation": [0, 180, 0], "translation": [0, -3, 0], "scale": [0.9, 0.9, 0.9]},
     "head": {"rotation": [0, 180, 0], "translation": [0, 6, 0], "scale": [0.9, 0.9, 0.9]},
-    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
-    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
-    "firstperson_righthand": {"rotation": [0, -25, 0], "translation": [0, 0, 0], "scale": [0.55, 0.55, 0.55]},
-    "firstperson_lefthand": {"rotation": [0, 25, 0], "translation": [0, 0, 0], "scale": [0.55, 0.55, 0.55]},
+    # medidos en el boceto 3D: con el brazo levantado (cabeceo -2.5, alabeo 0.12) la radio queda derecha sobre el hombro y la mano encima del asa
+    "thirdperson_righthand": {"rotation": [-53.2, 6.9, 0], "translation": [1.54, -3.63, 1.8], "scale": [0.5, 0.5, 0.5]},
+    "thirdperson_lefthand": {"rotation": [-53.2, -6.9, 0], "translation": [-1.54, -3.63, 1.8], "scale": [0.5, 0.5, 0.5]},
+    "firstperson_righthand": {"rotation": [0, -25, 0], "translation": [0, 1, 0], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_lefthand": {"rotation": [0, 25, 0], "translation": [0, 1, 0], "scale": [0.55, 0.55, 0.55]},
 }}
 json.dump(item, open(os.path.join(RAIZ, "models", "item", "radio.json"), "w"), indent=1)
 

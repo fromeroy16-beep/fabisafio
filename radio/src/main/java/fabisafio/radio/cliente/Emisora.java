@@ -33,6 +33,7 @@ final class Emisora {
 	private final ArrayBlockingQueue<Trozo> cola = new ArrayBlockingQueue<>(6);
 	private volatile boolean cancelado;
 	private volatile boolean fallo;
+	private volatile String motivo = "Radio: no se pudo reproducir";
 	private volatile Http.Abierto conexion;
 	private final Thread hilo;
 
@@ -53,6 +54,11 @@ final class Emisora {
 
 	boolean fallo() {
 		return fallo;
+	}
+
+	/** Lo que se le muestra al jugador cuando la radio no pudo sonar. */
+	String motivo() {
+		return motivo;
 	}
 
 	// ---------- hilo de descarga ----------
@@ -78,6 +84,12 @@ final class Emisora {
 					return;
 				}
 				LOG.warn("Radio {}: {}", url, e.toString());
+				String m = String.valueOf(e.getMessage());
+				if (m.startsWith("AAC") || m.startsWith("no reconozco")) {
+					motivo = "Radio: formato no soportado, usa MP3 u OGG";
+				} else if (m.startsWith("HTTP ")) {
+					motivo = "Radio: el servidor respondió " + m;
+				}
 			}
 			if (cancelado) {
 				return;
