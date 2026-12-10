@@ -24,9 +24,9 @@ public final class Sonido {
 	}
 
 	/** Hasta dónde se oye, en bloques. */
-	static final double RANGO = 24;
+	static final double RANGO = 100;
 	/** Una radio que ya suena sigue un poco más allá del rango antes de cortarse. */
-	static final double SALIDA = 30;
+	static final double SALIDA = 106;
 	/** Cuántas pueden sonar a la vez (cada una baja su propia transmisión). */
 	static final int MAX = 3;
 	/** A qué altura del jugador suena la radio que lleva al hombro. */
@@ -208,16 +208,21 @@ public final class Sonido {
 		vistas.clear();
 	}
 
-	/** Volumen según la distancia: pleno de cerca, cae suave hasta cero en el rango. */
+	/** Volumen según la distancia: pleno de cerca, y de lejos todavía se oye hasta el borde del alcance. */
 	static float ganancia(double d, double alcance) {
-		if (d <= 2) {
+		if (d <= 4) {
 			return 1f;
 		}
 		if (d >= alcance) {
 			return 0f;
 		}
-		double f = 1 - (d - 2) / (alcance - 2);
-		return (float) (f * f);
+		// de lejos ya se oye bastante (30%): al entrar en el alcance sube suave en 10 bloques, y de ahí en adelante crece hasta el máximo
+		double borde = Math.max(5, alcance - 10);
+		if (d >= borde) {
+			return (float) (0.3 * (alcance - d) / (alcance - borde));
+		}
+		double t = (d - 4) / (borde - 4);
+		return (float) (0.3 + 0.7 * (1 - t) * (1 - t));
 	}
 
 	public static void cerrarTodo() {
