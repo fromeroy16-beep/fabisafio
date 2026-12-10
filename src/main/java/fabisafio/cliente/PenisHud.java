@@ -1,6 +1,6 @@
 package fabisafio.cliente;
 
-import fabisafio.red.PenisS2C;
+import fabisafio.red.PenisFinalS2C;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 
@@ -13,7 +13,7 @@ public final class PenisHud {
 	private PenisHud() {
 	}
 
-	public static void recibir(PenisS2C m) {
+	public static void recibir(PenisFinalS2C m) {
 		if (m.tipo() == 0) {
 			acu = m.valor();
 			ultimo = System.currentTimeMillis();

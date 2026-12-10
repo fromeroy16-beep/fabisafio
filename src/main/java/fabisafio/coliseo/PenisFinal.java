@@ -1,7 +1,7 @@
 package fabisafio.coliseo;
 
 import fabisafio.mobs.MobsNuevos;
-import fabisafio.red.PenisS2C;
+import fabisafio.red.PenisFinalS2C;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -298,7 +298,7 @@ public final class PenisFinal {
 			cuerpo.clear();
 			quitarRueda();
 			for (ServerPlayerEntity p : new ArrayList<>(barra.getPlayers())) {
-				ServerPlayNetworking.send(p, new PenisS2C(0, -1.0F));
+				ServerPlayNetworking.send(p, new PenisFinalS2C(0, -1.0F));
 			}
 			barra.clearPlayers();
 		}
@@ -333,10 +333,10 @@ public final class PenisFinal {
 					boolean cerca = p.squaredDistanceTo(c) <= 90.0 * 90.0;
 					if (cerca) {
 						barra.addPlayer(p);
-						ServerPlayNetworking.send(p, new PenisS2C(0, acu / 100.0F));
+						ServerPlayNetworking.send(p, new PenisFinalS2C(0, acu / 100.0F));
 					} else if (barra.getPlayers().contains(p)) {
 						barra.removePlayer(p);
-						ServerPlayNetworking.send(p, new PenisS2C(0, -1.0F));
+						ServerPlayNetworking.send(p, new PenisFinalS2C(0, -1.0F));
 					}
 				}
 				barra.setPercent(MathHelper.clamp(e.getHealth() / e.getMaxHealth(), 0.0F, 1.0F));
@@ -551,7 +551,7 @@ public final class PenisFinal {
 				case 2 -> eventos.add(new Evento(2, 24));
 				case 3 -> {
 					for (ServerPlayerEntity p : Util.jugadores(w, e.getPos(), 90.0)) {
-						ServerPlayNetworking.send(p, new PenisS2C(1, 700.0F));
+						ServerPlayNetworking.send(p, new PenisFinalS2C(1, 700.0F));
 					}
 				}
 				default -> horda();
