@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_limusina",
+  "version": "${version}",
+  "name": "Fabisafio: limusina voladora",
+  "description": "Una limusina blanca para 8 personas que rueda y vuela: W avanza hacia donde apuntas, Espacio sube, Ctrl baja.",
+  "authors": [
+    "Fabisafio"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "fabisafio.limusina.Limusina"
+    ],
+    "client": [
+      "fabisafio.limusina.cliente.LimusinaCliente"
+    ]
+  },
+  "mixins": [
+    "fabisafio_limusina.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
