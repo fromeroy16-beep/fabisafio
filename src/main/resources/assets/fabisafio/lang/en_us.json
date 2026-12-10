@@ -105,5 +105,9 @@
   "item.fabisafio.silvestrita_chestplate": "Silvestrite Chestplate",
   "item.fabisafio.silvestrita_leggings": "Silvestrite Leggings",
   "item.fabisafio.silvestrita_boots": "Silvestrite Boots",
-  "key.fabisafio.guia": "Guide"
+  "key.fabisafio.guia": "Guide",
+  "item.fabisafio.palo_brute": "Gladiator Brute Stick",
+  "item.fabisafio.palo_golem": "Magma Golem Stick",
+  "item.fabisafio.palo_rey": "Wither King Stick",
+  "item.fabisafio.palo_purga": "Coliseum Purge Stick"
 }

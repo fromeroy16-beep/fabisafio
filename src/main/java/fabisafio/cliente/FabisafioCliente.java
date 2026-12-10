@@ -95,6 +95,7 @@ public class FabisafioCliente implements ClientModInitializer {
 				RuletaSimple.empezar(p);
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.SacudidaS2C.ID, (m, ctx) -> fabisafio.cliente.Sacudida.golpe(m.grados()));
 		ClientPlayNetworking.registerGlobalReceiver(AvisoS2C.ID, (p, ctx) -> {
 			switch (p.tipo()) {
 				case 0 -> {

@@ -348,6 +348,22 @@
     {
       "id": "fabisafio:tragamonedas_negra",
       "required": false
+    },
+    {
+      "id": "fabisafio:palo_brute",
+      "required": false
+    },
+    {
+      "id": "fabisafio:palo_golem",
+      "required": false
+    },
+    {
+      "id": "fabisafio:palo_rey",
+      "required": false
+    },
+    {
+      "id": "fabisafio:palo_purga",
+      "required": false
     }
   ]
 }

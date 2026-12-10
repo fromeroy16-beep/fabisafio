@@ -105,5 +105,9 @@
   "item.fabisafio.silvestrita_chestplate": "Peto de silvestrita",
   "item.fabisafio.silvestrita_leggings": "Grebas de silvestrita",
   "item.fabisafio.silvestrita_boots": "Botas de silvestrita",
-  "key.fabisafio.guia": "Guía"
+  "key.fabisafio.guia": "Guía",
+  "item.fabisafio.palo_brute": "Palo del Brute gladiador",
+  "item.fabisafio.palo_golem": "Palo del Gólem de magma",
+  "item.fabisafio.palo_rey": "Palo del Rey Wither",
+  "item.fabisafio.palo_purga": "Palo de borrado del coliseo"
 }
