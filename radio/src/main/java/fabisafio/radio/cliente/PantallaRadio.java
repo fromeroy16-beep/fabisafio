@@ -4,44 +4,71 @@ import fabisafio.radio.Radio;
 import fabisafio.radio.RadioBE;
 import fabisafio.radio.UrlC2S;
 import fabisafio.radio.UrlManoC2S;
+import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
-import java.util.function.Consumer;
 
-/** Dónde se escribe la dirección de la radio: un campo y dos botones. */
+/** Dónde se escribe la dirección de la radio y se ajusta su volumen: un campo, un deslizador y dos botones. */
 public class PantallaRadio extends Screen {
 	private final String inicial;
-	private final Consumer<String> alEnviar;
+	private final int volumenInicial;
+	private final BiConsumer<String, Integer> alEnviar;
 	private TextFieldWidget campo;
+	private Deslizador volumen;
 
-	/** inicial: lo que ya tenía escrito; alEnviar: qué hacer con la dirección ("" es apagar). */
-	public PantallaRadio(String inicial, Consumer<String> alEnviar) {
+	/** inicial y volumenInicial: lo que ya tenía; alEnviar: qué hacer con la dirección ("" es apagar) y el volumen (0 a 200). */
+	public PantallaRadio(String inicial, int volumenInicial, BiConsumer<String, Integer> alEnviar) {
 		super(Text.literal("Radio"));
 		this.inicial = inicial;
+		this.volumenInicial = volumenInicial;
 		this.alEnviar = alEnviar;
+	}
+
+	/** El deslizador del volumen: de 0 a 200 por ciento, de diez en diez. */
+	private static final class Deslizador extends SliderWidget {
+		Deslizador(int x, int y, int ancho, int porcentaje) {
+			super(x, y, ancho, 20, Text.empty(), porcentaje / (double) Radio.VOL_MAX);
+			updateMessage();
+		}
+
+		int porcentaje() {
+			return (int) Math.round(value * Radio.VOL_MAX / 10.0) * 10;
+		}
+
+		@Override
+		protected void updateMessage() {
+			setMessage(Text.literal("Volumen: " + porcentaje() + "%"));
+		}
+
+		@Override
+		protected void applyValue() {
+		}
 	}
 
 	@Override
 	protected void init() {
 		int ancho = Math.min(320, width - 20);
 		int x = (width - ancho) / 2;
-		int y = height / 2 - 20;
+		int y = height / 2 - 33;
 		campo = new TextFieldWidget(textRenderer, x, y, ancho, 20, Text.literal("URL"));
 		campo.setMaxLength(Radio.MAX_URL);
 		campo.setPlaceholder(Text.literal("https://..."));
 		campo.setText(inicial);
 		addDrawableChild(campo);
+		volumen = new Deslizador(x, y + 26, ancho, volumenInicial);
+		addDrawableChild(volumen);
 		addDrawableChild(ButtonWidget.builder(Text.literal("Reproducir"), b -> enviar(campo.getText()))
-			.dimensions(x, y + 26, ancho / 2 - 2, 20).build());
+			.dimensions(x, y + 52, ancho / 2 - 2, 20).build());
 		addDrawableChild(ButtonWidget.builder(Text.literal("Apagar"), b -> enviar(""))
-			.dimensions(x + ancho / 2 + 2, y + 26, ancho / 2 - 2, 20).build());
+			.dimensions(x + ancho / 2 + 2, y + 52, ancho / 2 - 2, 20).build());
 		setInitialFocus(campo);
 	}
 
@@ -56,7 +83,7 @@ public class PantallaRadio extends Screen {
 		if (!limpia.isEmpty()) {
 			Sonido.avisarEstado();
 		}
-		alEnviar.accept(limpia);
+		alEnviar.accept(limpia, volumen.porcentaje());
 		close();
 	}
 
@@ -77,16 +104,21 @@ public class PantallaRadio extends Screen {
 	@Override
 	public void render(DrawContext g, int mx, int my, float delta) {
 		super.render(g, mx, my, delta);
-		g.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 38, 0xFFFFFF);
+		g.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 51, 0xFFFFFF);
 	}
 
 	/** La radio puesta en el suelo. */
 	public static void abrir(BlockPos pos) {
 		MinecraftClient mc = MinecraftClient.getInstance();
-		String actual = mc.world != null && mc.world.getBlockEntity(pos) instanceof RadioBE be ? be.getUrl() : "";
-		mc.setScreen(new PantallaRadio(actual, url -> {
+		String actual = "";
+		int vol = 100;
+		if (mc.world != null && mc.world.getBlockEntity(pos) instanceof RadioBE be) {
+			actual = be.getUrl();
+			vol = be.getVolumen();
+		}
+		mc.setScreen(new PantallaRadio(actual, vol, (url, v) -> {
 			if (ClientPlayNetworking.canSend(UrlC2S.ID)) {
-				ClientPlayNetworking.send(new UrlC2S(pos, url));
+				ClientPlayNetworking.send(new UrlC2S(pos, url, v));
 			} else {
 				mc.inGameHud.setOverlayMessage(Text.literal("Radio: este servidor no tiene el mod de la radio"), false);
 			}
@@ -100,9 +132,10 @@ public class PantallaRadio extends Screen {
 			return;
 		}
 		String actual = mc.player.getStackInHand(mano).getOrDefault(Radio.URL_ITEM, "");
-		mc.setScreen(new PantallaRadio(actual, url -> {
+		int vol = mc.player.getStackInHand(mano).getOrDefault(Radio.VOLUMEN_ITEM, 100);
+		mc.setScreen(new PantallaRadio(actual, vol, (url, v) -> {
 			if (ClientPlayNetworking.canSend(UrlManoC2S.ID)) {
-				ClientPlayNetworking.send(new UrlManoC2S(mano == Hand.MAIN_HAND, url));
+				ClientPlayNetworking.send(new UrlManoC2S(mano == Hand.MAIN_HAND, url, v));
 			} else {
 				mc.inGameHud.setOverlayMessage(Text.literal("Radio: este servidor no tiene el mod de la radio"), false);
 			}

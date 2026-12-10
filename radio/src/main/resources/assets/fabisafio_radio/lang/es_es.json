@@ -1,3 +1,4 @@
 {
- "block.fabisafio_radio.radio": "Radio"
+  "block.fabisafio_radio.radio": "Radio",
+  "key.fabisafio_radio.abrir": "Radio en la mano: dirección y volumen"
 }

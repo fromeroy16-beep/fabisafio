@@ -258,6 +258,8 @@ final class Emisora {
 		AL10.alSourcei(fuente, AL10.AL_LOOPING, AL10.AL_FALSE);
 		// la distancia la calculo yo (curva suave hasta el rango); OpenAL solo se encarga del lado de donde viene
 		AL10.alSourcef(fuente, AL10.AL_ROLLOFF_FACTOR, 0f);
+		// el volumen de la radio puede pasar de 100%: que el motor deje subir la ganancia
+		AL10.alSourcef(fuente, AL10.AL_MAX_GAIN, 2f);
 		return true;
 	}
 

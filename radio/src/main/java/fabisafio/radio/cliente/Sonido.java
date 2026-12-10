@@ -33,7 +33,16 @@ public final class Sonido {
 	private static final double ALTURA_HOMBRO = 1.4;
 
 	/** Una radio sonando o por sonar: de dónde, qué dirección y en qué punto del mundo. */
-	private record Origen(Object clave, String url, Vec3d pos) {
+	private record Origen(Object clave, String url, Vec3d pos, int volumen) {
+		/** Hasta dónde se oye: con 100% el alcance normal, con más llega más lejos y con menos, menos. */
+		double alcance() {
+			return RANGO * volumen / 100.0;
+		}
+
+		/** Cuánto sube o baja el sonido de cerca (pasa de 100% hasta 150%). */
+		float amplitud() {
+			return Math.min(volumen / 100f, 1.5f);
+		}
 	}
 
 	private static final Map<Object, Emisora> activas = new HashMap<>();
@@ -72,6 +81,15 @@ public final class Sonido {
 		return null;
 	}
 
+	private static int volumenEnMano(PlayerEntity p) {
+		for (ItemStack s : new ItemStack[] {p.getMainHandStack(), p.getOffHandStack()}) {
+			if (s.isOf(Radio.ITEM) && !s.getOrDefault(Radio.URL_ITEM, "").isEmpty()) {
+				return s.getOrDefault(Radio.VOLUMEN_ITEM, 100);
+			}
+		}
+		return 100;
+	}
+
 	public static void tick(MinecraftClient mc) {
 		if (mc.world == null || mc.player == null) {
 			cerrarTodo();
@@ -95,13 +113,13 @@ public final class Sonido {
 		for (Map.Entry<BlockPos, RadioBE> e : vistas.entrySet()) {
 			String u = e.getValue().getUrl();
 			if (!u.isEmpty()) {
-				origenes.put(e.getKey(), new Origen(e.getKey(), u, Vec3d.ofCenter(e.getKey())));
+				origenes.put(e.getKey(), new Origen(e.getKey(), u, Vec3d.ofCenter(e.getKey()), e.getValue().getVolumen()));
 			}
 		}
 		for (PlayerEntity p : mc.world.getPlayers()) {
 			String u = urlEnMano(p);
 			if (u != null) {
-				origenes.put(p.getUuid(), new Origen(p.getUuid(), u, p.getPos().add(0, ALTURA_HOMBRO, 0)));
+				origenes.put(p.getUuid(), new Origen(p.getUuid(), u, p.getPos().add(0, ALTURA_HOMBRO, 0), volumenEnMano(p)));
 			}
 		}
 
@@ -119,7 +137,7 @@ public final class Sonido {
 			Origen o = origenes.get(e.getKey());
 			em.ausente = o == null ? em.ausente + 1 : 0;
 			boolean sigue = o != null && o.url().equals(em.url)
-				&& o.pos().squaredDistanceTo(cam) <= SALIDA * SALIDA
+				&& o.pos().squaredDistanceTo(cam) <= (o.alcance() + SALIDA - RANGO) * (o.alcance() + SALIDA - RANGO)
 				&& volumen > 0f;
 			if (!sigue && (o != null || em.ausente >= 3)) {
 				em.cerrar();
@@ -132,7 +150,7 @@ public final class Sonido {
 		if (volumen > 0f) {
 			List<Origen> candidatas = new ArrayList<>();
 			for (Origen o : origenes.values()) {
-				if (o.pos().squaredDistanceTo(cam) <= RANGO * RANGO) {
+				if (o.volumen() > 0 && o.pos().squaredDistanceTo(cam) <= o.alcance() * o.alcance()) {
 					candidatas.add(o);
 				}
 			}
@@ -171,7 +189,9 @@ public final class Sonido {
 			}
 			Vec3d c = em.ubicacion;
 			double d = Math.sqrt(c.squaredDistanceTo(cam));
-			em.tick(ganancia(d) * volumen, c.x, c.y, c.z, false);
+			double alcance = o != null ? o.alcance() : RANGO;
+			float amplitud = o != null ? o.amplitud() : 1f;
+			em.tick(ganancia(d, alcance) * amplitud * volumen, c.x, c.y, c.z, false);
 			if (avisando) {
 				int fase = em.sono ? 2 : 1;
 				if (etapa.getOrDefault(e.getKey(), 0) < fase) {
@@ -189,14 +209,14 @@ public final class Sonido {
 	}
 
 	/** Volumen según la distancia: pleno de cerca, cae suave hasta cero en el rango. */
-	static float ganancia(double d) {
+	static float ganancia(double d, double alcance) {
 		if (d <= 2) {
 			return 1f;
 		}
-		if (d >= RANGO) {
+		if (d >= alcance) {
 			return 0f;
 		}
-		double f = 1 - (d - 2) / (RANGO - 2);
+		double f = 1 - (d - 2) / (alcance - 2);
 		return (float) (f * f);
 	}
 

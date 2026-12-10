@@ -39,6 +39,9 @@ public class Radio implements ModInitializer {
 	public static final Item ITEM = new RadioItem(BLOQUE, new Item.Settings().maxCount(1));
 	/** La dirección que lleva el objeto en la mano (y que pasa al bloque al ponerlo, y de vuelta al recogerlo). */
 	public static ComponentType<String> URL_ITEM;
+	/** El volumen de la radio en la mano, en porcentaje (si falta, 100). */
+	public static ComponentType<Integer> VOLUMEN_ITEM;
+	public static final int VOL_MAX = 200;
 	public static BlockEntityType<RadioBE> BE;
 
 	/** Lo pone el cliente: abre la pantalla de la dirección. En el servidor queda vacío. */
@@ -53,6 +56,8 @@ public class Radio implements ModInitializer {
 	public void onInitialize() {
 		URL_ITEM = Registry.register(Registries.DATA_COMPONENT_TYPE, ID, ComponentType.<String>builder()
 			.codec(Codec.STRING).packetCodec(PacketCodecs.string(MAX_URL)).build());
+		VOLUMEN_ITEM = Registry.register(Registries.DATA_COMPONENT_TYPE, Identifier.of(ID_MOD, "volumen"),
+			ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build());
 		Registry.register(Registries.BLOCK, ID, BLOQUE);
 		Registry.register(Registries.ITEM, ID, ITEM);
 		BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID, BlockEntityType.Builder.create(RadioBE::new, BLOQUE).build(null));
@@ -90,7 +95,7 @@ public class Radio implements ModInitializer {
 		}
 		String url = limpiar(m.url());
 		if (url != null) {
-			be.ponerUrl(url);
+			be.ponerAjustes(url, limpiarVolumen(m.volumen()));
 		}
 	}
 
@@ -109,6 +114,17 @@ public class Radio implements ModInitializer {
 		} else {
 			s.set(URL_ITEM, url);
 		}
+		int vol = limpiarVolumen(m.volumen());
+		if (vol == 100) {
+			s.remove(VOLUMEN_ITEM);
+		} else {
+			s.set(VOLUMEN_ITEM, vol);
+		}
+	}
+
+	/** El volumen pedido, dentro de 0 a 200. */
+	static int limpiarVolumen(int v) {
+		return Math.max(0, Math.min(VOL_MAX, v));
 	}
 
 	/** Devuelve la dirección ya limpia, "" si es para apagar, o null si no sirve. */
