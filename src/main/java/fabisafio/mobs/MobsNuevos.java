@@ -38,6 +38,14 @@ public final class MobsNuevos extends PersistentState {
 		SpawnReason.TRIGGERED);
 	/** Puesto a mano (huevo, /summon, dispensador...): se queda aunque su aparición esté apagada. */
 	public static final String TAG_MANUAL = "fabisafio_puesto";
+	/** Nombre de la pestaña y los mobs que ya existen en los mods de creepers y criaturas. */
+	private static final String[][] INTEGRADOS = {
+		{"Creepers", "fabisafio_creepers:nuclear_creeper", "fabisafio_creepers:root_creeper", "fabisafio_creepers:pastel_creeper",
+			"fabisafio_creepers:matrioska_creeper", "fabisafio_creepers:resorte_creeper", "fabisafio_creepers:dron_creeper",
+			"fabisafio_creepers:telarana_creeper", "fabisafio_creepers:racimo_creeper", "fabisafio_creepers:metal_creeper"},
+		{"Criaturas", "fabisafio_criaturas:saltarina", "fabisafio_criaturas:escorpion", "fabisafio_criaturas:escarabajo",
+			"fabisafio_criaturas:ciempies", "fabisafio_criaturas:medusa", "fabisafio_criaturas:fantasma", "fabisafio_criaturas:lanzahuesos",
+			"fabisafio_criaturas:flashbang", "fabisafio_criaturas:encadenado"}};
 	private static List<Grupo> grupos;
 	private static Set<String> todos;
 	private static volatile Set<String> encendidos = Set.of();
@@ -84,6 +92,31 @@ public final class MobsNuevos extends PersistentState {
 					}
 				} catch (Exception ignorado) {
 					// metadata rara: se ignora ese mod
+				}
+			}
+			// los mobs de los mods de creepers y criaturas siempre salen en la ruleta amarilla, aunque el jar del servidor no los declare
+			for (String[] integrado : INTEGRADOS) {
+				List<String> faltan = new ArrayList<>();
+				for (int k = 1; k < integrado.length; k++) {
+					if (t.add(integrado[k])) {
+						faltan.add(integrado[k]);
+					}
+				}
+				if (faltan.isEmpty()) {
+					continue;
+				}
+				boolean unido = false;
+				for (int k = 0; k < g.size(); k++) {
+					if (g.get(k).nombre().equals(integrado[0])) {
+						List<String> juntos = new ArrayList<>(g.get(k).ids());
+						juntos.addAll(faltan);
+						g.set(k, new Grupo(integrado[0], List.copyOf(juntos)));
+						unido = true;
+						break;
+					}
+				}
+				if (!unido) {
+					g.add(new Grupo(integrado[0], List.copyOf(faltan)));
 				}
 			}
 			g.sort((a, b) -> a.nombre().compareToIgnoreCase(b.nombre()));
