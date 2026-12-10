@@ -112,7 +112,7 @@ public class Radio implements ModInitializer {
 	}
 
 	/** Devuelve la dirección ya limpia, "" si es para apagar, o null si no sirve. */
-	static String limpiar(String cruda) {
+	public static String limpiar(String cruda) {
 		String u = cruda == null ? "" : cruda.strip();
 		if (u.isEmpty()) {
 			return "";

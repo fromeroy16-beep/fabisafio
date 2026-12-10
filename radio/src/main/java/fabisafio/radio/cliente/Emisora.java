@@ -32,6 +32,8 @@ final class Emisora {
 	final String url;
 	/** Ticks seguidos sin que el bloque avise que existe. */
 	int ausente;
+	/** Ya empezó a salir sonido. */
+	boolean sono;
 
 	private final ArrayBlockingQueue<Trozo> cola = new ArrayBlockingQueue<>(6);
 	private volatile boolean cancelado;
@@ -53,6 +55,7 @@ final class Emisora {
 		this.hilo = new Thread(this::correr, "Radio " + clave);
 		this.hilo.setDaemon(true);
 		this.hilo.start();
+		LOG.info("Radio {}: conectando", url);
 	}
 
 	boolean fallo() {
@@ -214,6 +217,10 @@ final class Emisora {
 				if (enCola >= 3 || (enCola > 0 && esperando > 40)) {
 					AL10.alSourcePlay(fuente);
 					esperando = 0;
+					if (!sono) {
+						sono = true;
+						LOG.info("Radio {}: empezó a sonar", url);
+					}
 				}
 			} else {
 				esperando = 0;

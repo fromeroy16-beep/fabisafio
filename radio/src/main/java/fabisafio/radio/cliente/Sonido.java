@@ -39,6 +39,20 @@ public final class Sonido {
 	private static final Map<Object, Emisora> activas = new HashMap<>();
 	private static final Map<BlockPos, RadioBE> vistas = new HashMap<>();
 	private static final Map<Object, String> avisadas = new HashMap<>();
+	private static final Map<Object, Integer> etapa = new HashMap<>();
+
+	/** Mientras el jugador acaba de escribir una dirección, la radio le cuenta qué pasa (conectando, sonando, por qué no). */
+	private static long avisarDesde;
+	private static long avisarHasta;
+	private static boolean avisoVacio;
+
+	/** Lo llama la pantalla al mandar una dirección. */
+	public static void avisarEstado() {
+		avisarDesde = System.currentTimeMillis();
+		avisarHasta = avisarDesde + 30000;
+		avisoVacio = false;
+		etapa.clear();
+	}
 
 	/** Lo llama cada radio del suelo, cada tick, mientras su chunk está cargado. */
 	public static void visto(RadioBE be) {
@@ -89,6 +103,13 @@ public final class Sonido {
 			if (u != null) {
 				origenes.put(p.getUuid(), new Origen(p.getUuid(), u, p.getPos().add(0, ALTURA_HOMBRO, 0)));
 			}
+		}
+
+		long ahora = System.currentTimeMillis();
+		boolean avisando = ahora < avisarHasta;
+		if (avisando && volumen <= 0f && !avisoVacio) {
+			avisoVacio = true;
+			mc.inGameHud.setOverlayMessage(Text.literal("Radio: sube el volumen de Jukebox/Bloques musicales"), false);
 		}
 
 		// 1) cerrar las que ya no valen
@@ -151,6 +172,18 @@ public final class Sonido {
 			Vec3d c = em.ubicacion;
 			double d = Math.sqrt(c.squaredDistanceTo(cam));
 			em.tick(ganancia(d) * volumen, c.x, c.y, c.z, false);
+			if (avisando) {
+				int fase = em.sono ? 2 : 1;
+				if (etapa.getOrDefault(e.getKey(), 0) < fase) {
+					etapa.put(e.getKey(), fase);
+					mc.inGameHud.setOverlayMessage(Text.literal(fase == 1 ? "Radio: conectando..." : "Radio: sonando"), false);
+				}
+			}
+		}
+		// pasaron unos segundos y no hay ninguna radio sonando: lo más probable es que el servidor no guardó la dirección
+		if (avisando && !avisoVacio && volumen > 0f && activas.isEmpty() && ahora - avisarDesde > 4000) {
+			avisoVacio = true;
+			mc.inGameHud.setOverlayMessage(Text.literal("Radio: el servidor no guardo la direccion (¿tiene el mod de la radio?)"), false);
 		}
 		vistas.clear();
 	}
@@ -173,5 +206,6 @@ public final class Sonido {
 		}
 		activas.clear();
 		avisadas.clear();
+		etapa.clear();
 	}
 }

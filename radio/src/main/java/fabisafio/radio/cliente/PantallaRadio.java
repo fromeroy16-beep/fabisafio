@@ -46,7 +46,17 @@ public class PantallaRadio extends Screen {
 	}
 
 	private void enviar(String url) {
-		alEnviar.accept(url.strip());
+		String limpia = url.strip();
+		if (Radio.limpiar(limpia) == null) {
+			if (client != null) {
+				client.inGameHud.setOverlayMessage(Text.literal("Radio: la dirección debe empezar con http:// o https:// y no llevar espacios"), false);
+			}
+			return;
+		}
+		if (!limpia.isEmpty()) {
+			Sonido.avisarEstado();
+		}
+		alEnviar.accept(limpia);
 		close();
 	}
 
@@ -77,6 +87,8 @@ public class PantallaRadio extends Screen {
 		mc.setScreen(new PantallaRadio(actual, url -> {
 			if (ClientPlayNetworking.canSend(UrlC2S.ID)) {
 				ClientPlayNetworking.send(new UrlC2S(pos, url));
+			} else {
+				mc.inGameHud.setOverlayMessage(Text.literal("Radio: este servidor no tiene el mod de la radio"), false);
 			}
 		}));
 	}
@@ -91,6 +103,8 @@ public class PantallaRadio extends Screen {
 		mc.setScreen(new PantallaRadio(actual, url -> {
 			if (ClientPlayNetworking.canSend(UrlManoC2S.ID)) {
 				ClientPlayNetworking.send(new UrlManoC2S(mano == Hand.MAIN_HAND, url));
+			} else {
+				mc.inGameHud.setOverlayMessage(Text.literal("Radio: este servidor no tiene el mod de la radio"), false);
 			}
 		}));
 	}
