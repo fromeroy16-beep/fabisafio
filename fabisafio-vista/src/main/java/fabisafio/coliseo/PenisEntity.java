@@ -109,11 +109,6 @@ public class PenisEntity extends MobEntity {
 	}
 
 	@Override
-	public boolean canBreatheInWater() {
-		return true;
-	}
-
-	@Override
 	public boolean handleFallDamage(float distancia, float multiplicador, DamageSource fuente) {
 		return false;
 	}
