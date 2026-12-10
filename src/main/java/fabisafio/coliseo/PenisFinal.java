@@ -214,6 +214,9 @@ public final class PenisFinal {
 			this.e = e;
 			this.w = w;
 			this.fase = e.getCommandTags().contains("fab_penis_f2") ? 2 : 1;
+			if (this.fase == 2) {
+				barra.setColor(BossBar.Color.YELLOW);
+			}
 			this.vidaAntes = e.getHealth();
 			this.meta = nuevaMeta();
 			barra.setDarkenSky(false);
@@ -491,6 +494,7 @@ public final class PenisFinal {
 				vidaAntes = 1200.0F;
 				e.addCommandTag("fab_penis_f2");
 				fase = 2;
+				barra.setColor(BossBar.Color.YELLOW);
 				estado = 0;
 				acu = 0.0F;
 				meta = nuevaMeta();

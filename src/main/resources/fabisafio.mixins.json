@@ -7,6 +7,7 @@
     "PlayerListEntryMixin",
     "BackgroundRendererMixin",
     "InGameHudMixin",
+    "BossBarHudMixin",
     "WorldRendererMixin",
     "ArmorFeatureRendererMixin",
     "PoolCameraMixin",
