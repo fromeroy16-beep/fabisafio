@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnReason;
@@ -24,6 +25,7 @@ import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
@@ -44,7 +46,7 @@ import org.joml.Vector3f;
 
 /**
  * El evento final: el Peñis gigante (la montaña). Cuerpo de bloques sobre un Gigante invisible y quieto.
- * Fase 1 (850 de vida): barra blanca de acumulación y aplauso en rebanada. A la mitad gira su ruleta, se cura a 1200 y entra en fase 2:
+ * Fase 1 (3200 de vida): barra blanca de acumulación y aplauso en rebanada. A la mitad gira su ruleta, se cura a 3200 y entra en fase 2:
  * no se puede matar (renace), gira la ruleta sin avisar y lanza eventos al azar. Final abierto: los jugadores caen por desgaste.
  */
 public final class PenisFinal {
@@ -54,6 +56,8 @@ public final class PenisFinal {
 	private static final DustParticleEffect AMARILLO = new DustParticleEffect(new Vector3f(1.0F, 0.9F, 0.1F), 1.6F);
 
 	// El aplauso (la W de Sett): rebanada de 80 grados y 22 bloques; el centro (el 83 % del ancho) hace todo el daño y los bordes el 40 %.
+	/** La vida del Peñis en las dos fases. */
+	public static final double VIDA = PenisEntity.VIDA;
 	private static final double ALCANCE = 22.0;
 	private static final double MITAD_ANGULO = 40.0;
 	private static final double CENTRO = 0.83;
@@ -61,6 +65,9 @@ public final class PenisFinal {
 
 	private static final String[] CREEPERS = {"nuclear_creeper", "root_creeper", "pastel_creeper", "matrioska_creeper", "resorte_creeper",
 		"dron_creeper", "telarana_creeper", "racimo_creeper", "metal_creeper"};
+	private static final String[] CRIATURAS = {"saltarina", "escorpion", "escarabajo", "ciempies", "medusa", "fantasma", "lanzahuesos", "flashbang", "encadenado"};
+	private static final Set<String> AVISADOS = new HashSet<>();
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("fabisafio");
 	private static final String[] VANILLA = {"zombie", "skeleton", "spider", "husk", "stray", "vindicator", "piglin_brute", "wither_skeleton", "blaze", "witch", "pillager"};
 
 	private static final Map<UUID, Penis> BOSS = new HashMap<>();
@@ -81,14 +88,17 @@ public final class PenisFinal {
 				}
 				return;
 			}
-			if (e instanceof MobEntity m && m.getCommandTags().contains("fab_penis")) {
+			if (e instanceof net.minecraft.entity.mob.GiantEntity && e.getCommandTags().contains("fab_penis")) {
+				e.discard();
+				return;
+			}
+			if (e instanceof PenisEntity m && m.getCommandTags().contains("fab_penis")) {
 				if (!m.getCommandTags().contains(Jefes.etiquetaGen(sw.getServer()))) {
 					m.discard();
 					return;
 				}
 				Penis p = new Penis(m, sw);
 				BOSS.put(m.getUuid(), p);
-				p.construir();
 			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, w) -> {
@@ -116,16 +126,14 @@ public final class PenisFinal {
 	}
 
 	public static void invocar(ServerWorld w, Vec3d pos) {
-		net.minecraft.entity.mob.GiantEntity g = EntityType.GIANT.create(w);
+		PenisEntity g = PenisEntity.TIPO.create(w);
 		if (g == null) {
 			return;
 		}
 		g.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
-		Esbirros.attr(g, EntityAttributes.GENERIC_SCALE, 1.4);
 		Esbirros.attr(g, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0);
-		Esbirros.vida(g, 850.0);
+		g.setHealth(g.getMaxHealth());
 		g.setAiDisabled(true);
-		g.setInvisible(true);
 		g.setPersistent();
 		g.setCustomName(Text.literal("Peñis gigante"));
 		g.setCustomNameVisible(false);
@@ -206,6 +214,10 @@ public final class PenisFinal {
 		int estado;
 		int estadoT;
 		int proximaRisa = 300;
+		/** Cuánto va de la risa (en ticks de sonido, ya con el tono); -1 si no se ríe. Sale en el estado que ve el cliente. */
+		float risaF = 0.0F;
+		float risaTono = 1.0F;
+		int golpeVisto;
 		int giro = -1;
 		int proximoGiro = 400;
 		int t2;
@@ -265,18 +277,6 @@ public final class PenisFinal {
 			}
 		}
 
-		void construir() {
-			add(cuerpo, parte("pink_concrete", 5, 13, 5, -2.5F, 2, -2.5F));
-			add(cuerpo, parte("magenta_concrete", 6.4F, 4, 6.4F, -3.2F, 15, -3.2F));
-			add(cuerpo, parte("pink_concrete", 4.4F, 4.4F, 4.4F, -4.8F, 0, -2.2F));
-			add(cuerpo, parte("pink_concrete", 4.4F, 4.4F, 4.4F, 0.4F, 0, -2.2F));
-			add(cuerpo, parte("black_concrete", 0.5F, 1.8F, 0.3F, -0.25F, 16.2F, 3.2F));
-			add(cuerpo, parte("white_concrete", 1.3F, 1.7F, 0.3F, -1.9F, 10, 2.5F));
-			add(cuerpo, parte("white_concrete", 1.3F, 1.7F, 0.3F, 0.6F, 10, 2.5F));
-			add(cuerpo, parte("black_concrete", 0.6F, 0.9F, 0.3F, -1.6F, 10.3F, 2.8F));
-			add(cuerpo, parte("black_concrete", 0.6F, 0.9F, 0.3F, 0.9F, 10.3F, 2.8F));
-		}
-
 		void construirRueda() {
 			add(rueda, parte("yellow_concrete", 9, 0.6F, 9, -4.5F, 22, -4.5F));
 			add(rueda, parte("black_concrete", 9.2F, 0.7F, 0.5F, -4.6F, 22, -0.25F));
@@ -306,6 +306,51 @@ public final class PenisFinal {
 			barra.clearPlayers();
 		}
 
+		void reir(float tono) {
+			Util.sonido(w, e.getPos(), RISA, 6.0F, tono);
+			risaF = 0.0F;
+			risaTono = tono;
+		}
+
+		/** Lo que el cliente necesita para animarlo: girando la ruleta, riendo, fase, aplauso y la varita en la mano. */
+		void visual() {
+			if (!(e instanceof PenisEntity pe)) {
+				return;
+			}
+			int est = 0;
+			boolean girando = estado != 0 || giro >= 0;
+			if (girando) {
+				est |= PenisEntity.GIRANDO;
+			}
+			if (fase == 2) {
+				est |= PenisEntity.FASE2;
+			}
+			int ap = 0;
+			if (aplauso == 1) {
+				est |= PenisEntity.AVISANDO;
+				ap = Math.max(1, aplausoT);
+			} else if (golpeVisto > 0) {
+				golpeVisto--;
+				est |= PenisEntity.AVISANDO;
+			}
+			if (risaF >= 0.0F) {
+				risaF += risaTono;
+				if (risaF > 100.0F) {
+					risaF = -1.0F;
+				}
+			}
+			if (risaF >= 0.0F) {
+				est |= PenisEntity.RIENDO;
+			}
+			pe.fijarEstado(est);
+			pe.fijarRisa(risaF >= 0.0F ? (int) risaF : -1);
+			pe.fijarAplauso(ap);
+			ItemStack mano = girando ? new ItemStack(Coliseo.PALO_PENIS) : ItemStack.EMPTY;
+			if (!ItemStack.areEqual(pe.getEquippedStack(EquipmentSlot.MAINHAND), mano)) {
+				pe.equipStack(EquipmentSlot.MAINHAND, mano);
+			}
+		}
+
 		void sincronizar() {
 			for (Entity d : cuerpo) {
 				d.refreshPositionAndAngles(e.getX(), e.getY(), e.getZ(), e.getYaw(), 0.0F);
@@ -321,15 +366,13 @@ public final class PenisFinal {
 
 		void tick() {
 			t++;
-			if (cuerpo.isEmpty() && t > 2) {
-				construir();
-			}
 			float hp = e.getHealth();
 			if (estado == 0 && hp < vidaAntes) {
-				acu = Math.min(100.0F, acu + (vidaAntes - hp));
+				acu = Math.min(100.0F, acu + (vidaAntes - hp) * PenisEntity.VIDA / PenisEntity.VIDA_REAL);
 			}
 			vidaAntes = hp;
 			sincronizar();
+			visual();
 			if (t % 4 == 0) {
 				Vec3d c = e.getPos();
 				for (ServerPlayerEntity p : w.getPlayers()) {
@@ -345,7 +388,7 @@ public final class PenisFinal {
 				barra.setPercent(MathHelper.clamp(e.getHealth() / e.getMaxHealth(), 0.0F, 1.0F));
 			}
 			if (--proximaRisa <= 0) {
-				Util.sonido(w, e.getPos(), RISA, 6.0F, 0.85F + w.random.nextFloat() * 0.3F);
+				reir(0.85F + w.random.nextFloat() * 0.3F);
 				proximaRisa = (fase == 1 ? 500 : 260) + w.random.nextInt(500);
 			}
 			if (estado == 1) {
@@ -439,6 +482,7 @@ public final class PenisFinal {
 		}
 
 		void golpe() {
+			golpeVisto = 8;
 			Vec3d o = origen();
 			float yaw = e.getYaw();
 			for (ServerPlayerEntity p : Util.luchadores(w, o, ALCANCE + 4.0)) {
@@ -479,7 +523,7 @@ public final class PenisFinal {
 			}
 		}
 
-		/** A la mitad de la fase 1: gira la ruleta, se cura y vuelve con 1200. */
+		/** A la mitad de la fase 1: gira la ruleta, se cura y vuelve con toda la vida. */
 		void transicion() {
 			estadoT++;
 			girarRuleta(150);
@@ -487,11 +531,10 @@ public final class PenisFinal {
 				Util.sacudida(w, e.getPos(), 3.0F, 80.0);
 			}
 			if (estadoT >= 150) {
-				Util.sonido(w, e.getPos(), RISA, 6.0F, 0.7F);
+				reir(0.7F);
 				quitarRueda();
-				Esbirros.attr(e, EntityAttributes.GENERIC_MAX_HEALTH, 1200.0);
-				e.setHealth(1200.0F);
-				vidaAntes = 1200.0F;
+				e.setHealth(e.getMaxHealth());
+				vidaAntes = e.getMaxHealth();
 				e.addCommandTag("fab_penis_f2");
 				fase = 2;
 				barra.setColor(BossBar.Color.YELLOW);
@@ -512,7 +555,7 @@ public final class PenisFinal {
 				e.setHealth(Math.min(e.getMaxHealth(), e.getHealth() + e.getMaxHealth() / 25.0F));
 			}
 			if (estadoT >= 100) {
-				Util.sonido(w, e.getPos(), RISA, 6.0F, 0.6F);
+				reir(0.6F);
 				quitarRueda();
 				e.setHealth(e.getMaxHealth());
 				vidaAntes = e.getMaxHealth();
@@ -599,7 +642,10 @@ public final class PenisFinal {
 		}
 
 		void creeper(ServerPlayerEntity p, String id) {
-			EntityType<?> tipo = id.equals("creeper") ? EntityType.CREEPER : Registries.ENTITY_TYPE.getOrEmpty(Identifier.of("fabisafio_creepers", id)).orElse(EntityType.CREEPER);
+			EntityType<?> tipo = id.equals("creeper") ? EntityType.CREEPER : tipoDe("fabisafio_creepers", id);
+			if (tipo == null) {
+				tipo = EntityType.CREEPER;
+			}
 			colocar(p, tipo, 3.0, 9.0);
 		}
 
@@ -612,6 +658,7 @@ public final class PenisFinal {
 				if (ent != null) {
 					ent.discard();
 				}
+				LOG.warn("Peñis final: {} no se pudo crear como mob", Registries.ENTITY_TYPE.getId(tipo));
 				return null;
 			}
 			double a = w.random.nextDouble() * Math.PI * 2.0;
@@ -624,7 +671,10 @@ public final class PenisFinal {
 			m.refreshPositionAndAngles(s.x, s.y, s.z, w.random.nextFloat() * 360.0F, 0.0F);
 			m.initialize(w, w.getLocalDifficulty(m.getBlockPos()), SpawnReason.COMMAND, null);
 			Esbirros.marcar(w, m);
-			w.spawnEntity(m);
+			if (!w.spawnEntity(m)) {
+				LOG.warn("Peñis final: {} no pudo aparecer (rechazado al entrar al mundo)", Registries.ENTITY_TYPE.getId(tipo));
+				return null;
+			}
 			Esbirros.forzarObjetivo(m, p);
 			w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, s.x, s.y + 1.0, s.z, 10, 0.3, 0.6, 0.3, 0.03);
 			return m;
@@ -635,17 +685,17 @@ public final class PenisFinal {
 			for (String v : VANILLA) {
 				Registries.ENTITY_TYPE.getOrEmpty(Identifier.of("minecraft", v)).ifPresent(lista::add);
 			}
-			for (MobsNuevos.Grupo g : MobsNuevos.grupos()) {
-				for (String id : g.ids()) {
-					Identifier i = Identifier.tryParse(id);
-					if (i == null || i.getPath().contains("creeper")) {
-						continue;
-					}
-					Registries.ENTITY_TYPE.getOrEmpty(i).ifPresent(t -> {
-						if (t.getSpawnGroup() == SpawnGroup.MONSTER) {
-							lista.add(t);
-						}
-					});
+			// Todos los mobs nuevos de los mods de creepers y criaturas, por su nombre (no dependen de la lista del panel)
+			for (String c : CREEPERS) {
+				EntityType<?> t = tipoDe("fabisafio_creepers", c);
+				if (t != null) {
+					lista.add(t);
+				}
+			}
+			for (String c : CRIATURAS) {
+				EntityType<?> t = tipoDe("fabisafio_criaturas", c);
+				if (t != null) {
+					lista.add(t);
 				}
 			}
 			if (lista.isEmpty()) {
@@ -657,6 +707,19 @@ public final class PenisFinal {
 					colocar(p, lista.get(w.random.nextInt(lista.size())), 5.0, 12.0);
 				}
 			}
+		}
+
+		/** El tipo de mob de un mod por su nombre; null (y un aviso, una sola vez) si ese mod no está en el servidor. */
+		EntityType<?> tipoDe(String espacio, String id) {
+			Identifier i = Identifier.of(espacio, id);
+			var t = Registries.ENTITY_TYPE.getOrEmpty(i);
+			if (t.isEmpty()) {
+				if (AVISADOS.add(i.toString())) {
+					LOG.warn("Peñis final: el mob {} no existe en este servidor (¿falta el mod?)", i);
+				}
+				return null;
+			}
+			return t.get();
 		}
 	}
 }

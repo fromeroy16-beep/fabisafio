@@ -25,6 +25,12 @@ public final class ColiseoDatos extends PersistentState {
 
 	public int gen;
 	public final List<Pendiente> pendientes = new ArrayList<>();
+	/** El coliseo construido: dimensión, esquina de entrada, giro (0 este, 1 sur, 2 oeste, 3 norte) y salas ya vencidas (bits 0 a 2). */
+	public String dim = "";
+	public BlockPos origen = BlockPos.ORIGIN;
+	public int giro;
+	public boolean construido;
+	public int abiertos;
 
 	public static ColiseoDatos get(MinecraftServer server) {
 		return server.getOverworld().getPersistentStateManager().getOrCreate(TIPO, "fabisafio_coliseo");
@@ -43,6 +49,11 @@ public final class ColiseoDatos extends PersistentState {
 	private static ColiseoDatos leer(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
 		ColiseoDatos d = new ColiseoDatos();
 		d.gen = nbt.getInt("Gen");
+		d.dim = nbt.getString("Dim");
+		d.origen = BlockPos.fromLong(nbt.getLong("Origen"));
+		d.giro = nbt.getInt("Giro");
+		d.construido = nbt.getBoolean("Construido");
+		d.abiertos = nbt.getInt("Abiertos");
 		NbtList lista = nbt.getList("Pendientes", NbtElement.COMPOUND_TYPE);
 		for (int i = 0; i < lista.size(); i++) {
 			NbtCompound c = lista.getCompound(i);
@@ -55,6 +66,11 @@ public final class ColiseoDatos extends PersistentState {
 	@Override
 	public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup l) {
 		nbt.putInt("Gen", gen);
+		nbt.putString("Dim", dim);
+		nbt.putLong("Origen", origen.asLong());
+		nbt.putInt("Giro", giro);
+		nbt.putBoolean("Construido", construido);
+		nbt.putInt("Abiertos", abiertos);
 		NbtList lista = new NbtList();
 		for (Pendiente p : pendientes) {
 			NbtCompound c = new NbtCompound();

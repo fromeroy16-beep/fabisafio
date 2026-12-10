@@ -119,8 +119,6 @@ public final class BarrasJefe {
 
 	private static void dibujarPenis(DrawContext ctx, TextRenderer f, float v, boolean f2) {
 		texto(ctx, f, "PEÑIS", BX + 2, 17, f2 ? 0xFFFFE45A : 0xFFFF9A6A);
-		String num = String.valueOf(Math.round(v * (f2 ? 1200 : 850)));
-		ctx.drawText(f, num, BX + BW - 16 - f.getWidth(num), 16 - 8, 0xFFFFD8C0, true);
 		var m = ctx.getMatrices();
 		m.push();
 		m.translate(BX + BW - 6, 11, 0.0F);

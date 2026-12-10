@@ -85,6 +85,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			(m, ctx) -> fabisafio.cliente.supernova.SupernovaGhosts.apply(m));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.meteoritos.Meteoritos.METEORITO,
 			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.coliseo.PenisEntity.TIPO, PenisRenderer::new);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
 
 		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {

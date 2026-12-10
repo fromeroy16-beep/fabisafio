@@ -11,7 +11,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
-/** El coliseo del Nether: jefes, palos para invocarlos y borrarlos, y (más adelante) la estructura con sus cofres. */
+/** El coliseo del Nether: jefes, palos para invocarlos y borrarlos, y la estructura con sus cofres (ver {@link ColiseoObra}). */
 public final class Coliseo {
 	public static final Item PALO_BRUTE = palo(TipoJefe.BRUTE);
 	public static final Item PALO_GOLEM = palo(TipoJefe.GOLEM);
@@ -32,6 +32,7 @@ public final class Coliseo {
 
 	public static void registrar() {
 		PayloadTypeRegistry.playS2C().register(SacudidaS2C.ID, SacudidaS2C.CODEC);
+		PenisEntity.registrar();
 		reg("palo_brute", PALO_BRUTE);
 		reg("palo_golem", PALO_GOLEM);
 		reg("palo_rey", PALO_REY);
@@ -47,6 +48,7 @@ public final class Coliseo {
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisFinalS2C.ID, fabisafio.red.PenisFinalS2C.CODEC);
 		Jefes.registrar();
 		PenisFinal.registrar();
+		ColiseoObra.registrar();
 	}
 
 	private static void reg(String id, Item item) {
