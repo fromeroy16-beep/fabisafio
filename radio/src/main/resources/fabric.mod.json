@@ -3,7 +3,7 @@
   "id": "fabisafio_radio",
   "version": "${version}",
   "name": "Fabisafio: radio",
-  "description": "Una radio al hombro que se deja en el suelo y toca una direccion de internet (MP3 u OGG), con sonido que depende de la distancia.",
+  "description": "Una radio al hombro que suena mientras la llevas o puesta en el suelo, con una direccion de internet (MP3 u OGG), y volumen segun la distancia.",
   "authors": [
     "Fabisafio"
   ],

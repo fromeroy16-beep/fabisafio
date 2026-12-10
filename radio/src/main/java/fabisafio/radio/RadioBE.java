@@ -3,6 +3,7 @@ package fabisafio.radio;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.ComponentMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -43,6 +44,25 @@ public class RadioBE extends BlockEntity {
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registros) {
 		super.readNbt(nbt, registros);
 		url = nbt.getString("url");
+	}
+
+	/** Al recoger la radio, la dirección viaja en el objeto. */
+	@Override
+	protected void addComponents(ComponentMap.Builder b) {
+		super.addComponents(b);
+		if (!url.isEmpty()) {
+			b.add(Radio.URL_ITEM, url);
+		}
+	}
+
+	/** Al ponerla, el bloque sigue sonando lo que sonaba en la mano. */
+	@Override
+	protected void readComponents(BlockEntity.ComponentsAccess c) {
+		super.readComponents(c);
+		url = c.getOrDefault(Radio.URL_ITEM, "");
+		if (world != null && !world.isClient) {
+			world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
+		}
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package fabisafio.radio.cliente;
 
+import fabisafio.radio.Radio;
 import fabisafio.radio.RadioBE;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,12 +8,17 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-/** Decide qué radios suenan: las más cercanas dentro del rango, con volumen que baja con la distancia. */
+/**
+ * Decide qué radios suenan: las del suelo y las que llevan los jugadores en la mano (la tuya incluida),
+ * las más cercanas dentro del rango, con volumen que baja con la distancia.
+ */
 public final class Sonido {
 	private Sonido() {
 	}
@@ -23,14 +29,33 @@ public final class Sonido {
 	static final double SALIDA = 30;
 	/** Cuántas pueden sonar a la vez (cada una baja su propia transmisión). */
 	static final int MAX = 3;
+	/** A qué altura del jugador suena la radio que lleva al hombro. */
+	private static final double ALTURA_HOMBRO = 1.4;
 
-	private static final Map<BlockPos, Emisora> activas = new HashMap<>();
+	/** Una radio sonando o por sonar: de dónde, qué dirección y en qué punto del mundo. */
+	private record Origen(Object clave, String url, Vec3d pos) {
+	}
+
+	private static final Map<Object, Emisora> activas = new HashMap<>();
 	private static final Map<BlockPos, RadioBE> vistas = new HashMap<>();
-	private static final Map<BlockPos, String> avisadas = new HashMap<>();
+	private static final Map<Object, String> avisadas = new HashMap<>();
 
-	/** Lo llama cada radio, cada tick, mientras su chunk está cargado. */
+	/** Lo llama cada radio del suelo, cada tick, mientras su chunk está cargado. */
 	public static void visto(RadioBE be) {
 		vistas.put(be.getPos().toImmutable(), be);
+	}
+
+	/** La dirección de la radio que lleva este jugador en la mano, o null. */
+	private static String urlEnMano(PlayerEntity p) {
+		for (ItemStack s : new ItemStack[] {p.getMainHandStack(), p.getOffHandStack()}) {
+			if (s.isOf(Radio.ITEM)) {
+				String u = s.getOrDefault(Radio.URL_ITEM, "");
+				if (!u.isEmpty()) {
+					return u;
+				}
+			}
+		}
+		return null;
 	}
 
 	public static void tick(MinecraftClient mc) {
@@ -44,62 +69,78 @@ public final class Sonido {
 		boolean pausa = mc.isPaused();
 		if (pausa) {
 			// el mundo no avanza: no hay avisos de las radios, solo se pausa lo que suena
-			for (Map.Entry<BlockPos, Emisora> e : activas.entrySet()) {
-				Vec3d c = Vec3d.ofCenter(e.getKey());
-				e.getValue().tick(0f, c.x, c.y, c.z, true);
+			for (Emisora em : activas.values()) {
+				em.tick(0f, em.ubicacion.x, em.ubicacion.y, em.ubicacion.z, true);
 			}
 			vistas.clear();
 			return;
 		}
 
+		// qué radios hay ahora: las del suelo y las que llevan los jugadores
+		Map<Object, Origen> origenes = new HashMap<>();
+		for (Map.Entry<BlockPos, RadioBE> e : vistas.entrySet()) {
+			String u = e.getValue().getUrl();
+			if (!u.isEmpty()) {
+				origenes.put(e.getKey(), new Origen(e.getKey(), u, Vec3d.ofCenter(e.getKey())));
+			}
+		}
+		for (PlayerEntity p : mc.world.getPlayers()) {
+			String u = urlEnMano(p);
+			if (u != null) {
+				origenes.put(p.getUuid(), new Origen(p.getUuid(), u, p.getPos().add(0, ALTURA_HOMBRO, 0)));
+			}
+		}
+
 		// 1) cerrar las que ya no valen
-		for (Iterator<Map.Entry<BlockPos, Emisora>> it = activas.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<BlockPos, Emisora> e = it.next();
+		for (Iterator<Map.Entry<Object, Emisora>> it = activas.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<Object, Emisora> e = it.next();
 			Emisora em = e.getValue();
-			RadioBE be = vistas.get(e.getKey());
-			em.ausente = be == null ? em.ausente + 1 : 0;
-			boolean sigue = be != null && be.getUrl().equals(em.url)
-				&& Vec3d.ofCenter(e.getKey()).squaredDistanceTo(cam) <= SALIDA * SALIDA
+			Origen o = origenes.get(e.getKey());
+			em.ausente = o == null ? em.ausente + 1 : 0;
+			boolean sigue = o != null && o.url().equals(em.url)
+				&& o.pos().squaredDistanceTo(cam) <= SALIDA * SALIDA
 				&& volumen > 0f;
-			if (!sigue && (be != null || em.ausente >= 3)) {
+			if (!sigue && (o != null || em.ausente >= 3)) {
 				em.cerrar();
 				it.remove();
 			}
 		}
-		avisadas.keySet().removeIf(p -> !vistas.containsKey(p));
+		avisadas.keySet().removeIf(k -> !origenes.containsKey(k));
 
 		// 2) arrancar las más cercanas que estén dentro del rango
 		if (volumen > 0f) {
-			List<RadioBE> candidatas = new ArrayList<>();
-			for (RadioBE be : vistas.values()) {
-				if (!be.getUrl().isEmpty() && Vec3d.ofCenter(be.getPos()).squaredDistanceTo(cam) <= RANGO * RANGO) {
-					candidatas.add(be);
+			List<Origen> candidatas = new ArrayList<>();
+			for (Origen o : origenes.values()) {
+				if (o.pos().squaredDistanceTo(cam) <= RANGO * RANGO) {
+					candidatas.add(o);
 				}
 			}
-			candidatas.sort((a, b) -> Double.compare(
-				Vec3d.ofCenter(a.getPos()).squaredDistanceTo(cam), Vec3d.ofCenter(b.getPos()).squaredDistanceTo(cam)));
+			candidatas.sort((a, b) -> Double.compare(a.pos().squaredDistanceTo(cam), b.pos().squaredDistanceTo(cam)));
 			int vivas = 0;
 			for (Emisora em : activas.values()) {
 				if (!em.fallo()) {
 					vivas++;
 				}
 			}
-			for (RadioBE be : candidatas) {
+			for (Origen o : candidatas) {
 				if (vivas >= MAX) {
 					break;
 				}
-				BlockPos p = be.getPos().toImmutable();
-				if (activas.containsKey(p) || be.getUrl().equals(avisadas.get(p))) {
+				if (activas.containsKey(o.clave()) || o.url().equals(avisadas.get(o.clave()))) {
 					continue;
 				}
-				activas.put(p, new Emisora(p, be.getUrl()));
+				activas.put(o.clave(), new Emisora(o.clave(), o.url()));
 				vivas++;
 			}
 		}
 
 		// 3) mover el audio de las que suenan
-		for (Map.Entry<BlockPos, Emisora> e : activas.entrySet()) {
+		for (Map.Entry<Object, Emisora> e : activas.entrySet()) {
 			Emisora em = e.getValue();
+			Origen o = origenes.get(e.getKey());
+			if (o != null) {
+				em.ubicacion = o.pos();
+			}
 			if (em.fallo()) {
 				if (!em.url.equals(avisadas.get(e.getKey()))) {
 					avisadas.put(e.getKey(), em.url);
@@ -107,7 +148,7 @@ public final class Sonido {
 				}
 				continue;
 			}
-			Vec3d c = Vec3d.ofCenter(e.getKey());
+			Vec3d c = em.ubicacion;
 			double d = Math.sqrt(c.squaredDistanceTo(cam));
 			em.tick(ganancia(d) * volumen, c.x, c.y, c.z, false);
 		}

@@ -10,6 +10,7 @@ public class RadioCliente implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Radio.abrirPantalla = PantallaRadio::abrir;
+		Radio.abrirPantallaMano = PantallaRadio::abrirMano;
 		Radio.latido = Sonido::visto;
 		ClientTickEvents.END_CLIENT_TICK.register(Sonido::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> Sonido.cerrarTodo());

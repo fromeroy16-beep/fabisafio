@@ -3,6 +3,7 @@ package fabisafio.radio.cliente;
 import fabisafio.radio.Radio;
 import fabisafio.radio.RadioBE;
 import fabisafio.radio.UrlC2S;
+import fabisafio.radio.UrlManoC2S;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -10,16 +11,21 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import java.util.function.Consumer;
 
 /** Dónde se escribe la dirección de la radio: un campo y dos botones. */
 public class PantallaRadio extends Screen {
-	private final BlockPos pos;
+	private final String inicial;
+	private final Consumer<String> alEnviar;
 	private TextFieldWidget campo;
 
-	public PantallaRadio(BlockPos pos) {
+	/** inicial: lo que ya tenía escrito; alEnviar: qué hacer con la dirección ("" es apagar). */
+	public PantallaRadio(String inicial, Consumer<String> alEnviar) {
 		super(Text.literal("Radio"));
-		this.pos = pos;
+		this.inicial = inicial;
+		this.alEnviar = alEnviar;
 	}
 
 	@Override
@@ -30,9 +36,7 @@ public class PantallaRadio extends Screen {
 		campo = new TextFieldWidget(textRenderer, x, y, ancho, 20, Text.literal("URL"));
 		campo.setMaxLength(Radio.MAX_URL);
 		campo.setPlaceholder(Text.literal("https://..."));
-		if (client != null && client.world != null && client.world.getBlockEntity(pos) instanceof RadioBE be) {
-			campo.setText(be.getUrl());
-		}
+		campo.setText(inicial);
 		addDrawableChild(campo);
 		addDrawableChild(ButtonWidget.builder(Text.literal("Reproducir"), b -> enviar(campo.getText()))
 			.dimensions(x, y + 26, ancho / 2 - 2, 20).build());
@@ -42,9 +46,7 @@ public class PantallaRadio extends Screen {
 	}
 
 	private void enviar(String url) {
-		if (ClientPlayNetworking.canSend(UrlC2S.ID)) {
-			ClientPlayNetworking.send(new UrlC2S(pos, url.strip()));
-		}
+		alEnviar.accept(url.strip());
 		close();
 	}
 
@@ -68,8 +70,28 @@ public class PantallaRadio extends Screen {
 		g.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 38, 0xFFFFFF);
 	}
 
-	/** Atajo para abrirla. */
+	/** La radio puesta en el suelo. */
 	public static void abrir(BlockPos pos) {
-		MinecraftClient.getInstance().setScreen(new PantallaRadio(pos));
+		MinecraftClient mc = MinecraftClient.getInstance();
+		String actual = mc.world != null && mc.world.getBlockEntity(pos) instanceof RadioBE be ? be.getUrl() : "";
+		mc.setScreen(new PantallaRadio(actual, url -> {
+			if (ClientPlayNetworking.canSend(UrlC2S.ID)) {
+				ClientPlayNetworking.send(new UrlC2S(pos, url));
+			}
+		}));
+	}
+
+	/** La radio que lleva en la mano. */
+	public static void abrirMano(Hand mano) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc.player == null) {
+			return;
+		}
+		String actual = mc.player.getStackInHand(mano).getOrDefault(Radio.URL_ITEM, "");
+		mc.setScreen(new PantallaRadio(actual, url -> {
+			if (ClientPlayNetworking.canSend(UrlManoC2S.ID)) {
+				ClientPlayNetworking.send(new UrlManoC2S(mano == Hand.MAIN_HAND, url));
+			}
+		}));
 	}
 }

@@ -7,10 +7,14 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
+import com.mojang.serialization.Codec;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.component.ComponentType;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,17 +36,23 @@ public class Radio implements ModInitializer {
 
 	public static final RadioBloque BLOQUE = new RadioBloque(AbstractBlock.Settings.create()
 		.mapColor(MapColor.GRAY).strength(0.8f).sounds(BlockSoundGroup.METAL).nonOpaque());
-	public static final Item ITEM = new BlockItem(BLOQUE, new Item.Settings().maxCount(1));
+	public static final Item ITEM = new RadioItem(BLOQUE, new Item.Settings().maxCount(1));
+	/** La dirección que lleva el objeto en la mano (y que pasa al bloque al ponerlo, y de vuelta al recogerlo). */
+	public static ComponentType<String> URL_ITEM;
 	public static BlockEntityType<RadioBE> BE;
 
 	/** Lo pone el cliente: abre la pantalla de la dirección. En el servidor queda vacío. */
 	public static Consumer<BlockPos> abrirPantalla;
+	/** Lo pone el cliente: abre la pantalla de la dirección de la radio que llevas en esa mano. */
+	public static Consumer<Hand> abrirPantallaMano;
 	/** Lo pone el cliente: cada tick le avisa que esta radio existe y qué dirección tiene. */
 	public static Consumer<RadioBE> latido = be -> {
 	};
 
 	@Override
 	public void onInitialize() {
+		URL_ITEM = Registry.register(Registries.DATA_COMPONENT_TYPE, ID, ComponentType.<String>builder()
+			.codec(Codec.STRING).packetCodec(PacketCodecs.string(MAX_URL)).build());
 		Registry.register(Registries.BLOCK, ID, BLOQUE);
 		Registry.register(Registries.ITEM, ID, ITEM);
 		BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID, BlockEntityType.Builder.create(RadioBE::new, BLOQUE).build(null));
@@ -50,6 +60,8 @@ public class Radio implements ModInitializer {
 
 		PayloadTypeRegistry.playC2S().register(UrlC2S.ID, UrlC2S.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UrlC2S.ID, (m, ctx) -> poner(ctx.player(), m));
+		PayloadTypeRegistry.playC2S().register(UrlManoC2S.ID, UrlManoC2S.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(UrlManoC2S.ID, (m, ctx) -> ponerEnMano(ctx.player(), m));
 
 		// Agachado + clic derecho sobre la radio: abre la pantalla (aunque lleves algo en la mano)
 		UseBlockCallback.EVENT.register((jugador, mundo, mano, golpe) -> {
@@ -79,6 +91,23 @@ public class Radio implements ModInitializer {
 		String url = limpiar(m.url());
 		if (url != null) {
 			be.ponerUrl(url);
+		}
+	}
+
+	/** La radio que lleva en la mano: guarda la dirección en el objeto, y suena mientras la lleve. */
+	private static void ponerEnMano(ServerPlayerEntity jugador, UrlManoC2S m) {
+		ItemStack s = jugador.getStackInHand(m.principal() ? Hand.MAIN_HAND : Hand.OFF_HAND);
+		if (!s.isOf(ITEM)) {
+			return;
+		}
+		String url = limpiar(m.url());
+		if (url == null) {
+			return;
+		}
+		if (url.isEmpty()) {
+			s.remove(URL_ITEM);
+		} else {
+			s.set(URL_ITEM, url);
 		}
 	}
 

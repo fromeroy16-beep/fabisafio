@@ -6,7 +6,16 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "fabisafio_radio:radio"
+     "name": "fabisafio_radio:radio",
+     "functions": [
+      {
+       "function": "minecraft:copy_components",
+       "source": "block_entity",
+       "include": [
+        "fabisafio_radio:url"
+       ]
+      }
+     ]
     }
    ],
    "conditions": [

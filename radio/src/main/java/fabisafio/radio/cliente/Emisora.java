@@ -8,7 +8,7 @@ import java.nio.ShortBuffer;
 import java.util.ArrayDeque;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.AL10;
 import org.slf4j.Logger;
@@ -25,7 +25,10 @@ final class Emisora {
 	private record Trozo(short[] pcm, int n, int rate) {
 	}
 
-	final BlockPos pos;
+	/** Quién la emite: la posición de una radio en el suelo, o el UUID de un jugador que la lleva. */
+	final Object clave;
+	/** Dónde está ahora (para pausarla sin perder el sitio). */
+	Vec3d ubicacion = Vec3d.ZERO;
 	final String url;
 	/** Ticks seguidos sin que el bloque avise que existe. */
 	int ausente;
@@ -44,10 +47,10 @@ final class Emisora {
 	private int esperando;
 	private final ShortBuffer tmp = BufferUtils.createShortBuffer(16384);
 
-	Emisora(BlockPos pos, String url) {
-		this.pos = pos.toImmutable();
+	Emisora(Object clave, String url) {
+		this.clave = clave;
 		this.url = url;
-		this.hilo = new Thread(this::correr, "Radio " + pos.toShortString());
+		this.hilo = new Thread(this::correr, "Radio " + clave);
 		this.hilo.setDaemon(true);
 		this.hilo.start();
 	}
@@ -89,6 +92,18 @@ final class Emisora {
 					motivo = "Radio: formato no soportado, usa MP3 u OGG";
 				} else if (m.startsWith("HTTP ")) {
 					motivo = "Radio: el servidor respondió " + m;
+				} else if (m.startsWith("WEB ")) {
+					motivo = "Radio: " + m.substring(4);
+				} else if (e instanceof java.net.UnknownHostException) {
+					motivo = "Radio: no encuentro ese sitio";
+				} else if (e instanceof javax.net.ssl.SSLException) {
+					motivo = "Radio: no pude abrir la conexión segura";
+				} else if (e instanceof java.net.SocketTimeoutException || e instanceof java.net.ConnectException) {
+					motivo = "Radio: ese sitio no responde";
+				}
+				if (e instanceof Http.Definitivo || m.startsWith("AAC") || m.startsWith("no reconozco")) {
+					fallo = true;
+					return;
 				}
 			}
 			if (cancelado) {
