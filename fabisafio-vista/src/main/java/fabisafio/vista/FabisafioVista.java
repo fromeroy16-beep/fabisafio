@@ -36,6 +36,7 @@ public class FabisafioVista implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisFinalS2C.ID, fabisafio.red.PenisFinalS2C.CODEC);
 		fabisafio.guia.RecetaGuia.registrar();
 		PalosVista.registrar();
+		fabisafio.coliseo.PenisEntity.registrar();
 		fabisafio.hermandad.CandadoRed.registrarTipos();
 		Ojos.cargar();
 		fabisafio.bunker.ZonaSegura.cargar();
