@@ -218,6 +218,7 @@ public final class Jefes {
 			m.discard();
 			n++;
 		}
+		n += PenisFinal.purgar();
 		JEFES.clear();
 		ESBIRROS.clear();
 		ColiseoDatos d = ColiseoDatos.get(server);
@@ -225,6 +226,10 @@ public final class Jefes {
 		d.markDirty();
 		restaurarSuelos(server);
 		return n;
+	}
+
+	static int numEsbirros() {
+		return ESBIRROS.size();
 	}
 
 	public static boolean hayJefe(TipoJefe t) {

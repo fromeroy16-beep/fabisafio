@@ -16,6 +16,7 @@ public final class Coliseo {
 	public static final Item PALO_BRUTE = palo(TipoJefe.BRUTE);
 	public static final Item PALO_GOLEM = palo(TipoJefe.GOLEM);
 	public static final Item PALO_REY = palo(TipoJefe.REY);
+	public static final Item PALO_PENIS = new PaloPenis(ajustes());
 	public static final Item PALO_PURGA = new PaloJefe(null, ajustes());
 
 	private Coliseo() {
@@ -34,14 +35,18 @@ public final class Coliseo {
 		reg("palo_brute", PALO_BRUTE);
 		reg("palo_golem", PALO_GOLEM);
 		reg("palo_rey", PALO_REY);
+		reg("palo_penis", PALO_PENIS);
 		reg("palo_purga", PALO_PURGA);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.OPERATOR).register(g -> {
 			g.add(PALO_BRUTE);
 			g.add(PALO_GOLEM);
 			g.add(PALO_REY);
+			g.add(PALO_PENIS);
 			g.add(PALO_PURGA);
 		});
+		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisS2C.ID, fabisafio.red.PenisS2C.CODEC);
 		Jefes.registrar();
+		PenisFinal.registrar();
 	}
 
 	private static void reg(String id, Item item) {

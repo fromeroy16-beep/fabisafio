@@ -364,6 +364,10 @@
     {
       "id": "fabisafio:palo_purga",
       "required": false
+    },
+    {
+      "id": "fabisafio:palo_penis",
+      "required": false
     }
   ]
 }
