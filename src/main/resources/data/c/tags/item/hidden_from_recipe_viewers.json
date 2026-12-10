@@ -1,0 +1,353 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio:aldeano_fabisafio",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_anillo_azul",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_barrada_dorada",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_campo_lejano",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_canto_dorada",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_eliptica_naranja",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_espiral_azul",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_espiral_rosa",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_irregular_cian",
+      "required": false
+    },
+    {
+      "id": "fabisafio:alfombra_galaxia_nebulosa",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_axe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_boots",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_chestplate",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_fragmento",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_helmet",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_hoe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_leggings",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_parte",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_pickaxe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_shovel",
+      "required": false
+    },
+    {
+      "id": "fabisafio:aurorita_sword",
+      "required": false
+    },
+    {
+      "id": "fabisafio:cajero",
+      "required": false
+    },
+    {
+      "id": "fabisafio:corazon_absorcion",
+      "required": false
+    },
+    {
+      "id": "fabisafio:corazon_ecuador",
+      "required": false
+    },
+    {
+      "id": "fabisafio:corazon_rojo",
+      "required": false
+    },
+    {
+      "id": "fabisafio:escalera_bunker",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_axe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_boots",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_chestplate",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_cristal",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_fragmento",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_helmet",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_hoe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_leggings",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_parte",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_pickaxe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_shovel",
+      "required": false
+    },
+    {
+      "id": "fabisafio:estelita_sword",
+      "required": false
+    },
+    {
+      "id": "fabisafio:fabita_1",
+      "required": false
+    },
+    {
+      "id": "fabisafio:fabita_10",
+      "required": false
+    },
+    {
+      "id": "fabisafio:fabita_100",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_anillo_azul",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_barrada_dorada",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_campo_lejano",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_canto_dorada",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_eliptica_naranja",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_espiral_azul",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_espiral_rosa",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_irregular_cian",
+      "required": false
+    },
+    {
+      "id": "fabisafio:galaxia_nebulosa",
+      "required": false
+    },
+    {
+      "id": "fabisafio:ladrillo_bunker",
+      "required": false
+    },
+    {
+      "id": "fabisafio:llave_cobre",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_blackjack",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_color",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_dados",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_mayor",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_moneda",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_ruleta",
+      "required": false
+    },
+    {
+      "id": "fabisafio:mesa_ruleta_rusa",
+      "required": false
+    },
+    {
+      "id": "fabisafio:palo_meteorito",
+      "required": false
+    },
+    {
+      "id": "fabisafio:pase_vip",
+      "required": false
+    },
+    {
+      "id": "fabisafio:peligro_bunker",
+      "required": false
+    },
+    {
+      "id": "fabisafio:pilar_misiones",
+      "required": false
+    },
+    {
+      "id": "fabisafio:piso_bunker",
+      "required": false
+    },
+    {
+      "id": "fabisafio:pool_mesa",
+      "required": false
+    },
+    {
+      "id": "fabisafio:puerta_bunker",
+      "required": false
+    },
+    {
+      "id": "fabisafio:puerta_grande",
+      "required": false
+    },
+    {
+      "id": "fabisafio:puerta_vip",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_axe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_boots",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_chestplate",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_fragmento",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_helmet",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_hoe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_leggings",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_lingote",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_pickaxe",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_shovel",
+      "required": false
+    },
+    {
+      "id": "fabisafio:silvestrita_sword",
+      "required": false
+    },
+    {
+      "id": "fabisafio:taquilla",
+      "required": false
+    },
+    {
+      "id": "fabisafio:totem_ecuador",
+      "required": false
+    },
+    {
+      "id": "fabisafio:totem_fabi",
+      "required": false
+    },
+    {
+      "id": "fabisafio:totem_nutri",
+      "required": false
+    },
+    {
+      "id": "fabisafio:tragamonedas",
+      "required": false
+    },
+    {
+      "id": "fabisafio:tragamonedas_aurorita",
+      "required": false
+    },
+    {
+      "id": "fabisafio:tragamonedas_negra",
+      "required": false
+    }
+  ]
+}
