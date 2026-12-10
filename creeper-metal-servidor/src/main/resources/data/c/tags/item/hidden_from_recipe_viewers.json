@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio_creepers:metal_creeper_spawn_egg",
+      "required": false
+    }
+  ]
+}

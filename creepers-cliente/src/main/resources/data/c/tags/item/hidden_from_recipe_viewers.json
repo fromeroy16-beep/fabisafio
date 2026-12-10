@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio_creepers:dron_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:matrioska_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:nuclear_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:pastel_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:racimo_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:resorte_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:root_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_creepers:telarana_creeper_spawn_egg",
+      "required": false
+    }
+  ]
+}

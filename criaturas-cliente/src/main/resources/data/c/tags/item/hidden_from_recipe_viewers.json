@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio_criaturas:ciempies_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:encadenado_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:escarabajo_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:escorpion_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:fantasma_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:flashbang_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:lanzahuesos_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:medusa_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_criaturas:saltarina_spawn_egg",
+      "required": false
+    }
+  ]
+}

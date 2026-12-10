@@ -1,0 +1,129 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio_mercado:armado",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:botella_pisco",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:botella_ron",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:botella_vodka",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:botella_whisky",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:hierba",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:lata_bestia",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:lata_bufalo",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:lata_colmillo",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:lata_gol",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:lata_trueno",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:planta_hierba",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:soda_blanca",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:soda_negra",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_amanecer",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_bloody_mary",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_chilcano",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_cubata",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_daiquiri",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_fantasma",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_mojito",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_mula",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_old_fashioned",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_pina_colada",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_pisco_sour",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_piscola",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_remedio",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_terremoto",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_tormenta",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_whisky_negro",
+      "required": false
+    },
+    {
+      "id": "fabisafio_mercado:trago_whisky_sour",
+      "required": false
+    }
+  ]
+}
