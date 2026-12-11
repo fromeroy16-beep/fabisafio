@@ -328,6 +328,19 @@ public final class Jefes {
 		final List<Tile> tiles = new ArrayList<>();
 		int lavaCd = 60;
 		int golpeCd = 300;
+		/** Vida efectiva (la real del jefe está fija en 1024 y el daño se escala). */
+		double ef;
+		int cdBarrido;
+		final Set<UUID> tocados = new HashSet<>();
+		double recorrido;
+		Vec3d embInicio = Vec3d.ZERO;
+		LivingEntity jabObj;
+		Vec3d jabDestino = Vec3d.ZERO;
+		Vec3d jabOrigen = Vec3d.ZERO;
+		int vueloT;
+		int colaGlad;
+		int colaBall;
+		int oleadaIdx;
 
 		Jefe(TipoJefe tipo, MobEntity e, ServerWorld w) {
 			this.tipo = tipo;
@@ -585,7 +598,7 @@ public final class Jefes {
 					if (--accionT <= 0) {
 						e.swingHand(Hand.MAIN_HAND);
 						e.setAttacking(false);
-						barrido();
+						barridoBrute();
 						accion = 0;
 						cdBarrido = jitter(12, 22);
 					}
@@ -720,7 +733,7 @@ public final class Jefes {
 		}
 
 		/** El ataque de siempre: un barrido ancho con la lanza delante; pega a todos los del abanico. */
-		void barrido() {
+		void barridoBrute() {
 			double alcance = 7.5 + e.getWidth() / 2.0;
 			float yaw = e.getYaw();
 			for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), alcance + 3.0)) {

@@ -30,11 +30,11 @@ public class JabalinaItem extends TridentItem {
 	public static Consumer<TridentEntity> AL_LANZAR = e -> {
 	};
 
-	public JabalinaItem(Settings settings) {
+	public JabalinaItem(Item.Settings settings) {
 		super(settings);
 	}
 
-	public static Settings ajustes() {
+	public static Item.Settings ajustes() {
 		return new Item.Settings().maxCount(1).maxDamage(300).rarity(Rarity.RARE)
 			.attributeModifiers(AttributeModifiersComponent.builder()
 				.add(EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(Item.BASE_ATTACK_DAMAGE_MODIFIER_ID, 8.0,
