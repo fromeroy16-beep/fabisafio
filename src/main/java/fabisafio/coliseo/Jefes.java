@@ -175,10 +175,15 @@ public final class Jefes {
 				b.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
 				b.initialize(w, w.getLocalDifficulty(BlockPos.ofFloored(pos)), SpawnReason.COMMAND, null);
 				Esbirros.attr(b, EntityAttributes.GENERIC_SCALE, 4.1);
-				Esbirros.attr(b, EntityAttributes.GENERIC_ATTACK_DAMAGE, 14.0);
+				Esbirros.attr(b, EntityAttributes.GENERIC_ATTACK_DAMAGE, 6.0);
 				Esbirros.attr(b, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.36);
-				b.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
-				b.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+				// El equipo de gladiador (galea, coraza, capa, escudo) lo dibuja el cliente (GladiadorKit); aquí solo la jabalina.
+				b.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
+				b.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
+				b.equipStack(EquipmentSlot.LEGS, ItemStack.EMPTY);
+				b.equipStack(EquipmentSlot.FEET, ItemStack.EMPTY);
+				b.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Jabalinas.JABALINA));
+				b.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 				m = b;
 			}
 			case GOLEM -> {
@@ -443,8 +448,18 @@ public final class Jefes {
 			}
 		}
 
+		String nombreBarra = "";
+
 		void actualizarBarra() {
 			barra.setPercent(MathHelper.clamp(frac(), 0.0F, 1.0F));
+			if (tipo == TipoJefe.BRUTE) {
+				// El cliente lee el escudo y los gladiadores que faltan del nombre de la barra (separador invisible U+2063).
+				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (colaGlad + colaBall + numEsbirros()) : tipo.nombre;
+				if (!nuevo.equals(nombreBarra)) {
+					nombreBarra = nuevo;
+					barra.setName(Text.literal(nuevo).formatted(Formatting.BOLD));
+				}
+			}
 			Vec3d c = e.getPos();
 			for (ServerPlayerEntity p : w.getPlayers()) {
 				if (p.squaredDistanceTo(c) <= 90.0 * 90.0) {
