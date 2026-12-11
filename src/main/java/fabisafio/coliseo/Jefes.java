@@ -788,9 +788,7 @@ public final class Jefes {
 					p.velocityModified = true;
 				}
 			}
-			w.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.5, c.z, 5, 2.0, 0.3, 2.0, 0.0);
-			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(BlockPos.ofFloored(c).down())), c.x, c.y + 0.2, c.z, 50, 2.0, 0.2, 2.0, 0.12);
-			Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.4F, 0.8F);
+			Jabalinas.impacto(w, c, 5.0);
 			Util.sacudida(w, c, 2.4F, 36.0);
 		}
 

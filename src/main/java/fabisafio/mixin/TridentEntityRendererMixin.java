@@ -1,5 +1,6 @@
 package fabisafio.mixin;
 
+import fabisafio.cliente.JabalinasCliente;
 import fabisafio.coliseo.JabalinaItem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
@@ -9,6 +10,8 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +27,11 @@ public abstract class TridentEntityRendererMixin {
 	private void fabisafio$jabalina(TridentEntity e, float yaw, float delta, MatrixStack m, VertexConsumerProvider vc, int luz, CallbackInfo ci) {
 		ItemStack s = e.getItemStack();
 		if (!(s.getItem() instanceof JabalinaItem)) {
-			return;
+			// el cliente no conoce el objeto del tridente: el servidor avisa de cuáles son jabalinas
+			if (!JabalinasCliente.es(e.getId())) {
+				return;
+			}
+			s = new ItemStack(Registries.ITEM.get(Identifier.of("fabisafio", "jabalina")));
 		}
 		m.push();
 		m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerp(delta, e.prevYaw, e.getYaw()) - 90.0F));

@@ -46,6 +46,7 @@ public final class Coliseo {
 			g.add(PALO_PURGA);
 		});
 		PayloadTypeRegistry.playS2C().register(fabisafio.red.PenisFinalS2C.ID, fabisafio.red.PenisFinalS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(fabisafio.red.JabalinaS2C.ID, fabisafio.red.JabalinaS2C.CODEC);
 		Jefes.registrar();
 		Jabalinas.registrar();
 		PenisFinal.registrar();

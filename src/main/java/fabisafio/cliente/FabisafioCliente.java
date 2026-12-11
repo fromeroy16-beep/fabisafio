@@ -97,6 +97,7 @@ public class FabisafioCliente implements ClientModInitializer {
 				RuletaSimple.empezar(p);
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.JabalinaS2C.ID, (m, ctx) -> JabalinasCliente.marcar(m.entidad()));
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisFinalS2C.ID, (m, ctx) -> fabisafio.cliente.PenisHud.recibir(m));
 		HudRenderCallback.EVENT.register((ctx, tick) -> fabisafio.cliente.PenisHud.dibujar(ctx));
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.SacudidaS2C.ID, (m, ctx) -> fabisafio.cliente.Sacudida.golpe(m.grados()));

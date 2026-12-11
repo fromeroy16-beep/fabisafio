@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -80,7 +81,16 @@ public final class Jabalinas {
 			g.add(EMBLEMA);
 			g.add(PUNTA);
 		});
-		JabalinaItem.AL_LANZAR = e -> SEGUIDAS.add(new Seguida(e));
+		JabalinaItem.AL_LANZAR = e -> {
+			SEGUIDAS.add(new Seguida(e));
+			if (e.getWorld() instanceof ServerWorld w) {
+				for (ServerPlayerEntity p : w.getPlayers()) {
+					if (p.squaredDistanceTo(e) < 160.0 * 160.0) {
+						ServerPlayNetworking.send(p, new fabisafio.red.JabalinaS2C(e.getId()));
+					}
+				}
+			}
+		};
 		ServerTickEvents.END_SERVER_TICK.register(s -> tickSeguidas());
 		ServerLivingEntityEvents.AFTER_DEATH.register(Jabalinas::alMorirMob);
 		Jefes.AL_MORIR.add((w, tipo, pos) -> {
@@ -158,11 +168,35 @@ public final class Jabalinas {
 	}
 
 	/** El efecto de la jabalina al clavarse: una versión pequeña de la del Brute (3 bloques, 6 de daño, sin fuego). */
+	/**
+	 * El estallido propio de la jabalina (no es la explosión de Minecraft: sin bola de humo ni sonido de explosión, no rompe nada):
+	 * onda dorada que se abre por el suelo, chispas hacia arriba, escombros del bloque y un golpe seco de maza.
+	 */
+	public static void impacto(ServerWorld w, Vec3d c, double radio) {
+		net.minecraft.block.BlockState suelo = w.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(c).down());
+		int n = (int) Math.round(10 + radio * 6);
+		for (int i = 0; i < n; i++) {
+			double a = Math.PI * 2.0 * i / n;
+			double dx = Math.cos(a);
+			double dz = Math.sin(a);
+			w.spawnParticles(ParticleTypes.FIREWORK, c.x, c.y + 0.15, c.z, 0, dx, 0.02, dz, 0.18 * radio / 3.0 + 0.1);
+			if (i % 2 == 0) {
+				w.spawnParticles(ParticleTypes.SMALL_FLAME, c.x, c.y + 0.1, c.z, 0, dx, 0.05, dz, 0.12 * radio / 3.0 + 0.06);
+			}
+		}
+		w.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.95F, 0.78F, 0.3F), 1.6F), c.x, c.y + 0.3, c.z,
+			(int) (24 * radio), radio * 0.45, 0.25, radio * 0.45, 0.0);
+		w.spawnParticles(ParticleTypes.END_ROD, c.x, c.y + 0.4, c.z, 0, 0.0, 1.0, 0.0, 0.25);
+		w.spawnParticles(ParticleTypes.END_ROD, c.x, c.y + 0.4, c.z, 10, 0.4, 0.2, 0.4, 0.12);
+		w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.DUST_PILLAR, suelo), c.x, c.y + 0.2, c.z,
+			(int) (20 * radio), radio * 0.4, 0.15, radio * 0.4, 0.15);
+		Util.sonido(w, c, SoundEvents.ITEM_MACE_SMASH_GROUND, 1.0F, 1.15F);
+		Util.sonido(w, c, SoundEvents.ITEM_TRIDENT_HIT_GROUND, 1.0F, 0.9F);
+	}
+
 	private static void estallar(ServerWorld w, TridentEntity e) {
 		Vec3d c = e.getPos();
-		w.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.2, c.z, 1, 0.0, 0.0, 0.0, 0.0);
-		w.spawnParticles(ParticleTypes.CRIT, c.x, c.y + 0.3, c.z, 24, 0.9, 0.3, 0.9, 0.2);
-		Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 0.7F, 1.5F);
+		impacto(w, c, 3.0);
 		net.minecraft.entity.Entity dueno = e.getOwner();
 		for (LivingEntity v : w.getEntitiesByClass(LivingEntity.class, e.getBoundingBox().expand(3.0), x -> x.isAlive() && x != dueno && !(x instanceof PlayerEntity))) {
 			if (v.squaredDistanceTo(c) > 9.0) {
