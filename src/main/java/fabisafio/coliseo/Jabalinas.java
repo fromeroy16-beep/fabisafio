@@ -93,7 +93,7 @@ public final class Jabalinas {
 				p.sendMessage(Text.literal("Recibes un Emblema de gladiador.").formatted(Formatting.GOLD), true);
 			}
 		});
-		LootTableEvents.MODIFY.register((key, tabla, fuente) -> {
+		LootTableEvents.MODIFY.register((key, tabla, fuente, registros) -> {
 			String id = key.getValue().toString();
 			if (id.equals("minecraft:chests/bastion_treasure") || id.equals("minecraft:chests/bastion_other")
 				|| id.equals("minecraft:chests/bastion_bridge") || id.equals("minecraft:chests/bastion_hoglin_stable")
