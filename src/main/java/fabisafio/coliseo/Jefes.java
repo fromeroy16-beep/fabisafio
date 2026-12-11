@@ -116,6 +116,10 @@ public final class Jefes {
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((v, fuente, dano) -> {
 			Jefe j = JEFES.get(v.getUuid());
+			if (j != null && j.fase && !j.muriendo && fuente.getAttacker() instanceof ServerPlayerEntity && v.getWorld() instanceof ServerWorld sw) {
+				sw.spawnParticles(ParticleTypes.ENCHANTED_HIT, v.getX(), v.getY() + v.getHeight() * 0.5, v.getZ(), 6, 0.5, 0.6, 0.5, 0.2);
+				Util.sonido(sw, v.getPos(), SoundEvents.ITEM_SHIELD_BLOCK, 1.0F, 1.3F);
+			}
 			return j == null || !j.inmune();
 		});
 		// El escudo del Brute refleja el 45 % del daño que recibe contra quien se lo hizo.
@@ -358,6 +362,9 @@ public final class Jefes {
 		int oleadaIdx;
 		boolean guardia;
 		int cdGuardia = 60;
+		/** Fase de los gladiadores (a 66 % y 33 %): invulnerable mientras quedan escoltas, con un tope de tiempo por si alguno se atasca. */
+		boolean fase;
+		int faseT;
 
 		Jefe(TipoJefe tipo, MobEntity e, ServerWorld w) {
 			this.tipo = tipo;
@@ -382,7 +389,7 @@ public final class Jefes {
 		}
 
 		boolean inmune() {
-			return muriendo || tag("fab_guardia");
+			return muriendo || tag("fab_guardia") || fase;
 		}
 
 		float frac() {
@@ -466,7 +473,7 @@ public final class Jefes {
 			barra.setPercent(MathHelper.clamp(frac(), 0.0F, 1.0F));
 			if (tipo == TipoJefe.BRUTE) {
 				// El cliente lee el escudo y los gladiadores que faltan del nombre de la barra (separador invisible U+2063).
-				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (colaGlad + colaBall) : tipo.nombre;
+				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (fase ? colaGlad + colaBall + numEsbirros() : 0) : tipo.nombre;
 				if (!nuevo.equals(nombreBarra)) {
 					nombreBarra = nuevo;
 					barra.setName(Text.literal(nuevo).formatted(Formatting.BOLD));
@@ -495,7 +502,19 @@ public final class Jefes {
 
 		/** El escudo morado del Brute mientras queden gladiadores suyos. */
 		boolean escudoActivo() {
-			return tipo == TipoJefe.BRUTE && guardia;
+			return tipo == TipoJefe.BRUTE && (guardia || fase);
+		}
+
+		/** Empieza una fase: grita, invoca a los gladiadores y queda invulnerable hasta que caigan todos. */
+		void activarFase(String marca) {
+			e.addCommandTag(marca);
+			guardia(false);
+			fase = true;
+			faseT = 0;
+			accion = 4;
+			accionT = 44;
+			e.setVelocity(0.0, e.getVelocity().y, 0.0);
+			e.velocityModified = true;
 		}
 
 		/** Alza o baja el escudo: el cliente lo sabe por un nombre invisible (U+2063 «G») y mueve el escudo del kit. */
@@ -519,6 +538,7 @@ public final class Jefes {
 			}
 			muriendo = true;
 			muerteT = 0;
+			fase = false;
 			guardia(false);
 			e.setHealth(1.0F);
 			barra.setPercent(0.0F);
@@ -568,7 +588,26 @@ public final class Jefes {
 
 		void brute() {
 			oleadas();
-			if (objetivo == null) {
+			float f = frac();
+			if (!fase) {
+				if (!tag("fab_inv1") && f <= 0.66F) {
+					activarFase("fab_inv1");
+				} else if (!tag("fab_inv2") && f <= 0.33F) {
+					activarFase("fab_inv2");
+				}
+			} else if (accion != 4) {
+				faseT++;
+				boolean sin = colaGlad + colaBall <= 0 && numEsbirros() <= 0;
+				if ((sin && faseT > 40) || faseT > 2400) {
+					fase = false;
+					colaGlad = 0;
+					colaBall = 0;
+					Util.sonido(w, e.getPos(), SoundEvents.ITEM_SHIELD_BREAK, 1.6F, 0.7F);
+					w.spawnParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + e.getHeight() * 0.5, e.getZ(), 30, e.getWidth() * 0.5, e.getHeight() * 0.4, e.getWidth() * 0.5, 0.15);
+					cd = Math.min(cd, 20);
+				}
+			}
+			if (objetivo == null && accion != 4) {
 				accion = 0;
 				e.setAttacking(false);
 				guardia(false);
@@ -579,6 +618,16 @@ public final class Jefes {
 			}
 			switch (accion) {
 				case 0 -> {
+					if (fase) {
+						// con el escudo de fase puesto no hace otra cosa que perseguir y barrer
+						if (cdBarrido > 0) {
+							cdBarrido--;
+						}
+						if (cdBarrido <= 0 && objetivo != null && distancia() <= 8.0 + e.getWidth() / 2.0) {
+							iniciar(5, jitter(10, 14));
+						}
+						return;
+					}
 					if (cdGuardia > 0) {
 						cdGuardia--;
 					} else if (cd > 0 || cdBarrido > 0) {
