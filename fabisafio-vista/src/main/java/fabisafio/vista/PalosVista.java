@@ -19,6 +19,12 @@ public final class PalosVista {
 	}
 
 	public static void registrar() {
+		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "fragmento_emblema"), new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
+		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "emblema_gladiador"), new Item(new Item.Settings().rarity(Rarity.RARE)));
+		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "punta_jabalina"), new Item(new Item.Settings().rarity(Rarity.RARE)));
+		Item jabalina = new fabisafio.coliseo.JabalinaItem(fabisafio.coliseo.JabalinaItem.ajustes());
+		Registry.register(Registries.ITEM, Identifier.of("fabisafio", "jabalina"), jabalina);
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(g -> g.add(jabalina));
 		Item brute = palo();
 		Item golem = palo();
 		Item rey = palo();
