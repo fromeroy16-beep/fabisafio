@@ -51,12 +51,15 @@ public final class Jabalinas {
 	public static final Item JABALINA = new JabalinaItem(JabalinaItem.ajustes());
 
 	private static final String FAMILIA = "jabalina";
+	/** Nombre invisible de la jabalina lanzada (lo lee el cliente; ver TridentEntityRendererMixin). */
+	public static final String MARCA = "\u2063jabalina";
 	private static final List<Seguida> SEGUIDAS = new ArrayList<>();
 
 	private static final class Seguida {
 		final TridentEntity e;
 		int t;
 		boolean hecha;
+		Vec3d ult;
 
 		Seguida(TridentEntity e) {
 			this.e = e;
@@ -83,6 +86,9 @@ public final class Jabalinas {
 		});
 		JabalinaItem.AL_LANZAR = e -> {
 			SEGUIDAS.add(new Seguida(e));
+			// El cliente no sabe qué objeto es un tridente lanzado: el nombre (invisible) sí viaja y le dice que es una jabalina.
+			e.setCustomName(Text.literal(MARCA));
+			e.setCustomNameVisible(false);
 			if (e.getWorld() instanceof ServerWorld w) {
 				for (ServerPlayerEntity p : w.getPlayers()) {
 					if (p.squaredDistanceTo(e) < 160.0 * 160.0) {
@@ -157,7 +163,11 @@ public final class Jabalinas {
 				continue;
 			}
 			s.t++;
-			if (!s.hecha && s.t > 3 && s.e.getVelocity().length() < 0.45) {
+			// Clavada (en un bloque o en un bicho): apenas se mueve entre un tick y otro. La velocidad no sirve, al clavarse se queda alta.
+			Vec3d ahora = s.e.getPos();
+			boolean quieta = s.ult != null && ahora.squaredDistanceTo(s.ult) < 0.0025;
+			s.ult = ahora;
+			if (!s.hecha && s.t > 2 && quieta) {
 				s.hecha = true;
 				estallar(w, s.e);
 			}

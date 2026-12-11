@@ -42,6 +42,9 @@ public final class GladiadorKit extends FeatureRenderer<MobEntity, PiglinEntityM
 	private final ModelPart brazoI;
 	private final ModelPart piernaD;
 	private final ModelPart piernaI;
+	private final ModelPart escudo;
+	/** Cuánto lleva el escudo levantado (0 al costado, 1 delante), por entidad, para que suba y baje suave. */
+	private static final java.util.Map<Integer, float[]> GUARDIA = new java.util.HashMap<>();
 
 	private GladiadorKit(FeatureRendererContext<MobEntity, PiglinEntityModel<MobEntity>> contexto, ModelPart raiz) {
 		super(contexto);
@@ -53,6 +56,7 @@ public final class GladiadorKit extends FeatureRenderer<MobEntity, PiglinEntityM
 		this.brazoI = raiz.getChild("leftArm");
 		this.piernaD = raiz.getChild("rightLeg");
 		this.piernaI = raiz.getChild("leftLeg");
+		this.escudo = raiz.getChild("escudo");
 	}
 
 	public static void registrar() {
@@ -132,9 +136,13 @@ public final class GladiadorKit extends FeatureRenderer<MobEntity, PiglinEntityM
 			.uv(0, 20).cuboid(-1.55F, 3.55F, -2.55F, 5.1F, 0.9F, 5.1F)
 			.uv(0, 20).cuboid(-1.55F, 8.35F, -2.55F, 5.1F, 0.9F, 5.1F)
 			.uv(0, 0).cuboid(-1.8F, -1.4F, -3F, 6F, 2.2F, 6F)
-			.uv(0, 20).cuboid(-2F, 0.6F, -3.2F, 6.4F, 1F, 6.4F)
-			.uv(64, 20).cuboid(-5F, -1.8F, -5.6F, 12F, 16F, 2F)
-			.uv(0, 20).cuboid(-0.6F, 4.6F, -6F, 3.2F, 3.2F, 0.8F),
+			.uv(0, 20).cuboid(-2F, 0.6F, -3.2F, 6.4F, 1F, 6.4F),
+			ModelTransform.NONE);
+		// El escudo va aparte del brazo: no se tumba cuando el brazo sube a atacar; se mueve solo (a un lado / delante del cuerpo).
+		raiz.addChild("escudo",
+		ModelPartBuilder.create()
+			.uv(64, 20).cuboid(-6F, -8F, -1F, 12F, 16F, 2F)
+			.uv(0, 20).cuboid(-1.6F, -3.4F, -1.4F, 3.2F, 3.2F, 0.8F),
 			ModelTransform.NONE);
 		raiz.addChild("rightLeg", 
 		ModelPartBuilder.create()
@@ -169,6 +177,32 @@ public final class GladiadorKit extends FeatureRenderer<MobEntity, PiglinEntityM
 		pieza(matrices, vc, light, overlay, m.leftArm, this.brazoI);
 		pieza(matrices, vc, light, overlay, m.rightLeg, this.piernaD);
 		pieza(matrices, vc, light, overlay, m.leftLeg, this.piernaI);
+		escudo(matrices, vc, light, overlay, entity, m, tickDelta);
+	}
+
+	/** El escudo: al costado izquierdo, vertical, mientras camina; delante del cuerpo cuando el jefe lo alza (nombre invisible «G»). */
+	private void escudo(MatrixStack matrices, VertexConsumer vc, int light, int overlay, MobEntity entity, PiglinEntityModel<MobEntity> m, float tickDelta) {
+		net.minecraft.text.Text n = entity.getCustomName();
+		boolean alzado = n != null && n.getString().startsWith("\u2063G");
+		float[] g = GUARDIA.computeIfAbsent(entity.getId(), k -> new float[] {0.0F, 0.0F});
+		long ahora = net.minecraft.util.Util.getMeasuringTimeMs();
+		if (g[1] != 0.0F) {
+			float dt = Math.min(0.2F, (ahora - (long) g[1]) / 1000.0F);
+			g[0] = MathHelper.clamp(g[0] + (alzado ? 1.0F : -1.0F) * dt * 5.0F, 0.0F, 1.0F);
+		}
+		g[1] = ahora;
+		if (GUARDIA.size() > 64) {
+			GUARDIA.clear();
+		}
+		float a = g[0] * g[0] * (3.0F - 2.0F * g[0]);
+		// pivote del escudo (centro de la placa): costado -> delante del pecho
+		this.escudo.setPivot(MathHelper.lerp(a, 6.0F, 2.0F), MathHelper.lerp(a, 8.2F, 6.5F), MathHelper.lerp(a, -4.6F, -8.0F));
+		this.escudo.pitch = 0.0F;
+		this.escudo.yaw = 0.0F;
+		this.escudo.roll = 0.0F;
+		matrices.push();
+		this.escudo.render(matrices, vc, light, overlay);
+		matrices.pop();
 	}
 
 	/** Dibuja nuestra pieza con la misma posición y giro que la del piglin. */

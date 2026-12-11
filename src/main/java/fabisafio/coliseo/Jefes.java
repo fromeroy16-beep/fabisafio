@@ -118,6 +118,19 @@ public final class Jefes {
 			Jefe j = JEFES.get(v.getUuid());
 			return j == null || !j.inmune();
 		});
+		// El escudo del Brute refleja el 45 % del daño que recibe contra quien se lo hizo.
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((v, fuente, base, tomado, bloqueado) -> {
+			Jefe j = JEFES.get(v.getUuid());
+			if (j != null && j.guardia && !j.muriendo && fuente.getAttacker() instanceof ServerPlayerEntity p && p.isAlive()
+				&& v.getWorld() instanceof ServerWorld sw) {
+				float r = base * 0.45F;
+				if (r > 0.0F) {
+					p.damage(sw.getDamageSources().thorns(v), r);
+					sw.spawnParticles(ParticleTypes.CRIT, p.getX(), p.getY() + p.getHeight() * 0.6, p.getZ(), 8, 0.3, 0.3, 0.3, 0.3);
+					Util.sonido(sw, v.getPos(), SoundEvents.ITEM_SHIELD_BLOCK, 1.4F, 0.8F);
+				}
+			}
+		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((v, fuente, dano) -> {
 			Jefe j = JEFES.get(v.getUuid());
 			if (j != null) {
@@ -140,9 +153,6 @@ public final class Jefes {
 		Jefe j = JEFES.get(v.getUuid());
 		if (j != null) {
 			f = (float) (TipoJefe.REAL / j.ef);
-			if (j.escudoActivo()) {
-				f *= 0.35F;
-			}
 		} else if (fuente.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity
 			&& fuente.getAttacker() instanceof MobEntity a && a.getCommandTags().contains("fab_ballestero")) {
 			f = 2.0F;
@@ -346,6 +356,8 @@ public final class Jefes {
 		int colaGlad;
 		int colaBall;
 		int oleadaIdx;
+		boolean guardia;
+		int cdGuardia = 60;
 
 		Jefe(TipoJefe tipo, MobEntity e, ServerWorld w) {
 			this.tipo = tipo;
@@ -454,7 +466,7 @@ public final class Jefes {
 			barra.setPercent(MathHelper.clamp(frac(), 0.0F, 1.0F));
 			if (tipo == TipoJefe.BRUTE) {
 				// El cliente lee el escudo y los gladiadores que faltan del nombre de la barra (separador invisible U+2063).
-				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (colaGlad + colaBall + numEsbirros()) : tipo.nombre;
+				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (colaGlad + colaBall) : tipo.nombre;
 				if (!nuevo.equals(nombreBarra)) {
 					nombreBarra = nuevo;
 					barra.setName(Text.literal(nuevo).formatted(Formatting.BOLD));
@@ -483,7 +495,20 @@ public final class Jefes {
 
 		/** El escudo morado del Brute mientras queden gladiadores suyos. */
 		boolean escudoActivo() {
-			return tipo == TipoJefe.BRUTE && tag("fab_inv1") && (colaGlad + colaBall > 0 || numEsbirros() > 0);
+			return tipo == TipoJefe.BRUTE && guardia;
+		}
+
+		/** Alza o baja el escudo: el cliente lo sabe por un nombre invisible (U+2063 «G») y mueve el escudo del kit. */
+		void guardia(boolean on) {
+			if (guardia == on) {
+				return;
+			}
+			guardia = on;
+			e.setCustomName(on ? Text.literal("\u2063G") : null);
+			e.setCustomNameVisible(false);
+			if (on) {
+				Util.sonido(w, e.getPos(), SoundEvents.ITEM_SHIELD_BLOCK, 1.6F, 0.6F);
+			}
 		}
 
 		// ------------------------------------------------------------ muerte
@@ -494,6 +519,7 @@ public final class Jefes {
 			}
 			muriendo = true;
 			muerteT = 0;
+			guardia(false);
 			e.setHealth(1.0F);
 			barra.setPercent(0.0F);
 			e.removeCommandTag("fab_guardia");
@@ -545,22 +571,20 @@ public final class Jefes {
 			if (objetivo == null) {
 				accion = 0;
 				e.setAttacking(false);
+				guardia(false);
 				return;
 			}
 			if (t % 8 == 0 && escudoActivo()) {
 				w.spawnParticles(ParticleTypes.WITCH, e.getX(), e.getY() + e.getHeight() * 0.5, e.getZ(), 10, e.getWidth() * 0.5, e.getHeight() * 0.4, e.getWidth() * 0.5, 0.02);
 			}
-			float f = frac();
 			switch (accion) {
 				case 0 -> {
-					if (!tag("fab_inv1") && f <= 0.66F) {
-						e.addCommandTag("fab_inv1");
-						iniciar(4, 44);
-						return;
-					}
-					if (!tag("fab_inv2") && f <= 0.33F) {
-						e.addCommandTag("fab_inv2");
-						iniciar(4, 44);
+					if (cdGuardia > 0) {
+						cdGuardia--;
+					} else if (cd > 0 || cdBarrido > 0) {
+						// el escudo sale a menudo, en cuanto no está atacando
+						iniciar(10, jitter(70, 100));
+						guardia(true);
 						return;
 					}
 					if (cdBarrido > 0) {
@@ -705,6 +729,22 @@ public final class Jefes {
 						accion = 0;
 						cd = jitter(50, 90);
 						cdBarrido = 20;
+					}
+				}
+				case 10 -> {
+					// Escudo en alto: sigue avanzando despacio hacia ti y refleja parte del daño (ver AFTER_DAMAGE).
+					e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 4, 1, false, false, false));
+					mirar(25.0F);
+					if (cd > 0) {
+						cd--;
+					}
+					if (cdBarrido > 0) {
+						cdBarrido--;
+					}
+					if (--accionT <= 0) {
+						guardia(false);
+						accion = 0;
+						cdGuardia = jitter(60, 100);
 					}
 				}
 				default -> {

@@ -128,7 +128,7 @@ public final class BarrasJefe {
 		switch (t) {
 			case BRUTE -> {
 				texto(ctx, fuente, "BRUTE GLADIADOR", BX + 7, 15, 0xFFFBE7B0);
-				if (escudo >= 0) {
+				if (escudo > 0) {
 					texto(ctx, fuente, "×" + escudo, 197, 15, 0xFFE3CEFF);
 				}
 			}
@@ -140,7 +140,7 @@ public final class BarrasJefe {
 		return Math.round(alto * ESCALA) + 6;
 	}
 
-	/** Extras del Brute, en píxeles de textura: destello y contorno del escudo, muescas de fase (se apagan al pasarlas) e icono. */
+	/** Extras del Brute, en píxeles de textura: destello y contorno del escudo, icono (el Brute ya no tiene fases). */
 	private static void brutePlus(DrawContext ctx, int x0, int total, int ancho, float v, int escudo, int by) {
 		long ms = System.currentTimeMillis();
 		if (escudo >= 0) {
@@ -165,7 +165,7 @@ public final class BarrasJefe {
 			ctx.fill(706, 63, 709, 117, col);
 			ctx.drawTexture(tex("brute_escudo_icono"), 546, 14, 0, 0, 33, 39, 33, 39);
 		}
-		for (double marca : new double[]{2.0 / 3.0, 1.0 / 3.0}) {
+		for (double marca : new double[0]) {
 			int x = x0 + (int) Math.round(total * marca) - 1;
 			boolean vivo = v > marca + 0.0001;
 			ctx.fill(x, by - 3, x + 3, by + 39, vivo ? 0xFFF2D27C : 0xFF3A2A2A);

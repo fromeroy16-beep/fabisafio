@@ -28,7 +28,9 @@ public abstract class TridentEntityRendererMixin {
 		ItemStack s = e.getItemStack();
 		if (!(s.getItem() instanceof JabalinaItem)) {
 			// el cliente no conoce el objeto del tridente: el servidor avisa de cuáles son jabalinas
-			if (!JabalinasCliente.es(e.getId())) {
+			net.minecraft.text.Text n = e.getCustomName();
+			boolean marcada = n != null && n.getString().startsWith("\u2063jabalina");
+			if (!marcada && !JabalinasCliente.es(e.getId())) {
 				return;
 			}
 			s = new ItemStack(Registries.ITEM.get(Identifier.of("fabisafio", "jabalina")));
