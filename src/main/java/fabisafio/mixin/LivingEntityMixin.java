@@ -94,4 +94,16 @@ public abstract class LivingEntityMixin implements fabisafio.granjas.DanoJugador
 	private void fabisafio$visible(Entity quien, CallbackInfoReturnable<Double> cir) {
 		cir.setReturnValue(Efectos.visibilidad((LivingEntity) (Object) this, cir.getReturnValue()));
 	}
+
+	/** Los jefes del coliseo tienen 1024 de vida real y el daño se escala a su vida efectiva; también el escudo del Brute y los virotes. */
+	@Inject(method = "modifyAppliedDamage", at = @At("RETURN"), cancellable = true)
+	private void fabisafio$jefes(DamageSource fuente, float cantidad, CallbackInfoReturnable<Float> cir) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (!self.getWorld().isClient) {
+			float f = fabisafio.coliseo.Jefes.factorDano(self, fuente);
+			if (f != 1.0F) {
+				cir.setReturnValue(cir.getReturnValue() * f);
+			}
+		}
+	}
 }

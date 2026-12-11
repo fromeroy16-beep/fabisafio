@@ -87,10 +87,10 @@ final class Esbirros {
 		}
 		m.setBaby(false);
 		m.setImmuneToZombification(true);
-		vida(m, 50.0);
-		attr(m, EntityAttributes.GENERIC_ATTACK_DAMAGE, 8.0);
+		vida(m, 40.0);
+		attr(m, EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0);
 		attr(m, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.42);
-		m.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
+		m.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Jabalinas.JABALINA));
 		m.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		m.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
 		m.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE));
@@ -106,8 +106,9 @@ final class Esbirros {
 		}
 		m.setBaby(false);
 		m.setImmuneToZombification(true);
-		vida(m, 50.0);
+		vida(m, 40.0);
 		attr(m, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.38);
+		m.addCommandTag("fab_ballestero");
 		ItemStack ballesta = new ItemStack(Items.CROSSBOW);
 		encantar(w, ballesta, Enchantments.QUICK_CHARGE, 2);
 		m.equipStack(EquipmentSlot.MAINHAND, ballesta);

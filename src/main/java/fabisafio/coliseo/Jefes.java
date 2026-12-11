@@ -31,6 +31,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -133,6 +134,22 @@ public final class Jefes {
 		});
 	}
 
+	/** Cuánto se multiplica el daño que recibe "v": la escala de los jefes (vida real 1024 vs efectiva), su escudo y los virotes de los ballesteros. */
+	public static float factorDano(LivingEntity v, net.minecraft.entity.damage.DamageSource fuente) {
+		float f = 1.0F;
+		Jefe j = JEFES.get(v.getUuid());
+		if (j != null) {
+			f = (float) (TipoJefe.REAL / j.ef);
+			if (j.escudoActivo()) {
+				f *= 0.35F;
+			}
+		} else if (fuente.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity
+			&& fuente.getAttacker() instanceof MobEntity a && a.getCommandTags().contains("fab_ballestero")) {
+			f = 2.0F;
+		}
+		return f;
+	}
+
 	private static void restaurarSuelos(MinecraftServer server) {
 		ColiseoDatos d = ColiseoDatos.get(server);
 		for (ColiseoDatos.Pendiente p : new ArrayList<>(d.pendientes)) {
@@ -192,7 +209,7 @@ public final class Jefes {
 			}
 		}
 		Esbirros.attr(m, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0);
-		Esbirros.vida(m, tipo.vida(1));
+		Esbirros.vida(m, TipoJefe.REAL);
 		m.setCustomName(Text.literal(tipo.nombre));
 		m.setCustomNameVisible(false);
 		m.setPersistent();
@@ -316,6 +333,12 @@ public final class Jefes {
 			this.tipo = tipo;
 			this.e = e;
 			this.w = w;
+			this.ef = tipo.vida(1);
+			if (e.getMaxHealth() != (float) TipoJefe.REAL) {
+				double fr = e.getMaxHealth() > 0 ? e.getHealth() / e.getMaxHealth() : 1.0;
+				Esbirros.attr(e, EntityAttributes.GENERIC_MAX_HEALTH, TipoJefe.REAL);
+				e.setHealth((float) (TipoJefe.REAL * fr));
+			}
 			this.barra = new ServerBossBar(Text.literal(tipo.nombre).formatted(Formatting.BOLD), tipo.color, BossBar.Style.NOTCHED_20);
 			barra.setDarkenSky(false);
 			barra.setThickenFog(false);
@@ -356,18 +379,23 @@ public final class Jefes {
 			return min + w.random.nextInt(Math.max(1, max - min + 1));
 		}
 
-		/** Elige entre las opciones por peso, sin repetir la última si hay otra. */
+		/** Elige entre las opciones por peso; nunca repite la última si hay otra posible. */
 		int elegir(int[] pesos) {
-			int total = 0;
+			int otros = 0;
 			for (int i = 0; i < pesos.length; i++) {
-				total += i == ultimo ? pesos[i] / 4 : pesos[i];
+				if (i != ultimo) {
+					otros += pesos[i];
+				}
 			}
+			boolean evitar = otros > 0;
+			int total = evitar ? otros : (ultimo >= 0 && ultimo < pesos.length ? pesos[ultimo] : 0);
 			if (total <= 0) {
 				return -1;
 			}
 			int r = w.random.nextInt(total);
 			for (int i = 0; i < pesos.length; i++) {
-				r -= i == ultimo ? pesos[i] / 4 : pesos[i];
+				int p = evitar && i == ultimo ? 0 : pesos[i];
+				r -= p;
 				if (r < 0) {
 					ultimo = i;
 					return i;
@@ -414,15 +442,20 @@ public final class Jefes {
 			}
 		}
 
-		/** Más jugadores peleando, más vida (solo sube). */
+		/** Más jugadores peleando, más vida efectiva (solo sube; lo ya quitado se conserva). */
 		void escalarVida() {
 			int n = Util.luchadores(w, e.getPos(), 64.0).size();
-			double objetivoHp = tipo.vida(n);
-			double actual = e.getMaxHealth();
-			if (objetivoHp > actual + 0.5) {
-				Esbirros.attr(e, EntityAttributes.GENERIC_MAX_HEALTH, objetivoHp);
-				e.setHealth((float) Math.min(objetivoHp, e.getHealth() + (objetivoHp - actual)));
+			double nuevo = tipo.vida(n);
+			if (nuevo > ef + 0.5) {
+				double hpEf = e.getHealth() / TipoJefe.REAL * ef + (nuevo - ef);
+				ef = nuevo;
+				e.setHealth((float) Math.min(TipoJefe.REAL, hpEf / ef * TipoJefe.REAL));
 			}
+		}
+
+		/** El escudo morado del Brute mientras queden gladiadores suyos. */
+		boolean escudoActivo() {
+			return tipo == TipoJefe.BRUTE && tag("fab_inv1") && (colaGlad + colaBall > 0 || numEsbirros() > 0);
 		}
 
 		// ------------------------------------------------------------ muerte
@@ -476,13 +509,18 @@ public final class Jefes {
 		}
 
 		// ------------------------------------------------------------ BRUTE
-		// acciones: 1 aviso de salto, 2 en el aire, 3 aviso de golpe, 4 rugido que invoca
+		// acciones: 0 libre, 3 aviso de la clavada, 4 grito, 5 aviso del barrido, 6 aviso de la embestida, 7 embistiendo,
+		// 8 aviso de la jabalina, 9 jabalina en vuelo. Casi todo es de área: si uno aguanta el golpe, los demás también lo sufren.
 
 		void brute() {
+			oleadas();
 			if (objetivo == null) {
 				accion = 0;
 				e.setAttacking(false);
 				return;
+			}
+			if (t % 8 == 0 && escudoActivo()) {
+				w.spawnParticles(ParticleTypes.WITCH, e.getX(), e.getY() + e.getHeight() * 0.5, e.getZ(), 10, e.getWidth() * 0.5, e.getHeight() * 0.4, e.getWidth() * 0.5, 0.02);
 			}
 			float f = frac();
 			switch (accion) {
@@ -497,46 +535,31 @@ public final class Jefes {
 						iniciar(4, 44);
 						return;
 					}
+					if (cdBarrido > 0) {
+						cdBarrido--;
+					}
 					if (cd > 0) {
+						// entre habilidades no se queda quieto: persigue y barre con la lanza
 						cd--;
+						if (cdBarrido <= 0 && distancia() <= 8.0 + e.getWidth() / 2.0) {
+							iniciar(5, jitter(10, 14));
+						}
 						return;
 					}
 					double d = distancia();
-					int[] pesos = {d >= 8.0 && d <= 22.0 ? 5 : 0, d <= 8.0 ? 7 : 0};
-					int c = elegir(pesos);
+					int c = elegir(new int[] {d <= 11.0 ? 7 : 0, d >= 7.0 && d <= 30.0 ? 5 : 0, d >= 10.0 ? 5 : 0});
 					if (c == 0) {
+						iniciar(3, jitter(18, 24));
+					} else if (c == 1) {
 						dirX = objetivo.getX() - e.getX();
 						dirZ = objetivo.getZ() - e.getZ();
-						iniciar(1, jitter(12, 18));
-					} else if (c == 1) {
-						iniciar(3, jitter(15, 22));
+						iniciar(6, jitter(18, 24));
+					} else if (c == 2) {
+						jabObj = masLejano(40.0);
+						jabDestino = jabObj.getPos();
+						iniciar(8, 26);
 					} else {
 						cd = 10;
-					}
-				}
-				case 1 -> {
-					congelar();
-					mirar(30.0F);
-					w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, e.getX(), e.getY() + 0.2, e.getZ(), 1, 1.8, 0.0, 1.8, 0.01);
-					if (--accionT <= 0) {
-						double d = Math.max(1.0, Math.hypot(dirX, dirZ));
-						double fuerza = MathHelper.clamp(d / 14.0, 0.5, 1.15);
-						e.setVelocity(dirX / d * fuerza, 0.75 + w.random.nextDouble() * 0.12, dirZ / d * fuerza);
-						e.velocityModified = true;
-						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_RAVAGER_ROAR, 1.5F, 0.8F);
-						accion = 2;
-						aire = 0;
-					}
-				}
-				case 2 -> {
-					aire++;
-					if (aire > 5 && e.isOnGround()) {
-						aterrizarBrute();
-						accion = 0;
-						cd = jitter(45, 100);
-					} else if (aire > 80) {
-						accion = 0;
-						cd = 40;
 					}
 				}
 				case 3 -> {
@@ -544,14 +567,116 @@ public final class Jefes {
 					mirar(18.0F);
 					e.setAttacking(true);
 					if (accionT % 3 == 0) {
-						Util.anillo(w, e.getPos(), 5.5 * (1.0 - accionT / 24.0), ROJO, 18);
+						Util.anillo(w, e.getPos(), 7.0 * (1.0 - accionT / 24.0), ROJO, 20);
 					}
 					if (--accionT <= 0) {
 						e.swingHand(Hand.MAIN_HAND);
 						e.setAttacking(false);
 						golpeBrute();
 						accion = 0;
-						cd = jitter(35, 85);
+						cd = jitter(45, 90);
+						cdBarrido = 16;
+					}
+				}
+				case 5 -> {
+					e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 4, 3, false, false, false));
+					mirar(35.0F);
+					e.setAttacking(true);
+					if (--accionT <= 0) {
+						e.swingHand(Hand.MAIN_HAND);
+						e.setAttacking(false);
+						barrido();
+						accion = 0;
+						cdBarrido = jitter(12, 22);
+					}
+				}
+				case 6 -> {
+					congelar();
+					Util.girar(e, dirX, dirZ, 30.0F);
+					e.setAttacking(true);
+					double dn = Math.max(0.01, Math.hypot(dirX, dirZ));
+					double ux = dirX / dn;
+					double uz = dirZ / dn;
+					if (accionT % 3 == 0) {
+						for (int k = 2; k <= 16; k += 2) {
+							for (int lado = -1; lado <= 1; lado += 2) {
+								w.spawnParticles(ROJO, e.getX() + ux * k - uz * 2.5 * lado, e.getY() + 0.2, e.getZ() + uz * k + ux * 2.5 * lado, 1, 0.0, 0.0, 0.0, 0.0);
+							}
+						}
+					}
+					if (--accionT <= 0) {
+						accion = 7;
+						accionT = 0;
+						tocados.clear();
+						embInicio = e.getPos();
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_RAVAGER_ROAR, 1.6F, 0.7F);
+					}
+				}
+				case 7 -> {
+					accionT++;
+					double dn = Math.max(0.01, Math.hypot(dirX, dirZ));
+					e.setVelocity(dirX / dn * 0.85, e.getVelocity().y, dirZ / dn * 0.85);
+					e.velocityModified = true;
+					Util.girar(e, dirX, dirZ, 40.0F);
+					recorrido = Math.hypot(e.getX() - embInicio.x, e.getZ() - embInicio.z);
+					w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, e.getX(), e.getY() + 0.2, e.getZ(), 2, 1.2, 0.0, 1.2, 0.01);
+					double cuerpo = e.getWidth() / 2.0;
+					for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), cuerpo + 5.0)) {
+						if (tocados.contains(p.getUuid())) {
+							continue;
+						}
+						double dist = Math.hypot(p.getX() - e.getX(), p.getZ() - e.getZ()) - cuerpo;
+						if (dist <= 2.2 && Math.abs(p.getY() - e.getY()) < 4.5) {
+							tocados.add(p.getUuid());
+							Util.golpear(w, e, p, 50.0F, 1.3, 0.5);
+						}
+					}
+					if (recorrido >= 14.0 || accionT > 40) {
+						e.setVelocity(0.0, e.getVelocity().y, 0.0);
+						e.velocityModified = true;
+						Vec3d c = e.getPos();
+						onda(c, 5.0, 35.0F, 1.6, 0.55);
+						w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(e.getBlockPos().down())), c.x, c.y + 0.2, c.z, 50, 2.5, 0.2, 2.5, 0.12);
+						Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.2F, 0.8F);
+						Util.sacudida(w, c, 2.6F, 36.0);
+						accion = 0;
+						cd = jitter(50, 90);
+						cdBarrido = 18;
+					}
+				}
+				case 8 -> {
+					congelar();
+					e.setAttacking(true);
+					if (jabObj == null || !jabObj.isAlive()) {
+						jabObj = objetivo;
+					}
+					if (accionT > 8) {
+						jabDestino = jabObj.getPos();
+					}
+					Util.girar(e, jabDestino.x - e.getX(), jabDestino.z - e.getZ(), 30.0F);
+					if (accionT % 3 == 0) {
+						Util.anillo(w, jabDestino, 5.0, ROJO, 28);
+					}
+					if (--accionT <= 0) {
+						e.swingHand(Hand.MAIN_HAND);
+						e.setAttacking(false);
+						jabOrigen = e.getPos().add(0.0, e.getHeight() * 0.8, 0.0);
+						vueloT = 0;
+						accion = 9;
+						Util.sonido(w, e.getPos(), SoundEvents.ITEM_TRIDENT_THROW.value(), 2.0F, 0.6F);
+					}
+				}
+				case 9 -> {
+					vueloT++;
+					double p = Math.min(1.0, vueloT / 12.0);
+					Vec3d pos = jabOrigen.lerp(jabDestino, p).add(0.0, Math.sin(p * Math.PI) * 2.5, 0.0);
+					w.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Jabalinas.JABALINA)), pos.x, pos.y, pos.z, 3, 0.1, 0.1, 0.1, 0.02);
+					w.spawnParticles(ParticleTypes.CRIT, pos.x, pos.y, pos.z, 4, 0.2, 0.2, 0.2, 0.05);
+					if (vueloT >= 12) {
+						impactoJabalina();
+						accion = 0;
+						cd = jitter(50, 90);
+						cdBarrido = 20;
 					}
 				}
 				default -> {
@@ -569,6 +694,7 @@ public final class Jefes {
 						invocarGladiadores();
 						accion = 0;
 						cd = 50;
+						cdBarrido = 30;
 					}
 				}
 			}
@@ -579,23 +705,65 @@ public final class Jefes {
 			accionT = ticks;
 		}
 
-		void aterrizarBrute() {
-			Vec3d c = e.getPos();
-			onda(c, 7.0, 7.0F, 1.5, 0.55);
-			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(e.getBlockPos().down())), c.x, c.y + 0.2, c.z, 70, 3.0, 0.2, 3.0, 0.15);
-			w.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.3, c.z, 6, 2.5, 0.2, 2.5, 0.0);
-			Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.4F, 0.7F);
-			Util.sacudida(w, c, 3.0F, 36.0);
+		/** El jugador más lejano (para la jabalina); si ninguno está a más de 10 bloques, el objetivo de siempre. */
+		LivingEntity masLejano(double radio) {
+			LivingEntity mejor = objetivo;
+			double dm = -1.0;
+			for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), radio)) {
+				double d = Math.hypot(p.getX() - e.getX(), p.getZ() - e.getZ());
+				if (d > dm) {
+					dm = d;
+					mejor = p;
+				}
+			}
+			return mejor;
+		}
+
+		/** El ataque de siempre: un barrido ancho con la lanza delante; pega a todos los del abanico. */
+		void barrido() {
+			double alcance = 7.5 + e.getWidth() / 2.0;
+			float yaw = e.getYaw();
+			for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), alcance + 3.0)) {
+				if (Util.enCono(e, yaw, p, alcance, 60.0)) {
+					Util.golpear(w, e, p, 30.0F, 1.1, 0.35);
+				}
+			}
+			double rad = Math.toRadians(yaw);
+			for (int k = 3; k <= 7; k += 2) {
+				w.spawnParticles(ParticleTypes.SWEEP_ATTACK, e.getX() - Math.sin(rad) * k, e.getY() + 1.6, e.getZ() + Math.cos(rad) * k, 1, 0.0, 0.0, 0.0, 0.0);
+			}
+			Util.sonido(w, e.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.6F, 0.6F);
+			Util.sacudida(w, e.getPos(), 0.8F, 20.0);
 		}
 
 		void golpeBrute() {
 			Vec3d c = e.getPos();
-			onda(c, 6.5, 9.0F, 1.7, 0.6);
+			onda(c, 7.0, 50.0F, 1.8, 0.6);
 			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(e.getBlockPos().down())), c.x, c.y + 0.2, c.z, 60, 3.0, 0.2, 3.0, 0.12);
 			w.spawnParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y + 1.2, c.z, 5, 2.5, 0.4, 2.5, 0.0);
 			Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.2F, 0.9F);
 			Util.sonido(w, c, SoundEvents.BLOCK_ANVIL_LAND, 1.0F, 0.6F);
 			Util.sacudida(w, c, 3.4F, 36.0);
+		}
+
+		/** La jabalina del jefe al clavarse: explota en 5 bloques alrededor del punto. */
+		void impactoJabalina() {
+			Vec3d c = jabDestino;
+			for (ServerPlayerEntity p : Util.luchadores(w, c, 7.0)) {
+				double dx = p.getX() - c.x;
+				double dz = p.getZ() - c.z;
+				double d = Math.hypot(dx, dz);
+				if (d <= 5.0 && Math.abs(p.getY() - c.y) < 4.0) {
+					p.damage(w.getDamageSources().mobAttack(e), 50.0F);
+					double n = Math.max(0.1, d);
+					p.addVelocity(dx / n * 1.3, 0.55, dz / n * 1.3);
+					p.velocityModified = true;
+				}
+			}
+			w.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.5, c.z, 5, 2.0, 0.3, 2.0, 0.0);
+			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(BlockPos.ofFloored(c).down())), c.x, c.y + 0.2, c.z, 50, 2.0, 0.2, 2.0, 0.12);
+			Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.4F, 0.8F);
+			Util.sacudida(w, c, 2.4F, 36.0);
 		}
 
 		/** Daño redondo alrededor (desde el borde del cuerpo, no desde el centro). */
@@ -609,18 +777,47 @@ public final class Jefes {
 			}
 		}
 
+		/** El grito: pulso que empuja a todos y trae a los gladiadores en oleadas (2 gladiadores y 3 ballesteros por jugador). */
 		void invocarGladiadores() {
 			Vec3d c = e.getPos();
 			Util.sonido(w, c, SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1.5F, 0.6F);
-			int n = 4;
-			for (int i = 0; i < n; i++) {
-				double a = w.random.nextDouble() * Math.PI * 2.0;
-				double r = e.getWidth() / 2.0 + 2.5 + w.random.nextDouble() * 2.0;
+			Util.anillo(w, c, 9.0, AZUL, 48);
+			for (ServerPlayerEntity p : Util.luchadores(w, c, 9.0 + e.getWidth() / 2.0)) {
+				Util.golpear(w, e, p, 12.0F, 1.6, 0.6);
+				p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 1));
+			}
+			int n = Math.max(1, Util.luchadores(w, c, 64.0).size());
+			colaGlad += 2 * n;
+			colaBall += 3 * n;
+		}
+
+		/** Saca de la cola hasta 4 guerreros por segundo por las 4 esquinas, con un máximo de 40 vivos a la vez. */
+		void oleadas() {
+			if (colaGlad + colaBall <= 0 || t % 20 != 0) {
+				return;
+			}
+			int libres = 40 - numEsbirros();
+			if (libres <= 0) {
+				return;
+			}
+			Vec3d c = e.getPos();
+			for (int i = 0; i < Math.min(4, libres) && colaGlad + colaBall > 0; i++) {
+				boolean glad = colaBall <= 0 || (colaGlad > 0 && colaGlad * 3 >= colaBall * 2);
+				double a = (oleadaIdx++ % 4) * Math.PI / 2.0 + Math.PI / 4.0 + (w.random.nextDouble() - 0.5) * 0.5;
+				double r = 14.0 + w.random.nextDouble() * 3.0;
 				Vec3d s = Util.suelo(w, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r);
+				if (s == null) {
+					s = Util.suelo(w, c.x + Math.cos(a) * 6.0, c.y, c.z + Math.sin(a) * 6.0);
+				}
 				if (s == null) {
 					s = c;
 				}
-				MobEntity m = i < 3 ? Esbirros.gladiador(w, s) : Esbirros.ballestero(w, s);
+				MobEntity m = glad ? Esbirros.gladiador(w, s) : Esbirros.ballestero(w, s);
+				if (glad) {
+					colaGlad--;
+				} else {
+					colaBall--;
+				}
 				if (m != null) {
 					w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, s.x, s.y + 1.0, s.z, 24, 0.3, 0.8, 0.3, 0.05);
 					if (objetivo != null) {

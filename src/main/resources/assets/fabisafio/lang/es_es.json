@@ -110,5 +110,9 @@
   "item.fabisafio.palo_golem": "Palo del Gólem de magma",
   "item.fabisafio.palo_rey": "Palo del Rey Wither",
   "item.fabisafio.palo_purga": "Palo de borrado del coliseo",
-  "item.fabisafio.palo_penis": "Palo del Peñis gigante"
+  "item.fabisafio.palo_penis": "Palo del Peñis gigante",
+  "item.fabisafio.jabalina": "Jabalina de gladiador",
+  "item.fabisafio.punta_jabalina": "Punta de jabalina",
+  "item.fabisafio.emblema_gladiador": "Emblema de gladiador",
+  "item.fabisafio.fragmento_emblema": "Fragmento de emblema"
 }

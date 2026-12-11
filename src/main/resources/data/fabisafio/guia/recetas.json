@@ -242,6 +242,16 @@
    "recetas": [
     "v_turtle_helmet"
    ]
+  },
+  {
+   "id": "jabalina",
+   "nombre": "Jabalina de gladiador",
+   "grupo": "Coliseo",
+   "recetas": [
+    "emblema_gladiador",
+    "punta_jabalina",
+    "jabalina"
+   ]
   }
  ],
  "recetas": {
@@ -1451,6 +1461,47 @@
     "X": "minecraft:scute"
    },
    "vanilla": "minecraft:turtle_helmet"
+  },
+  "emblema_gladiador": {
+   "res": "fabisafio:emblema_gladiador",
+   "n": 1,
+   "tipo": "sin_forma",
+   "ing": [
+    "fabisafio:fragmento_emblema",
+    "fabisafio:fragmento_emblema",
+    "fabisafio:fragmento_emblema",
+    "fabisafio:fragmento_emblema",
+    "minecraft:gold_ingot"
+   ]
+  },
+  "punta_jabalina": {
+   "res": "fabisafio:punta_jabalina",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    " N ",
+    "DED"
+   ],
+   "clave": {
+    "N": "minecraft:netherite_ingot",
+    "D": "minecraft:diamond",
+    "E": "fabisafio:emblema_gladiador"
+   }
+  },
+  "jabalina": {
+   "res": "fabisafio:jabalina",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    " IP",
+    " B ",
+    "B  "
+   ],
+   "clave": {
+    "I": "minecraft:iron_ingot",
+    "P": "fabisafio:punta_jabalina",
+    "B": "minecraft:blaze_rod"
+   }
   }
  }
 }
