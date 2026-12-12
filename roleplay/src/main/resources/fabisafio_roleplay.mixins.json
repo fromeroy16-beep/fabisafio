@@ -4,7 +4,9 @@
   "package": "fabisafio.roleplay.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerListEntryMixin"
+    "PlayerListEntryMixin",
+    "PlayerEntityRendererMixin",
+    "ArmorFeatureRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

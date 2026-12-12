@@ -40,6 +40,8 @@ public final class Skins {
 	public record Skin(String id, String nombre, boolean fina, int huella, byte[] png) {
 	}
 
+	/** La forma de panda rojo viene incluida en el mod: no es un archivo, todos los roleplayers la pueden elegir y su dibujo está en el mod. */
+	public static final String PANDA = "panda_rojo";
 	private static final int MAX_BYTES = 65536;
 	private static final Map<String, Skin> BIBLIOTECA = new LinkedHashMap<>();
 	private static final Map<UUID, Long> ULTIMO_CAMBIO = new HashMap<>();
@@ -72,6 +74,7 @@ public final class Skins {
 	/** Vuelve a leer la carpeta. Devuelve cuántas skins quedaron cargadas. */
 	public static synchronized int recargar() {
 		BIBLIOTECA.clear();
+		BIBLIOTECA.put(PANDA, new Skin(PANDA, "Panda rojo", false, 7001, new byte[0]));
 		try (DirectoryStream<Path> ds = Files.newDirectoryStream(carpeta, "*.png")) {
 			List<Path> archivos = new ArrayList<>();
 			ds.forEach(archivos::add);
@@ -92,6 +95,10 @@ public final class Skins {
 		boolean fina = base.endsWith(".fina");
 		if (fina) {
 			base = base.substring(0, base.length() - 5);
+		}
+		if (base.equals(PANDA)) {
+			System.err.println("[fabisafio_roleplay] el nombre panda_rojo está reservado para la forma de panda incluida: " + archivo);
+			return;
 		}
 		if (!base.matches("[a-z0-9_-]{1,32}")) {
 			System.err.println("[fabisafio_roleplay] nombre de skin no válido (solo letras, números, - y _): " + archivo);
@@ -147,7 +154,7 @@ public final class Skins {
 		}
 		List<String> propias = Roleplay.datos.skinsPorJugador.get(id.toString());
 		for (Skin s : BIBLIOTECA.values()) {
-			if (Roleplay.datos.skinsGlobales.contains(s.id()) || (propias != null && propias.contains(s.id()))) {
+			if (s.id().equals(PANDA) || Roleplay.datos.skinsGlobales.contains(s.id()) || (propias != null && propias.contains(s.id()))) {
 				r.add(s);
 			}
 		}
@@ -161,6 +168,11 @@ public final class Skins {
 			}
 		}
 		return false;
+	}
+
+	/** ¿Este jugador lleva puesto el panda? */
+	public static boolean esPanda(UUID id) {
+		return PANDA.equals(Roleplay.datos.skinElegida.get(id.toString()));
 	}
 
 	public static boolean existe(String id) {
@@ -219,6 +231,10 @@ public final class Skins {
 			Roleplay.datos.skinElegida.put(id.toString(), skin);
 		}
 		Roleplay.guardar();
+		ServerPlayerEntity sp = server.getPlayerManager().getPlayer(id);
+		if (sp != null) {
+			Roleplay.aplicar(sp);   // el panda cambia el tamaño de su caja de golpes
+		}
 		ElegidaS2C aviso = new ElegidaS2C(id, s == null ? "" : s.id(), s == null ? 0 : s.huella());
 		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
 			if (ServerPlayNetworking.canSend(p, ElegidaS2C.ID)) {
@@ -268,7 +284,7 @@ public final class Skins {
 
 	private static void mandarTextura(ServerPlayerEntity p, String id) {
 		Skin s = skin(id);
-		if (s != null && ServerPlayNetworking.canSend(p, TexturaS2C.ID)) {
+		if (s != null && s.png().length > 0 && ServerPlayNetworking.canSend(p, TexturaS2C.ID)) {
 			ServerPlayNetworking.send(p, new TexturaS2C(s.id(), s.fina(), s.huella(), s.png()));
 		}
 	}

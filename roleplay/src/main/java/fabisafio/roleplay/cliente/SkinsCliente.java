@@ -130,6 +130,9 @@ public final class SkinsCliente implements ClientModInitializer {
 	}
 
 	private static void pedir(String id) {
+		if (PANDA.equals(id)) {
+			return;
+		}
 		if (PEDIDAS.add(id) && ClientPlayNetworking.canSend(PedirTexturaC2S.ID)) {
 			ClientPlayNetworking.send(new PedirTexturaC2S(id));
 		}
@@ -165,6 +168,11 @@ public final class SkinsCliente implements ClientModInitializer {
 		if (id == null || id.isEmpty()) {
 			return original;
 		}
+		if (PANDA.equals(id)) {
+			// el panda trae su propio cuerpo: la skin humana se deja transparente
+			return new SkinTextures(PandaModelo.transparente(), null, original.capeTexture(), original.elytraTexture(),
+				SkinTextures.Model.WIDE, original.secure());
+		}
 		Lista t = TEXTURAS.get(id);
 		if (t == null) {
 			pedir(id);
@@ -172,6 +180,19 @@ public final class SkinsCliente implements ClientModInitializer {
 		}
 		return new SkinTextures(t.textura(), null, original.capeTexture(), original.elytraTexture(),
 			t.fina() ? SkinTextures.Model.SLIM : SkinTextures.Model.WIDE, original.secure());
+	}
+
+	/** El id de la forma de panda rojo, que viene incluida en el mod. */
+	public static final String PANDA = "panda_rojo";
+
+	/** ¿Este jugador lleva puesto el panda rojo (o lo está probando en su panel)? */
+	public static boolean esPanda(UUID jugador) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (vistaPrevia != null && mc.player != null && mc.player.getUuid().equals(jugador)) {
+			return PANDA.equals(vistaPrevia);
+		}
+		Puesta p = ELEGIDAS.get(jugador);
+		return p != null && PANDA.equals(p.id());
 	}
 
 	static void vistaPrevia(String id) {

@@ -65,6 +65,8 @@ public final class Roleplay implements ModInitializer {
 	static Datos datos = new Datos();
 	/** Id del mod (para los nombres de la red). */
 	public static final String ID_MOD = "fabisafio_roleplay";
+	/** Cuánto más chico que una persona es el panda rojo (su dibujo mide unos 1,3 bloques). */
+	static final double FACTOR_PANDA = 0.72;
 	private static Path archivo;
 
 	@Override
@@ -141,7 +143,7 @@ public final class Roleplay implements ModInitializer {
 	}
 
 	/** Deja al jugador con el tamaño que le toca: el suyo si es roleplayer, el normal si no. */
-	private static void aplicar(ServerPlayerEntity p) {
+	static void aplicar(ServerPlayerEntity p) {
 		String id = p.getUuidAsString();
 		double v = 1.0;
 		if (esRoleplayer(p.getUuid())) {
@@ -153,6 +155,9 @@ public final class Roleplay implements ModInitializer {
 		} else {
 			datos.tamanos.remove(id);
 			guardar();
+		}
+		if (Skins.esPanda(p.getUuid())) {
+			v *= FACTOR_PANDA;   // el panda es más chico que una persona
 		}
 		poner(p, EntityAttributes.GENERIC_SCALE, v);
 		if (datos.proporcional) {
@@ -212,7 +217,8 @@ public final class Roleplay implements ModInitializer {
 			fuente.sendError(Text.literal("Solo los roleplayers pueden cambiar su tamaño."));
 			return 0;
 		}
-		double actual = p.getAttributeValue(EntityAttributes.GENERIC_SCALE);
+		Double elegido = datos.tamanos.get(p.getUuidAsString());
+		double actual = elegido == null ? 1.0 : elegido;
 		fuente.sendFeedback(() -> ok("Tu tamaño es " + num(actual) + ". Puedes elegir entre " + num(datos.minimo) + " y " + num(datos.maximo)
 			+ " con /tamano <valor> (1 es lo normal; /tamano restablecer vuelve a eso)."), false);
 		return 1;
