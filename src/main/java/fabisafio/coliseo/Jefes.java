@@ -157,6 +157,9 @@ public final class Jefes {
 		Jefe j = JEFES.get(v.getUuid());
 		if (j != null) {
 			f = (float) (TipoJefe.REAL / j.ef);
+			if (j.agotado) {
+				f *= 1.6F;
+			}
 		} else if (fuente.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity
 			&& fuente.getAttacker() instanceof MobEntity a && a.getCommandTags().contains("fab_ballestero")) {
 			f = 2.0F;
@@ -365,6 +368,17 @@ public final class Jefes {
 		/** Fase de los gladiadores (a 66 % y 33 %): invulnerable mientras quedan escoltas, con un tope de tiempo por si alguno se atasca. */
 		boolean fase;
 		int faseT;
+		/** Gólem: agotado (recibe más daño), pausa entre habilidades, proyectiles y charcos, meteoro y erupciones. */
+		boolean agotado;
+		int cdHab = 90;
+		final List<Proy> proys = new ArrayList<>();
+		final List<Poza> pozas = new ArrayList<>();
+		final Map<UUID, Integer> contacto = new HashMap<>();
+		int mEtapa;
+		int mT;
+		Vec3d mObj = Vec3d.ZERO;
+		final List<Vec3d> erupObj = new ArrayList<>();
+		String nombreGolem = "";
 
 		Jefe(TipoJefe tipo, MobEntity e, ServerWorld w) {
 			this.tipo = tipo;
@@ -471,7 +485,16 @@ public final class Jefes {
 
 		void actualizarBarra() {
 			barra.setPercent(MathHelper.clamp(frac(), 0.0F, 1.0F));
-			if (tipo == TipoJefe.BRUTE) {
+			if (tipo == TipoJefe.GOLEM) {
+				// El cliente dibuja la coraza según la fase y si está agotado: lo lee del nombre (invisible) de la entidad.
+				String nm = tipo.nombre + "\u2063F" + (tag("fab_inv2") ? 3 : tag("fab_inv1") ? 2 : 1) + (agotado ? "X" : "");
+				if (!nm.equals(nombreGolem)) {
+					nombreGolem = nm;
+					e.setCustomName(Text.literal(nm));
+					e.setCustomNameVisible(false);
+				}
+			}
+			if (tipo == TipoJefe.BRUTE || tipo == TipoJefe.GOLEM) {
 				// El cliente lee el escudo y los gladiadores que faltan del nombre de la barra (separador invisible U+2063).
 				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (fase ? colaGlad + colaBall + numEsbirros() : 0) : tipo.nombre;
 				if (!nuevo.equals(nombreBarra)) {
@@ -502,7 +525,7 @@ public final class Jefes {
 
 		/** El escudo morado del Brute mientras queden gladiadores suyos. */
 		boolean escudoActivo() {
-			return tipo == TipoJefe.BRUTE && (guardia || fase);
+			return (tipo == TipoJefe.BRUTE && (guardia || fase)) || (tipo == TipoJefe.GOLEM && fase);
 		}
 
 		/** Empieza una fase: grita, invoca a los gladiadores y queda invulnerable hasta que caigan todos. */
@@ -943,28 +966,158 @@ public final class Jefes {
 		}
 
 		// ------------------------------------------------------------ GÓLEM
-		// acciones: 0 saltitos, 1 aviso del golpe, 2 en el aire del golpe
+		// acciones: 0 saltos (ataque básico: el golpe del cubo de magma al tocarte), 1 aviso del martillazo, 2 en el aire del martillazo,
+		// 3 aviso de la escoria, 4 grito de fase, 5 meteoro, 6 aviso de las erupciones, 7 agotado (recibe más daño).
+
+		/** Bola de escoria en vuelo. */
+		private static final class Proy {
+			final Vec3d orig;
+			final Vec3d dest;
+			int t;
+
+			Proy(Vec3d orig, Vec3d dest) {
+				this.orig = orig;
+				this.dest = dest;
+			}
+		}
+
+		/** Charco de fuego que deja una bola de escoria. */
+		private static final class Poza {
+			final Vec3d c;
+			int t;
+
+			Poza(Vec3d c) {
+				this.c = c;
+			}
+		}
 
 		void golem() {
-			if (objetivo == null) {
+			tickEfectosGolem();
+			float f = frac();
+			if (!fase) {
+				if (!tag("fab_inv1") && f <= 0.66F) {
+					activarFase("fab_inv1");
+				} else if (!tag("fab_inv2") && f <= 0.33F) {
+					activarFase("fab_inv2");
+				}
+			} else if (accion != 4) {
+				faseT++;
+				boolean sin = colaGlad <= 0 && numEsbirros() <= 0;
+				if ((sin && faseT > 40) || faseT > 2400) {
+					fase = false;
+					colaGlad = 0;
+					Util.sonido(w, e.getPos(), SoundEvents.ITEM_SHIELD_BREAK, 1.8F, 0.6F);
+					w.spawnParticles(ParticleTypes.LAVA, e.getX(), e.getY() + e.getHeight() * 0.5, e.getZ(), 40, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.2);
+					cd = Math.min(cd, 20);
+				}
+			}
+			colasGolem();
+			if (objetivo == null && accion != 4) {
 				return;
 			}
 			boolean suelo = e.isOnGround();
-			if (accion == 2) {
-				aire++;
-				mirar(8.0F);
-				if (aire > 6 && suelo) {
-					golpeGolem();
-					accion = 0;
-					aire = 0;
-					golpeCd = frac() < 0.5F ? jitter(110, 190) : jitter(200, 320);
-					cd = jitter(16, 30);
-				} else if (aire > 140) {
-					accion = 0;
-					aire = 0;
+			switch (accion) {
+				case 4 -> {
+					e.setVelocity(0.0, e.getVelocity().y, 0.0);
+					e.getNavigation().stop();
+					mirar(15.0F);
+					if (accionT % 3 == 0) {
+						Util.anillo(w, e.getPos(), e.getWidth() / 2.0 + 6.0 * (1.0 - accionT / 44.0), NARANJA, 36);
+						w.spawnParticles(ParticleTypes.LAVA, e.getX(), e.getY() + e.getHeight() * 0.6, e.getZ(), 4, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.1);
+					}
+					if (accionT == 40) {
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_SQUISH, 2.0F, 0.4F);
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_RAVAGER_ROAR, 1.8F, 0.5F);
+						Util.sacudida(w, e.getPos(), 2.4F, 36.0);
+					}
+					if (--accionT <= 0) {
+						Vec3d c = e.getPos();
+						onda(c, e.getWidth() / 2.0 + 6.0, 8.0F, 1.6, 0.6);
+						Util.anillo(w, c, e.getWidth() / 2.0 + 6.0, ParticleTypes.FLAME, 48);
+						w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 0.5, c.z, 2, 2.0, 0.2, 2.0, 0.0);
+						int n = Math.max(1, Util.luchadores(w, c, 64.0).size());
+						colaGlad += 2 * n;
+						accion = 0;
+						cd = 40;
+						cdHab = 100;
+					}
+					return;
 				}
-				return;
+				case 7 -> {
+					// agotado: quieto, con el núcleo al descubierto
+					e.setVelocity(0.0, e.getVelocity().y, 0.0);
+					e.getNavigation().stop();
+					if (accionT % 6 == 0) {
+						w.spawnParticles(ParticleTypes.SMOKE, e.getX(), e.getY() + e.getHeight() * 0.9, e.getZ(), 6, e.getWidth() * 0.3, 0.3, e.getWidth() * 0.3, 0.02);
+					}
+					if (--accionT <= 0) {
+						agotado = false;
+						accion = 0;
+						cd = jitter(16, 30);
+					}
+					return;
+				}
+				case 2 -> {
+					aire++;
+					mirar(8.0F);
+					contactosGolem();
+					if (aire > 6 && suelo) {
+						golpeGolem();
+						iniciarAgotado();
+					} else if (aire > 140) {
+						accion = 0;
+						aire = 0;
+					}
+					return;
+				}
+				case 1 -> {
+					if (!suelo) {
+						return;
+					}
+					e.setVelocity(0.0, 0.0, 0.0);
+					mirar(20.0F);
+					double ancho = e.getWidth() / 2.0;
+					if (accionT % 2 == 0) {
+						Util.anillo(w, e.getPos(), ancho * (1.1 - accionT / 40.0), NARANJA, 22);
+					}
+					if (--accionT <= 0) {
+						double d = Math.max(1.0, distancia());
+						double v = MathHelper.clamp(d / 18.0, 0.18, 0.5);
+						e.setVelocity((objetivo.getX() - e.getX()) / d * v, 1.0, (objetivo.getZ() - e.getZ()) / d * v);
+						e.velocityModified = true;
+						accion = 2;
+						aire = 1;
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_JUMP, 2.0F, 0.5F);
+					}
+					return;
+				}
+				case 3 -> {
+					e.setVelocity(0.0, e.getVelocity().y, 0.0);
+					mirar(20.0F);
+					if (accionT == 14) {
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_SQUISH, 2.0F, 0.6F);
+					}
+					if (--accionT <= 0) {
+						lanzarEscoria();
+						accion = 0;
+						cd = jitter(14, 24);
+						cdHab = habilidadCd();
+					}
+					return;
+				}
+				case 5 -> {
+					meteoro(suelo);
+					return;
+				}
+				case 6 -> {
+					erupciones();
+					return;
+				}
+				default -> {
+				}
 			}
+			// acción 0: saltos y el ataque básico
+			contactosGolem();
 			if (!suelo) {
 				if (aire > 0) {
 					aire++;
@@ -977,24 +1130,8 @@ public final class Jefes {
 				pisoton();
 				cd = jitter(8, 20);
 			}
-			golpeCd--;
-			if (accion == 1) {
-				e.setVelocity(0.0, 0.0, 0.0);
-				mirar(20.0F);
-				double ancho = e.getWidth() / 2.0;
-				if (accionT % 2 == 0) {
-					Util.anillo(w, e.getPos(), ancho * (1.1 - accionT / 40.0), NARANJA, 22);
-				}
-				if (--accionT <= 0) {
-					double d = Math.max(1.0, distancia());
-					double v = MathHelper.clamp(d / 18.0, 0.18, 0.5);
-					e.setVelocity((objetivo.getX() - e.getX()) / d * v, 1.0, (objetivo.getZ() - e.getZ()) / d * v);
-					e.velocityModified = true;
-					accion = 2;
-					aire = 1;
-					Util.sonido(w, e.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_JUMP, 2.0F, 0.5F);
-				}
-				return;
+			if (cdHab > 0) {
+				cdHab--;
 			}
 			mirar(10.0F);
 			if (cd > 0) {
@@ -1002,10 +1139,69 @@ public final class Jefes {
 				e.setVelocity(0.0, e.getVelocity().y, 0.0);
 				return;
 			}
-			if (golpeCd <= 0 && distancia() < 20.0) {
-				iniciar(1, jitter(14, 20));
+			if (cdHab <= 0 && !fase && elegirHabilidad()) {
 				return;
 			}
+			saltito();
+		}
+
+		int habilidadCd() {
+			return fase3() ? jitter(55, 95) : tag("fab_inv1") ? jitter(70, 120) : jitter(80, 140);
+		}
+
+		boolean fase3() {
+			return tag("fab_inv2");
+		}
+
+		/** Pasa a agotado: quieto 3 s y recibe más daño. */
+		void iniciarAgotado() {
+			accion = 7;
+			accionT = 60;
+			aire = 0;
+			agotado = true;
+			cdHab = habilidadCd();
+			Util.sonido(w, e.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_SQUISH, 2.0F, 0.3F);
+		}
+
+		/** Elige una habilidad según la fase; devuelve si empezó alguna. */
+		boolean elegirHabilidad() {
+			double d = distancia();
+			int c = elegir(new int[] {d < 20.0 ? 3 : 0, d >= 5.0 ? 3 : 0, tag("fab_inv1") ? 2 : 0, fase3() ? 3 : 0});
+			switch (c) {
+				case 0 -> iniciar(1, jitter(14, 20));
+				case 1 -> iniciar(3, 22);
+				case 2 -> {
+					accion = 5;
+					mEtapa = 0;
+					mT = 0;
+					mObj = masLejano(64.0).getPos();
+				}
+				case 3 -> {
+					accion = 6;
+					accionT = 24;
+					erupObj.clear();
+					List<ServerPlayerEntity> ps = new ArrayList<>(Util.luchadores(w, e.getPos(), 64.0));
+					java.util.Collections.shuffle(ps, new java.util.Random(w.random.nextLong()));
+					for (int i = 0; i < Math.min(6, Math.max(3, ps.size())); i++) {
+						if (i < ps.size()) {
+							erupObj.add(ps.get(i).getPos());
+						} else {
+							double a = w.random.nextDouble() * Math.PI * 2.0;
+							double r = 5.0 + w.random.nextDouble() * 9.0;
+							erupObj.add(e.getPos().add(Math.cos(a) * r, 0.0, Math.sin(a) * r));
+						}
+					}
+					ps.size();
+				}
+				default -> {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** El salto de siempre hacia el jugador. */
+		void saltito() {
 			double dx = objetivo.getX() - e.getX();
 			double dz = objetivo.getZ() - e.getZ();
 			double d = Math.max(0.5, Math.hypot(dx, dz));
@@ -1014,10 +1210,26 @@ public final class Jefes {
 			double sin = Math.sin(desvio);
 			double ux = (dx * cos - dz * sin) / d;
 			double uz = (dx * sin + dz * cos) / d;
-			double v = d < 6.0 ? 0.28 : 0.5 + w.random.nextDouble() * 0.16;
+			double v = (d < 6.0 ? 0.28 : 0.5 + w.random.nextDouble() * 0.16) * (fase3() ? 1.15 : 1.0);
 			e.setVelocity(ux * v, 0.42 + w.random.nextDouble() * 0.1, uz * v);
 			e.velocityModified = true;
 			aire = 1;
+		}
+
+		/** El ataque básico del cubo de magma: lo que se le pone debajo o pegado, se lleva el golpe. */
+		void contactosGolem() {
+			double mitad = e.getWidth() / 2.0 + 0.6;
+			for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), mitad + 3.0)) {
+				double d = Math.hypot(p.getX() - e.getX(), p.getZ() - e.getZ());
+				if (d <= mitad && p.getY() < e.getY() + e.getHeight() && p.getY() + 1.8 > e.getY()) {
+					Integer ult = contacto.get(p.getUuid());
+					if (ult == null || t - ult >= 24) {
+						contacto.put(p.getUuid(), t);
+						Util.golpear(w, e, p, 10.0F, 1.3, 0.45);
+						Util.sonido(w, p.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_SQUISH, 1.2F, 0.7F);
+					}
+				}
+			}
 		}
 
 		/** Cada vez que el gólem aterriza de un salto normal. */
@@ -1026,6 +1238,9 @@ public final class Jefes {
 			onda(c, 3.0, 4.0F, 0.9, 0.35);
 			w.spawnParticles(ParticleTypes.FLAME, c.x, c.y + 0.2, c.z, 18, e.getWidth() * 0.4, 0.1, e.getWidth() * 0.4, 0.05);
 			Util.sacudida(w, c, 0.9F, 24.0);
+			if (fase3()) {
+				Util.anillo(w, c, e.getWidth() / 2.0 + 2.0, ParticleTypes.FLAME, 30);
+			}
 		}
 
 		void golpeGolem() {
@@ -1035,8 +1250,8 @@ public final class Jefes {
 			for (ServerPlayerEntity p : Util.luchadores(w, c, radio + cuerpo + 2.0)) {
 				double d = Math.hypot(p.getX() - c.x, p.getZ() - c.z) - cuerpo;
 				if (d <= radio && Math.abs(p.getY() - c.y) < 4.5) {
-					p.damage(w.getDamageSources().explosion(e, e), 6.0F);
-					p.setOnFireFor(5);
+					p.damage(w.getDamageSources().explosion(e, e), 12.0F);
+					p.setOnFireFor(4);
 					Util.empujar(e, p, 1.3, 0.5);
 				}
 			}
@@ -1065,6 +1280,226 @@ public final class Jefes {
 						m.setVelocity(Math.cos(a) * 0.3, 0.5, Math.sin(a) * 0.3);
 					}
 				}
+			}
+		}
+
+		// -- lluvia de escoria
+
+		void lanzarEscoria() {
+			List<ServerPlayerEntity> ps = new ArrayList<>(Util.luchadores(w, e.getPos(), 64.0));
+			java.util.Collections.shuffle(ps, new java.util.Random(w.random.nextLong()));
+			int n = Math.min(5, Math.max(3, ps.size()));
+			Vec3d o = e.getPos().add(0.0, e.getHeight() * 0.9, 0.0);
+			for (int i = 0; i < n; i++) {
+				Vec3d d;
+				if (i < ps.size()) {
+					d = ps.get(i).getPos();
+				} else {
+					double a = w.random.nextDouble() * Math.PI * 2.0;
+					double r = 5.0 + w.random.nextDouble() * 8.0;
+					d = e.getPos().add(Math.cos(a) * r, 0.0, Math.sin(a) * r);
+				}
+				proys.add(new Proy(o, d));
+			}
+			Util.sonido(w, e.getPos(), SoundEvents.ENTITY_BLAZE_SHOOT, 2.0F, 0.5F);
+			w.spawnParticles(ParticleTypes.LAVA, o.x, o.y, o.z, 24, 1.5, 0.5, 1.5, 0.3);
+		}
+
+		/** Las bolas en vuelo, los charcos de fuego, los géiseres y la cola de cubos: siguen aunque el jefe haga otra cosa. */
+		void tickEfectosGolem() {
+			for (java.util.Iterator<Proy> it = proys.iterator(); it.hasNext();) {
+				Proy p = it.next();
+				p.t++;
+				double q = Math.min(1.0, p.t / 30.0);
+				Vec3d pos = p.orig.lerp(p.dest, q).add(0.0, Math.sin(q * Math.PI) * 8.0, 0.0);
+				w.spawnParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 3, 0.15, 0.15, 0.15, 0.01);
+				w.spawnParticles(ParticleTypes.LAVA, pos.x, pos.y, pos.z, 1, 0.1, 0.1, 0.1, 0.0);
+				if (p.t % 3 == 0) {
+					Util.anillo(w, p.dest, 1.9 * (1.0 - 0.5 * q), ROJO, 16);
+				}
+				if (p.t >= 30) {
+					Vec3d c = p.dest;
+					for (ServerPlayerEntity pl : Util.luchadores(w, c, 4.0)) {
+						if (Math.hypot(pl.getX() - c.x, pl.getZ() - c.z) <= 2.2 && Math.abs(pl.getY() - c.y) < 3.0) {
+							Util.golpear(w, e, pl, 8.0F, 0.9, 0.4);
+							pl.setOnFireFor(3);
+						}
+					}
+					Util.anillo(w, c, 2.5, ParticleTypes.FLAME, 20);
+					w.spawnParticles(ParticleTypes.LAVA, c.x, c.y + 0.3, c.z, 14, 0.8, 0.2, 0.8, 0.3);
+					Util.sonido(w, c, SoundEvents.BLOCK_LAVA_POP, 1.4F, 0.7F);
+					Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_BURN, 1.0F, 0.8F);
+					pozas.add(new Poza(c));
+					it.remove();
+				}
+			}
+			for (java.util.Iterator<Poza> it = pozas.iterator(); it.hasNext();) {
+				Poza z = it.next();
+				z.t++;
+				if (z.t % 4 == 0) {
+					w.spawnParticles(ParticleTypes.FLAME, z.c.x, z.c.y + 0.1, z.c.z, 4, 1.0, 0.05, 1.0, 0.01);
+					w.spawnParticles(ParticleTypes.SMOKE, z.c.x, z.c.y + 0.4, z.c.z, 1, 0.8, 0.1, 0.8, 0.01);
+				}
+				if (z.t % 10 == 0) {
+					for (ServerPlayerEntity pl : Util.luchadores(w, z.c, 3.5)) {
+						if (Math.hypot(pl.getX() - z.c.x, pl.getZ() - z.c.z) <= 2.1 && Math.abs(pl.getY() - z.c.y) < 2.0) {
+							pl.damage(w.getDamageSources().mobAttack(e), 2.0F);
+							pl.setOnFireFor(2);
+						}
+					}
+				}
+				if (z.t >= 80) {
+					it.remove();
+				}
+			}
+		}
+
+		/** Cubos de magma de la fase: salen de a 4 por segundo con un máximo de 16 vivos. */
+		void colasGolem() {
+			if (colaGlad <= 0 || t % 20 != 0) {
+				return;
+			}
+			int vivos = 0;
+			for (MobEntity m : ESBIRROS.values()) {
+				if (m instanceof MagmaCubeEntity && m.getWorld() == w) {
+					vivos++;
+				}
+			}
+			Vec3d c = e.getPos();
+			for (int i = 0; i < 4 && colaGlad > 0 && vivos < 16; i++, vivos++) {
+				double a = w.random.nextDouble() * Math.PI * 2.0;
+				double r = e.getWidth() / 2.0 + 3.0 + w.random.nextDouble() * 5.0;
+				Vec3d s = Util.suelo(w, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r);
+				if (s == null) {
+					s = Util.suelo(w, c.x + Math.cos(a) * 6.0, c.y, c.z + Math.sin(a) * 6.0);
+				}
+				if (s == null) {
+					s = c;
+				}
+				MagmaCubeEntity m = Esbirros.cuboMagma(w, s);
+				colaGlad--;
+				if (m != null) {
+					m.setSize(3, true);
+					Esbirros.attr(m, EntityAttributes.GENERIC_ATTACK_DAMAGE, 6.0);
+					Esbirros.attr(m, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34);
+					w.spawnParticles(ParticleTypes.LAVA, s.x, s.y + 0.6, s.z, 14, 0.4, 0.5, 0.4, 0.2);
+					if (objetivo != null) {
+						Esbirros.forzarObjetivo(m, objetivo);
+					}
+				}
+			}
+		}
+
+		// -- meteoro: salta, desaparece y cae sobre el jugador más lejano
+
+		void meteoro(boolean suelo) {
+			mT++;
+			switch (mEtapa) {
+				case 0 -> {
+					// se agacha mientras marca el sitio
+					e.setVelocity(0.0, e.getVelocity().y, 0.0);
+					mirar(20.0F);
+					if (mT < 14 && objetivo != null) {
+						LivingEntity l = masLejano(64.0);
+						mObj = l.getPos();
+					}
+					if (mT % 3 == 0) {
+						Util.anillo(w, mObj, 8.0 * (1.0 - 0.35 * mT / 20.0), ROJO, 40);
+					}
+					if (mT >= 20) {
+						e.setVelocity(0.0, 1.7, 0.0);
+						e.velocityModified = true;
+						mEtapa = 1;
+						mT = 0;
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_MAGMA_CUBE_JUMP, 2.0F, 0.4F);
+					}
+				}
+				case 1 -> {
+					if (mT % 3 == 0) {
+						Util.anillo(w, mObj, 8.0 * 0.65, ROJO, 40);
+					}
+					if (mT >= 13) {
+						e.refreshPositionAfterTeleport(mObj.x, mObj.y + 14.0, mObj.z);
+						e.setVelocity(0.0, -1.3, 0.0);
+						e.velocityModified = true;
+						mEtapa = 2;
+						mT = 0;
+						Util.sonido(w, mObj, SoundEvents.ENTITY_BLAZE_SHOOT, 2.5F, 0.4F);
+					}
+				}
+				default -> {
+					if (mT % 3 == 0) {
+						Util.anillo(w, mObj, 8.0 * 0.65, ROJO, 40);
+					}
+					w.spawnParticles(ParticleTypes.FLAME, e.getX(), e.getY(), e.getZ(), 6, e.getWidth() * 0.4, 0.3, e.getWidth() * 0.4, 0.02);
+					if ((suelo && mT > 3) || mT > 120) {
+						Vec3d c = e.getPos();
+						onda(c, 8.0, 16.0F, 1.8, 0.6);
+						for (ServerPlayerEntity p : Util.luchadores(w, c, 10.0 + e.getWidth() / 2.0)) {
+							if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) - e.getWidth() / 2.0 <= 8.0) {
+								p.setOnFireFor(3);
+							}
+						}
+						w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 0.5, c.z, 3, 3.0, 0.2, 3.0, 0.0);
+						Util.anillo(w, c, e.getWidth() / 2.0 + 3.0, ParticleTypes.FLAME, 40);
+						Util.anillo(w, c, e.getWidth() / 2.0 + 8.0, ParticleTypes.LAVA, 40);
+						Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 2.0F, 0.6F);
+						Util.sacudida(w, c, 4.5F, 50.0);
+						iniciarAgotado();
+						mEtapa = 0;
+					}
+				}
+			}
+		}
+
+		// -- erupciones: grietas que van hacia los jugadores y explotan en géiseres
+
+		void erupciones() {
+			e.setVelocity(0.0, e.getVelocity().y, 0.0);
+			e.getNavigation().stop();
+			mirar(15.0F);
+			Vec3d c = e.getPos();
+			for (int i = 0; i < erupObj.size(); i++) {
+				Vec3d d = erupObj.get(i);
+				if (accionT > 10) {
+					// hasta poco antes de explotar la grieta sigue al jugador
+					List<ServerPlayerEntity> ps = Util.luchadores(w, d, 3.0);
+					if (!ps.isEmpty()) {
+						erupObj.set(i, ps.get(0).getPos());
+						d = erupObj.get(i);
+					}
+				}
+				if (accionT % 2 == 0) {
+					double largo = Math.hypot(d.x - c.x, d.z - c.z);
+					double q = Math.min(1.0, (24 - accionT) / 10.0);
+					for (double s = e.getWidth() / 2.0; s < largo * q; s += 1.2) {
+						double k = s / Math.max(0.1, largo);
+						w.spawnParticles(ParticleTypes.FLAME, c.x + (d.x - c.x) * k, c.y + 0.15, c.z + (d.z - c.z) * k, 1, 0.1, 0.0, 0.1, 0.0);
+					}
+					Util.anillo(w, d, 1.8, ROJO, 14);
+				}
+			}
+			if (--accionT <= 0) {
+				for (Vec3d d : erupObj) {
+					for (ServerPlayerEntity p : Util.luchadores(w, d, 4.0)) {
+						if (Math.hypot(p.getX() - d.x, p.getZ() - d.z) <= 2.0 && Math.abs(p.getY() - d.y) < 3.0) {
+							Util.golpear(w, e, p, 12.0F, 0.3, 1.1);
+							p.setOnFireFor(3);
+						}
+					}
+					for (double y = 0.0; y < 9.0; y += 1.0) {
+						w.spawnParticles(ParticleTypes.LAVA, d.x, d.y + y, d.z, 4, 0.5, 0.2, 0.5, 0.2);
+						w.spawnParticles(ParticleTypes.FLAME, d.x, d.y + y, d.z, 6, 0.4, 0.2, 0.4, 0.05);
+					}
+					Util.anillo(w, d, 2.2, ParticleTypes.FLAME, 24);
+					Util.sonido(w, d, SoundEvents.BLOCK_LAVA_EXTINGUISH, 1.4F, 0.6F);
+					Util.sonido(w, d, SoundEvents.ENTITY_GENERIC_EXPLODE, 0.9F, 1.3F);
+				}
+				Util.sacudida(w, c, 1.6F, 40.0);
+				erupObj.clear();
+				accion = 0;
+				cd = jitter(14, 24);
+				cdHab = habilidadCd();
 			}
 		}
 
