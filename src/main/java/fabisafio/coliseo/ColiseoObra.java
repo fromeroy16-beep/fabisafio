@@ -363,6 +363,39 @@ public final class ColiseoObra {
 		};
 	}
 
+	/** /coliseo mobs: qué ve el servidor de los mobs de los mods de creepers y criaturas (mods cargados, IA, metas, objetivo). */
+	private static int diagMobs(CommandContext<ServerCommandSource> ctx) {
+		MinecraftServer server = ctx.getSource().getServer();
+		net.fabricmc.loader.api.FabricLoader fl = net.fabricmc.loader.api.FabricLoader.getInstance();
+		ok(ctx, "Mods en el servidor: creepers=" + fl.isModLoaded("fabisafio_creepers") + " creepers_vista=" + fl.isModLoaded("fabisafio_creepers_vista")
+			+ " criaturas=" + fl.isModLoaded("fabisafio_criaturas") + " criaturas_vista=" + fl.isModLoaded("fabisafio_criaturas_vista")
+			+ " carpet=" + fl.isModLoaded("carpet"));
+		ok(ctx, "Tiempo congelado: " + server.getTickManager().isFrozen() + " | velocidad de tick: " + String.format(java.util.Locale.ROOT, "%.1f", server.getTickManager().getTickRate())
+			+ " | distancia de simulación: " + server.getPlayerManager().getSimulationDistance());
+		Vec3d centro = ctx.getSource().getPosition();
+		ServerWorld w = ctx.getSource().getWorld();
+		int n = 0;
+		for (net.minecraft.entity.Entity e : w.iterateEntities()) {
+			if (!(e instanceof MobEntity m)) {
+				continue;
+			}
+			String id = net.minecraft.registry.Registries.ENTITY_TYPE.getId(m.getType()).toString();
+			if (!(id.startsWith("fabisafio_creepers:") || id.startsWith("fabisafio_criaturas:")) || m.squaredDistanceTo(centro) > 96.0 * 96.0) {
+				continue;
+			}
+			if (++n > 12) {
+				continue;
+			}
+			int metas = ((fabisafio.mixin.MobEntityMetasAccess) (Object) m).fabisafio$metas().getGoals().size();
+			ok(ctx, id + " | IA apagada: " + m.isAiDisabled() + " | metas: " + metas + " | objetivo: "
+				+ (m.getTarget() == null ? "ninguno" : m.getTarget().getName().getString()) + " | suelo: " + m.isOnGround() + " | vel: "
+				+ String.format(java.util.Locale.ROOT, "%.2f", m.getVelocity().length()) + " | vida: " + String.format(java.util.Locale.ROOT, "%.0f", m.getHealth())
+				+ " | clase: " + m.getClass().getName());
+		}
+		ok(ctx, n == 0 ? "No hay mobs de creepers/criaturas a menos de 96 bloques." : n + " mob(s) encontrados (muestro hasta 12).");
+		return n;
+	}
+
 	// ---------------------------------------------------------------- jefes y rejas
 
 	private static void jefeMuerto(ServerWorld w, TipoJefe tipo, Vec3d pos) {
@@ -482,6 +515,7 @@ public final class ColiseoObra {
 				}
 				return l.size();
 			}))
+			.then(CommandManager.literal("mobs").executes(ColiseoObra::diagMobs))
 			.then(CommandManager.literal("abrir").executes(ColiseoObra::abrirTodo))
 			.then(CommandManager.literal("jefe")
 				.then(CommandManager.literal("brute").executes(ctx -> jefe(ctx, TipoJefe.BRUTE)))
