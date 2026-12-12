@@ -96,7 +96,13 @@ for info in zc.infolist():
     if n.endswith("-refmap.json"):
         refmap_ci = json.loads(zc.read(n)); continue
     nombres_ci.add(n)
-    ent.append((n, zc.read(n), info))
+    datos_ci = zc.read(n)
+    if n == "fabric.mod.json":
+        # la versión de la vista es la del split, no la del jar de CI (si no, el panel no encuentra la vista que pide)
+        mv = json.loads(datos_ci)
+        mv["version"] = VER
+        datos_ci = json.dumps(mv, ensure_ascii=False, indent=2)
+    ent.append((n, datos_ci, info))
 agreg = 0
 for info in zo.infolist():
     n = info.filename
