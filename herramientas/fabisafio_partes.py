@@ -20,7 +20,7 @@ PANEL = [
     r"fabisafio/aldeano/ConfigAldeano(\$.*)?\.class",
     r"fabisafio/cliente/ClienteDatos(\$.*)?\.class",
     # Catalogo, MobsNuevos, TextosAviso y Momentos NO van: el panel lleva copias vacías (DATOS) y el servidor manda el contenido
-    r"fabisafio/red/(PanelRed|PanelS2C|PanelC2S|LanzarC2S|VidaC2S|CatalogoS2C|CasinoPedirC2S|CasinoGuardarC2S|CasinoDatosS2C|ApuestasPedirC2S|ApuestasGuardarC2S|ApuestasDatosS2C|AldeanoPedirC2S|AldeanoGuardarC2S|AldeanoDatosS2C|ReglasPedirC2S|ReglasEditarC2S|ReglasDatosS2C|ClipsPedirC2S|ClipsDatosS2C)(\$.*)?\.class",
+    r"fabisafio/red/(PanelRed|PanelS2C|PanelC2S|LanzarC2S|VidaC2S|CatalogoS2C|CasinoPedirC2S|CasinoGuardarC2S|CasinoDatosS2C|ApuestasPedirC2S|ApuestasGuardarC2S|ApuestasDatosS2C|AldeanoPedirC2S|AldeanoGuardarC2S|AldeanoDatosS2C|ReglasPedirC2S|ReglasEditarC2S|ReglasDatosS2C|ClipsPedirC2S|ClipsDatosS2C|PanelHolaC2S)(\$.*)?\.class",
     r"fabisafio/reglas/ReglasDatos(\$.*)?\.class",
 ]
 PANEL_RE = [re.compile("^" + p + "$") for p in PANEL]
