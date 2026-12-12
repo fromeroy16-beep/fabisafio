@@ -1,0 +1,42 @@
+=== angeles-cliente ===
+BUILD SUCCESSFUL in 27s
+5 actionable tasks: 5 executed
+=== angeles-servidor ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+=== creeper-metal-servidor ===
+BUILD SUCCESSFUL in 14s
+5 actionable tasks: 5 executed
+=== creeper-metal-vista ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+=== creepers-cliente ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+=== criaturas-cliente ===
+BUILD SUCCESSFUL in 14s
+5 actionable tasks: 5 executed
+=== fabisafio-panel-datos ===
+BUILD SUCCESSFUL in 5s
+2 actionable tasks: 2 executed
+=== fabisafio-vista ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+=== limusina ===
+BUILD SUCCESSFUL in 14s
+5 actionable tasks: 5 executed
+=== mercado-negro-servidor ===
+BUILD SUCCESSFUL in 14s
+5 actionable tasks: 5 executed
+=== mercado-negro-vista ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+=== montana-servidor ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+=== radio ===
+BUILD SUCCESSFUL in 17s
+5 actionable tasks: 5 executed
+=== roleplay ===
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
