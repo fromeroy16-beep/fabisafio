@@ -472,6 +472,16 @@ public final class ColiseoObra {
 			.then(CommandManager.literal("reiniciar").executes(ColiseoObra::reiniciar))
 			.then(CommandManager.literal("ir").executes(ColiseoObra::ir))
 			.then(CommandManager.literal("estado").executes(ColiseoObra::estado))
+			.then(CommandManager.literal("jefes").executes(ctx -> {
+				java.util.List<String> l = Jefes.diagnostico();
+				if (l.isEmpty()) {
+					return error(ctx, "No hay jefes cargados.");
+				}
+				for (String x : l) {
+					ok(ctx, x);
+				}
+				return l.size();
+			}))
 			.then(CommandManager.literal("abrir").executes(ColiseoObra::abrirTodo))
 			.then(CommandManager.literal("jefe")
 				.then(CommandManager.literal("brute").executes(ctx -> jefe(ctx, TipoJefe.BRUTE)))

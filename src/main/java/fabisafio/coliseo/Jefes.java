@@ -271,6 +271,19 @@ public final class Jefes {
 		return ESBIRROS.size();
 	}
 
+	/** Una línea por jefe vivo: sirve para ver por qué uno no se mueve (/coliseo jefes). */
+	public static List<String> diagnostico() {
+		List<String> r = new ArrayList<>();
+		for (Jefe j : JEFES.values()) {
+			Vec3d p = j.e.getPos();
+			Vec3d v = j.e.getVelocity();
+			r.add(String.format("%s: pos %.1f %.1f %.1f, vel %.2f %.2f %.2f, suelo %s, accion %d (t %d), cd %d, cdHab %d, aire %d, fase %s, agotado %s, objetivo %s, vida %.0f%%, tick %d, IA apagada %s, errores %d %s",
+				j.tipo.id, p.x, p.y, p.z, v.x, v.y, v.z, j.e.isOnGround(), j.accion, j.accionT, j.cd, j.cdHab, j.aire, j.fase, j.agotado,
+				j.objetivo == null ? "NINGUNO" : j.objetivo.getName().getString(), j.frac() * 100.0F, j.t, j.e.isAiDisabled(), j.errores, j.ultimoError));
+		}
+		return r;
+	}
+
 	public static boolean hayJefe(TipoJefe t) {
 		for (Jefe j : JEFES.values()) {
 			if (j.tipo == t && !j.muriendo) {
@@ -297,6 +310,16 @@ public final class Jefes {
 				j.tick();
 			} catch (RuntimeException ex) {
 				org.slf4j.LoggerFactory.getLogger("fabisafio").warn("Coliseo: fallo en el jefe {}", j.tipo.id, ex);
+				j.errores++;
+				StackTraceElement[] st = ex.getStackTrace();
+				j.ultimoError = ex.getClass().getSimpleName() + ": " + ex.getMessage() + (st.length > 0 ? " @ " + st[0].getMethodName() + ":" + st[0].getLineNumber() : "");
+				if (j.errores == 1 || j.errores % 400 == 0) {
+					for (ServerPlayerEntity op : server.getPlayerManager().getPlayerList()) {
+						if (op.hasPermissionLevel(2)) {
+							op.sendMessage(Text.literal("[Fabisafío] Fallo del jefe " + j.tipo.id + " (x" + j.errores + "): " + j.ultimoError).formatted(Formatting.RED), false);
+						}
+					}
+				}
 			}
 		}
 		if (server.getTicks() % 20 == 0) {
@@ -379,6 +402,9 @@ public final class Jefes {
 		Vec3d mObj = Vec3d.ZERO;
 		final List<Vec3d> erupObj = new ArrayList<>();
 		String nombreGolem = "";
+		int errores;
+		String ultimoError = "";
+		Vec3d posAnt = Vec3d.ZERO;
 
 		Jefe(TipoJefe tipo, MobEntity e, ServerWorld w) {
 			this.tipo = tipo;
