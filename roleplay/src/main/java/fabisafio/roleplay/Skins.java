@@ -103,8 +103,7 @@ public final class Skins {
 				System.err.println("[fabisafio_roleplay] la skin pesa demasiado (máximo 64 KB): " + archivo);
 				return;
 			}
-			BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
-			if (img == null || img.getWidth() != 64 || img.getHeight() != 64) {
+			if (!es64x64(bytes)) {
 				System.err.println("[fabisafio_roleplay] la skin tiene que ser un PNG de 64 x 64: " + archivo);
 				return;
 			}
@@ -115,6 +114,18 @@ public final class Skins {
 			BIBLIOTECA.put(base, new Skin(base, nombre, fina, (int) crc.getValue(), bytes));
 		} catch (IOException | RuntimeException ex) {
 			System.err.println("[fabisafio_roleplay] no pude leer la skin " + archivo + ": " + ex);
+		}
+	}
+
+	/** Mira el tamaño del PNG (si el Java del servidor no trae lectura de imágenes, se deja pasar y el cliente la descarta si no sirve). */
+	private static boolean es64x64(byte[] bytes) {
+		try {
+			BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
+			return img != null && img.getWidth() == 64 && img.getHeight() == 64;
+		} catch (IOException ex) {
+			return false;
+		} catch (LinkageError ex) {
+			return true;
 		}
 	}
 
