@@ -24,7 +24,7 @@ public enum TipoJefe {
 	}
 
 	/**
-	 * Vida efectiva según los jugadores presentes (con 16: Brute 25600, Gólem 18000, Rey 9000). La vida real es siempre {@link #REAL}
+	 * Vida efectiva según los jugadores presentes (con 16: Brute 25600, Gólem 18000, Rey 15000). La vida real es siempre {@link #REAL}
 	 * y el daño que reciben se escala (ver {@code Jefes.factorDano}), porque Minecraft no deja pasar de 1024.
 	 */
 	public double vida(int jugadores) {
@@ -32,7 +32,7 @@ public enum TipoJefe {
 		return switch (this) {
 			case BRUTE -> 800.0 + 1550.0 * n;
 			case GOLEM -> 400.0 + 1100.0 * n;
-			default -> 600.0 + 525.0 * n;
+			default -> 600.0 + 900.0 * n;
 		};
 	}
 

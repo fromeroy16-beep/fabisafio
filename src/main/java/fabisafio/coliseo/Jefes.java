@@ -158,7 +158,7 @@ public final class Jefes {
 		if (j != null) {
 			f = (float) (TipoJefe.REAL / j.ef);
 			if (j.agotado) {
-				f *= 1.6F;
+				f *= j.tipo == TipoJefe.REY ? 1.4F : 1.6F;
 			}
 		} else if (fuente.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity
 			&& fuente.getAttacker() instanceof MobEntity a && a.getCommandTags().contains("fab_ballestero")) {
@@ -224,9 +224,10 @@ public final class Jefes {
 				Esbirros.attr(r, EntityAttributes.GENERIC_SCALE, 3.33);
 				Esbirros.attr(r, EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0);
 				Esbirros.attr(r, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34);
-				r.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
+				// La corona, las hombreras, la capa y el espadón los dibuja el cliente (ReyKit).
+				r.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 				r.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-				r.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
+				r.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
 				m = r;
 			}
 		}
@@ -422,6 +423,10 @@ public final class Jefes {
 			if (tipo == TipoJefe.REY && e.getCommandTags().contains("fab_guardia")) {
 				barra.setColor(BossBar.Color.BLUE);
 			}
+			if (tipo == TipoJefe.REY) {
+				// Sin las metas de vida normales (perseguir y pegar): todo lo hace este código, que lo mueve y lo ataca.
+				((fabisafio.mixin.MobEntityMetasAccess) (Object) e).fabisafio$metas().clear(g -> true);
+			}
 		}
 
 		boolean tag(String s) {
@@ -505,7 +510,7 @@ public final class Jefes {
 					}
 				}
 			}
-			if (t % 30 == 0 && objetivo != null && e instanceof MobEntity m && tipo != TipoJefe.GOLEM) {
+			if (t % 30 == 0 && objetivo != null && e instanceof MobEntity m && tipo == TipoJefe.BRUTE) {
 				Esbirros.forzarObjetivo(m, objetivo);
 			}
 			switch (tipo) {
@@ -535,6 +540,15 @@ public final class Jefes {
 
 		void actualizarBarra() {
 			barra.setPercent(MathHelper.clamp(frac(), 0.0F, 1.0F));
+			if (tipo == TipoJefe.REY) {
+				// El cliente dibuja el equipo del Rey según la fase (1 rey, 2 heredero, 3 furia), la guardia real («G») y si tiene el espadón clavado («X»).
+				String nm = tipo.nombre + "\u2063F" + faseRey() + (tag("fab_guardia") ? "G" : "") + (agotado ? "X" : "");
+				if (!nm.equals(nombreGolem)) {
+					nombreGolem = nm;
+					e.setCustomName(Text.literal(nm));
+					e.setCustomNameVisible(false);
+				}
+			}
 			if (tipo == TipoJefe.GOLEM) {
 				// El cliente dibuja la coraza según la fase y si está agotado: lo lee del nombre (invisible) de la entidad.
 				String nm = tipo.nombre + "\u2063F" + (tag("fab_inv2") ? 3 : tag("fab_inv1") ? 2 : 1) + (agotado ? "X" : "");
@@ -1668,7 +1682,76 @@ public final class Jefes {
 		// ------------------------------------------------------------ REY WITHER
 		// acciones: 1 aviso de barrido, 2 aviso de embestida, 3 embestida, 4 aviso de grito
 
+		// ------------------------------------------------------------ REY WITHER
+		// acciones: 0 libre, 1 barrido, 2 aviso de la embestida, 3 embestida, 4 grito de almas, 5 revés del combo, 6 calaveras,
+		// 7 aviso del tajo, 8 espadón clavado (recibe más daño), 9 lluvia de almas, 11 ataque básico.
+		// Fases: 1 rey, 2 heredero (tras la guardia real), 3 furia (menos de 25 %).
+
+		/** Calavera wither en vuelo (se dibuja con partículas; sigue despacio a su jugador). */
+		private static final class Calav {
+			Vec3d pos;
+			Vec3d vel;
+			final LivingEntity obj;
+			final boolean azul;
+			int t;
+
+			Calav(Vec3d pos, Vec3d vel, LivingEntity obj, boolean azul) {
+				this.pos = pos;
+				this.vel = vel;
+				this.obj = obj;
+				this.azul = azul;
+			}
+		}
+
+		/** Anillo de almas del grito: crece desde el Rey y daña a quien lo toque sin estar saltando. */
+		private static final class Anillo {
+			final Vec3d c;
+			int t;
+			final Set<UUID> tocados = new HashSet<>();
+
+			Anillo(Vec3d c, int t) {
+				this.c = c;
+				this.t = t;
+			}
+		}
+
+		/** Línea de fuego de almas que deja el tajo. */
+		private static final class Linea {
+			final Vec3d o;
+			final double dx;
+			final double dz;
+			int t;
+
+			Linea(Vec3d o, double dx, double dz) {
+				this.o = o;
+				this.dx = dx;
+				this.dz = dz;
+			}
+		}
+
+		final List<Calav> calavs = new ArrayList<>();
+		final List<Anillo> anillos = new ArrayList<>();
+		final List<Linea> lineas = new ArrayList<>();
+		final List<LivingEntity> lluviaPl = new ArrayList<>();
+		int cdBasico = 20;
+		int movT;
+		int movModo;
+		boolean combo;
+
+		int faseRey() {
+			return tag("fab_furia") ? 3 : tag("fab_guardia_hecha") ? 2 : 1;
+		}
+
+		/** Multiplica las esperas entre ataques: en furia ataca más seguido. */
+		int espera(int min, int max) {
+			return (int) Math.round(jitter(min, max) * (faseRey() == 3 ? 0.65 : 1.0));
+		}
+
 		void rey() {
+			tickEfectosRey();
+			if (tag("fab_furia") && t % 3 == 0) {
+				w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + e.getHeight() * 0.5, e.getZ(), 3, e.getWidth() * 0.5, e.getHeight() * 0.4, e.getWidth() * 0.5, 0.02);
+			}
 			if (tag("fab_guardia")) {
 				tickGuardia();
 				return;
@@ -1678,6 +1761,7 @@ public final class Jefes {
 				e.addCommandTag("fab_guardia");
 				guardiaT = 0;
 				accion = 0;
+				combo = false;
 				e.setAttacking(false);
 				barra.setColor(BossBar.Color.BLUE);
 				barra.setName(Text.literal("Rey Wither · Guardia real").formatted(Formatting.BOLD, Formatting.AQUA));
@@ -1686,27 +1770,75 @@ public final class Jefes {
 				Util.mensaje(w, e.getPos(), 80.0, Text.literal("El Rey Wither convoca a su guardia real...").formatted(Formatting.AQUA));
 				return;
 			}
+			if (tag("fab_guardia_hecha") && !tag("fab_furia") && frac() <= 0.25F) {
+				e.addCommandTag("fab_furia");
+				Esbirros.attr(e, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34 * 1.25);
+				Util.sonido(w, e.getPos(), SoundEvents.ENTITY_WITHER_AMBIENT, 2.2F, 0.5F);
+				Util.sacudida(w, e.getPos(), 3.0F, 50.0);
+				Util.anillo(w, e.getPos(), 7.0, ParticleTypes.SOUL_FIRE_FLAME, 48);
+				Util.mensaje(w, e.getPos(), 80.0, Text.literal("¡El Rey Wither entra en furia!").formatted(Formatting.AQUA));
+			}
 			if (objetivo == null) {
 				accion = 0;
 				e.setAttacking(false);
 				return;
 			}
+			if (cdBasico > 0) {
+				cdBasico--;
+			}
+			int f = faseRey();
 			switch (accion) {
 				case 0 -> {
+					mirar(12.0F);
+					e.getLookControl().lookAt(objetivo, 30.0F, 30.0F);
+					double d = distancia();
 					if (cd > 0) {
 						cd--;
+						moverRey(d);
+						if (cdBasico <= 0 && d <= 6.0) {
+							iniciar(11, 10);
+						}
 						return;
 					}
-					double d = distancia();
-					int c = elegir(new int[] {d <= 11.0 ? 6 : 0, d >= 6.0 && d <= 26.0 ? 4 : 0, d <= 12.0 ? 3 : 0});
-					if (c == 0) {
-						iniciar(1, jitter(18, 24));
-					} else if (c == 1) {
-						iniciar(2, jitter(20, 28));
-					} else if (c == 2) {
-						iniciar(4, jitter(26, 34));
-					} else {
-						cd = 10;
+					int c = elegir(new int[] {
+						d <= 11.0 ? 6 : 0,
+						d >= 6.0 && d <= 26.0 ? 4 : 0,
+						d <= 12.0 ? 3 : 0,
+						d >= 5.0 ? (f >= 2 ? 4 : 3) : 0,
+						f >= 2 && d <= 24.0 ? 4 : 0,
+						f >= 2 ? 3 : 0});
+					switch (c) {
+						case 0 -> iniciar(1, jitter(18, 24));
+						case 1 -> iniciar(2, jitter(20, 28));
+						case 2 -> iniciar(4, jitter(26, 34));
+						case 3 -> iniciar(6, 22);
+						case 4 -> iniciar(7, 24);
+						case 5 -> {
+							iniciar(9, 30);
+							lluviaPl.clear();
+							erupObj.clear();
+							List<ServerPlayerEntity> ps = new ArrayList<>(Util.luchadores(w, e.getPos(), 64.0));
+							java.util.Collections.shuffle(ps, new java.util.Random(w.random.nextLong()));
+							int n = f == 3 ? 6 : 4;
+							for (int i = 0; i < n; i++) {
+								if (i < ps.size()) {
+									lluviaPl.add(ps.get(i));
+									erupObj.add(ps.get(i).getPos());
+								} else {
+									double a = w.random.nextDouble() * Math.PI * 2.0;
+									double r = 4.0 + w.random.nextDouble() * 10.0;
+									lluviaPl.add(null);
+									erupObj.add(e.getPos().add(Math.cos(a) * r, 0.0, Math.sin(a) * r));
+								}
+							}
+						}
+						default -> {
+							if (cdBasico <= 0 && d <= 7.0) {
+								iniciar(11, 10);
+							} else {
+								cd = 10;
+							}
+						}
 					}
 				}
 				case 1 -> {
@@ -1721,9 +1853,32 @@ public final class Jefes {
 					}
 					if (--accionT <= 0) {
 						barrido();
+						if (f >= 2 && !combo) {
+							// el revés: segundo tajo en sentido contrario
+							combo = true;
+							accion = 5;
+							accionT = 14;
+						} else {
+							combo = false;
+							e.setAttacking(false);
+							accion = 0;
+							cd = espera(30, 75);
+						}
+					}
+				}
+				case 5 -> {
+					congelar();
+					mirar(24.0F);
+					e.setAttacking(true);
+					if (accionT % 3 == 0) {
+						arco(ROJO, 11.0, 80.0, 14);
+					}
+					if (--accionT <= 0) {
+						barrido();
+						combo = false;
 						e.setAttacking(false);
 						accion = 0;
-						cd = jitter(30, 75);
+						cd = espera(30, 75);
 					}
 				}
 				case 2 -> {
@@ -1755,13 +1910,22 @@ public final class Jefes {
 					}
 					if (--accionT <= 0) {
 						golpeados.clear();
+						// remate: golpe del espadón contra el suelo
+						Vec3d c = e.getPos();
+						onda(c, 6.0, 6.0F, 1.1, 0.5);
+						Util.anillo(w, c, 3.0, ParticleTypes.SOUL_FIRE_FLAME, 28);
+						Util.anillo(w, c, 6.0, ParticleTypes.SOUL, 36);
+						Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.0F, 1.1F);
+						Util.sacudida(w, c, 2.0F, 30.0);
+						e.swingHand(Hand.MAIN_HAND);
 						e.setAttacking(false);
 						accion = 0;
-						cd = jitter(40, 90);
+						cd = espera(40, 90);
 					}
 				}
-				default -> {
+				case 4 -> {
 					congelar();
+					mirar(10.0F);
 					e.setAttacking(true);
 					double r = 9.0 * (1.0 - accionT / 32.0);
 					Util.anillo(w, e.getPos(), Math.max(1.0, 10.0 - r), ParticleTypes.SOUL, 20);
@@ -1769,8 +1933,281 @@ public final class Jefes {
 						grito();
 						e.setAttacking(false);
 						accion = 0;
-						cd = jitter(45, 90);
+						cd = espera(45, 90);
 					}
+				}
+				case 6 -> {
+					// calaveras: alza el espadón y las lanza en abanico
+					congelar();
+					mirar(14.0F);
+					e.setAttacking(true);
+					w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + e.getHeight() * 0.95, e.getZ(), 3, 1.0, 0.4, 1.0, 0.03);
+					if (accionT == 14) {
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_WITHER_AMBIENT, 1.6F, 0.8F);
+					}
+					if (--accionT <= 0) {
+						lanzarCalaveras(f);
+						e.swingHand(Hand.MAIN_HAND);
+						e.setAttacking(false);
+						accion = 0;
+						cd = espera(40, 80);
+					}
+				}
+				case 7 -> {
+					// tajo del Rey: marca una franja de 4 x 24 hacia el jugador y deja caer el espadón
+					congelar();
+					e.setAttacking(true);
+					if (accionT > 8) {
+						mirar(26.0F);
+					}
+					double a = Math.toRadians(e.getYaw());
+					double ux = -Math.sin(a);
+					double uz = Math.cos(a);
+					if (accionT % 2 == 0) {
+						for (double s = 2.0; s <= 24.0; s += 1.5) {
+							for (int lado = -1; lado <= 1; lado += 2) {
+								w.spawnParticles(ROJO, e.getX() + ux * s - uz * 2.0 * lado, e.getY() + 0.15, e.getZ() + uz * s + ux * 2.0 * lado, 1, 0.0, 0.0, 0.0, 0.0);
+							}
+						}
+					}
+					if (accionT == 12) {
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_WITHER_AMBIENT, 1.8F, 0.6F);
+					}
+					if (--accionT <= 0) {
+						tajo(ux, uz);
+						accion = 8;
+						accionT = f == 3 ? 20 : 40;
+						agotado = true;
+					}
+				}
+				case 8 -> {
+					// espadón clavado: quieto y recibe más daño
+					congelar();
+					e.setAttacking(false);
+					if (accionT % 5 == 0) {
+						w.spawnParticles(ParticleTypes.SOUL, e.getX(), e.getY() + e.getHeight() * 0.8, e.getZ(), 4, e.getWidth() * 0.3, 0.4, e.getWidth() * 0.3, 0.02);
+					}
+					if (--accionT <= 0) {
+						agotado = false;
+						if (f == 3) {
+							// en furia remata enseguida con un barrido
+							iniciar(1, 12);
+						} else {
+							accion = 0;
+							cd = espera(40, 80);
+						}
+					}
+				}
+				case 9 -> {
+					congelar();
+					mirar(14.0F);
+					e.setAttacking(true);
+					for (int i = 0; i < erupObj.size(); i++) {
+						LivingEntity l = lluviaPl.get(i);
+						if (accionT > 10 && l != null && l.isAlive()) {
+							erupObj.set(i, l.getPos());
+						}
+						if (accionT % 2 == 0) {
+							Util.anillo(w, erupObj.get(i), 2.2, ROJO, 18);
+						}
+					}
+					if (--accionT <= 0) {
+						lluviaAlmas();
+						e.setAttacking(false);
+						accion = 0;
+						cd = espera(40, 80);
+					}
+				}
+				default -> {
+					// ataque básico: tajo corto contra quien se pegue a él
+					congelar();
+					mirar(30.0F);
+					e.setAttacking(true);
+					if (accionT % 2 == 0) {
+						arco(ROJO, 6.5, 55.0, 8);
+					}
+					if (--accionT <= 0) {
+						e.swingHand(Hand.MAIN_HAND);
+						float yaw = e.getYaw();
+						for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), 9.0)) {
+							if (Util.enCono(e, yaw, p, 6.5 + e.getWidth() / 2.0, 60.0)) {
+								Util.golpear(w, e, p, 7.0F, 0.8, 0.3);
+							}
+						}
+						Util.sonido(w, e.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4F, 0.7F);
+						e.setAttacking(false);
+						accion = 0;
+						cdBasico = jitter(22, 34);
+					}
+				}
+			}
+		}
+
+		/** Se mueve sin quedarse parado: rodea al jugador, se acerca si está lejos y da un paso atrás si lo pisan. */
+		void moverRey(double d) {
+			if (--movT <= 0) {
+				movT = jitter(16, 34);
+				movModo = d > 15.0 ? 2 : d < 5.0 ? 3 : w.random.nextInt(5) == 0 ? 2 : w.random.nextBoolean() ? 0 : 1;
+			}
+			double vx = e.getX() - objetivo.getX();
+			double vz = e.getZ() - objetivo.getZ();
+			double r = Math.max(0.5, Math.hypot(vx, vz));
+			double ux = vx / r;
+			double uz = vz / r;
+			double rad = movModo == 2 ? 4.5 : movModo == 3 ? 12.0 : MathHelper.clamp(r, 7.0, 11.0);
+			double giro = movModo == 0 ? 0.55 : movModo == 1 ? -0.55 : 0.0;
+			double c = Math.cos(giro);
+			double sn = Math.sin(giro);
+			double px = objetivo.getX() + (ux * c - uz * sn) * rad;
+			double pz = objetivo.getZ() + (ux * sn + uz * c) * rad;
+			e.getNavigation().startMovingTo(px, objetivo.getY(), pz, 1.0);
+		}
+
+		void lanzarCalaveras(int f) {
+			List<ServerPlayerEntity> ps = new ArrayList<>(Util.luchadores(w, e.getPos(), 64.0));
+			java.util.Collections.shuffle(ps, new java.util.Random(w.random.nextLong()));
+			int n = f >= 2 ? 5 : 3;
+			Vec3d o = e.getPos().add(0.0, e.getHeight() * 0.95, 0.0);
+			double a0 = Math.toRadians(e.getYaw());
+			for (int i = 0; i < n; i++) {
+				LivingEntity l = ps.isEmpty() ? objetivo : ps.get(i % ps.size());
+				double a = a0 + (i - (n - 1) / 2.0) * 0.4;
+				Vec3d v = new Vec3d(-Math.sin(a) * 0.6, 0.35, Math.cos(a) * 0.6);
+				calavs.add(new Calav(o, v, l, f == 3 && i == n / 2));
+			}
+			Util.sonido(w, e.getPos(), SoundEvents.ENTITY_WITHER_SHOOT, 2.0F, 0.7F);
+		}
+
+		void tajo(double ux, double uz) {
+			Vec3d o = e.getPos();
+			e.swingHand(Hand.MAIN_HAND);
+			for (ServerPlayerEntity p : Util.luchadores(w, o, 30.0)) {
+				double dx = p.getX() - o.x;
+				double dz = p.getZ() - o.z;
+				double s = dx * ux + dz * uz;
+				double perp = Math.abs(-dx * uz + dz * ux);
+				if (s >= -1.0 && s <= 24.0 && perp <= 2.2) {
+					Util.golpear(w, e, p, 14.0F, 1.0, 0.7);
+				}
+			}
+			for (double s = 2.0; s <= 24.0; s += 2.0) {
+				w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, o.x + ux * s, o.y + 0.3, o.z + uz * s, 10, 0.9, 0.2, 0.9, 0.06);
+			}
+			Util.anillo(w, o.add(ux * 3.0, 0.0, uz * 3.0), 3.0, ParticleTypes.SOUL, 24);
+			Util.sonido(w, o, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.6F, 0.8F);
+			Util.sonido(w, o, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, 1.4F, 0.7F);
+			Util.sacudida(w, o, 3.0F, 40.0);
+			lineas.add(new Linea(o, ux, uz));
+		}
+
+		void lluviaAlmas() {
+			for (Vec3d d : erupObj) {
+				for (ServerPlayerEntity p : Util.luchadores(w, d, 4.0)) {
+					if (Math.hypot(p.getX() - d.x, p.getZ() - d.z) <= 2.3 && Math.abs(p.getY() - d.y) < 3.0) {
+						Util.golpear(w, e, p, 10.0F, 0.3, 0.9);
+						p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60, 0));
+					}
+				}
+				for (double y = 0.0; y < 11.0; y += 1.0) {
+					w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, d.x, d.y + y, d.z, 6, 0.5, 0.2, 0.5, 0.04);
+					w.spawnParticles(ParticleTypes.SOUL, d.x, d.y + y, d.z, 2, 0.4, 0.2, 0.4, 0.05);
+				}
+				Util.anillo(w, d, 2.4, ParticleTypes.SOUL_FIRE_FLAME, 24);
+				Util.sonido(w, d, SoundEvents.BLOCK_SOUL_SAND_BREAK, 1.6F, 0.6F);
+				Util.sonido(w, d, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, 0.9F, 1.4F);
+			}
+			Util.sacudida(w, e.getPos(), 1.5F, 40.0);
+			erupObj.clear();
+			lluviaPl.clear();
+		}
+
+		/** Calaveras en vuelo, anillos del grito y fuego del tajo: siguen aunque el Rey haga otra cosa. */
+		void tickEfectosRey() {
+			for (java.util.Iterator<Calav> it = calavs.iterator(); it.hasNext();) {
+				Calav c = it.next();
+				c.t++;
+				double vel = c.azul ? 0.7 : 0.85;
+				if (c.obj != null && c.obj.isAlive() && c.t > 4) {
+					Vec3d dir = c.obj.getEyePos().subtract(c.pos).normalize();
+					c.vel = c.vel.multiply(0.86).add(dir.multiply(0.16 * vel)).normalize().multiply(vel);
+				} else if (c.vel.length() < 0.01) {
+					c.vel = new Vec3d(0.0, -vel, 0.0);
+				}
+				c.pos = c.pos.add(c.vel);
+				if (c.azul) {
+					w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, c.pos.x, c.pos.y, c.pos.z, 4, 0.15, 0.15, 0.15, 0.01);
+					w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, c.pos.x, c.pos.y, c.pos.z, 1, 0.1, 0.1, 0.1, 0.1);
+				} else {
+					w.spawnParticles(ParticleTypes.SMOKE, c.pos.x, c.pos.y, c.pos.z, 3, 0.12, 0.12, 0.12, 0.0);
+					w.spawnParticles(ParticleTypes.SOUL, c.pos.x, c.pos.y, c.pos.z, 1, 0.1, 0.1, 0.1, 0.0);
+				}
+				BlockPos bp = BlockPos.ofFloored(c.pos);
+				boolean choca = !w.getBlockState(bp).getCollisionShape(w, bp).isEmpty();
+				boolean toca = false;
+				for (ServerPlayerEntity p : Util.luchadores(w, c.pos, 3.0)) {
+					if (p.getBoundingBox().expand(0.5).contains(c.pos)) {
+						toca = true;
+					}
+				}
+				if (choca || toca || c.t > 110) {
+					double r = c.azul ? 4.0 : 2.6;
+					for (ServerPlayerEntity p : Util.luchadores(w, c.pos, r + 1.5)) {
+						if (p.squaredDistanceTo(c.pos) <= r * r) {
+							Util.golpear(w, e, p, c.azul ? 16.0F : 8.0F, 0.7, 0.4);
+							p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, c.azul ? 140 : 100, 0));
+						}
+					}
+					w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, c.pos.x, c.pos.y, c.pos.z, c.azul ? 40 : 18, r * 0.4, r * 0.3, r * 0.4, 0.08);
+					w.spawnParticles(ParticleTypes.LARGE_SMOKE, c.pos.x, c.pos.y, c.pos.z, 8, r * 0.3, r * 0.2, r * 0.3, 0.02);
+					Util.anillo(w, c.pos, r, c.azul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SOUL, c.azul ? 32 : 20);
+					Util.sonido(w, c.pos, SoundEvents.ENTITY_GENERIC_EXPLODE, c.azul ? 1.2F : 0.8F, c.azul ? 1.0F : 1.4F);
+					it.remove();
+				}
+			}
+			for (java.util.Iterator<Anillo> it = anillos.iterator(); it.hasNext();) {
+				Anillo o = it.next();
+				o.t++;
+				if (o.t <= 0) {
+					continue;
+				}
+				double r = 3.0 + o.t * 0.95;
+				if (r > 19.0) {
+					it.remove();
+					continue;
+				}
+				Util.anillo(w, new Vec3d(o.c.x, o.c.y + 0.1, o.c.z), r, ParticleTypes.SOUL_FIRE_FLAME, Math.max(24, (int) (r * 4)));
+				if (o.t == 1) {
+					Util.sonido(w, o.c, SoundEvents.ENTITY_WITHER_SHOOT, 1.4F, 0.6F);
+				}
+				for (ServerPlayerEntity p : Util.luchadores(w, o.c, r + 3.0)) {
+					double d = Math.hypot(p.getX() - o.c.x, p.getZ() - o.c.z);
+					if (Math.abs(d - r) <= 1.3 && p.getY() <= o.c.y + 0.5 && !o.tocados.contains(p.getUuid())) {
+						o.tocados.add(p.getUuid());
+						Util.golpear(w, e, p, 5.0F, 0.9, 0.5);
+					}
+				}
+			}
+			for (java.util.Iterator<Linea> it = lineas.iterator(); it.hasNext();) {
+				Linea l = it.next();
+				l.t++;
+				if (l.t % 3 == 0) {
+					for (double s = 2.0; s <= 24.0; s += 1.5) {
+						w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, l.o.x + l.dx * s, l.o.y + 0.15, l.o.z + l.dz * s, 1, 0.5, 0.05, 0.5, 0.01);
+					}
+				}
+				if (l.t % 10 == 0) {
+					for (ServerPlayerEntity p : Util.luchadores(w, l.o, 30.0)) {
+						double dx = p.getX() - l.o.x;
+						double dz = p.getZ() - l.o.z;
+						double s = dx * l.dx + dz * l.dz;
+						double perp = Math.abs(-dx * l.dz + dz * l.dx);
+						if (s >= 0.0 && s <= 24.0 && perp <= 2.0 && p.getY() < l.o.y + 1.5) {
+							p.damage(w.getDamageSources().mobAttack(e), 3.0F);
+						}
+					}
+				}
+				if (l.t >= 60) {
+					it.remove();
 				}
 			}
 		}
@@ -1805,12 +2242,14 @@ public final class Jefes {
 			Util.sacudida(w, e.getPos(), 2.2F, 30.0);
 		}
 
+		/** El grito de almas: tres anillos que salen uno tras otro y hay que saltar. Los que están pegados a él reciben un empujón. */
 		void grito() {
 			Vec3d c = e.getPos();
-			onda(c, 9.0, 5.0F, 2.0, 0.5);
+			onda(c, 3.5, 3.0F, 1.4, 0.5);
+			for (int i = 0; i < 3; i++) {
+				anillos.add(new Anillo(c, -12 * i));
+			}
 			Util.anillo(w, c, 3.0, ParticleTypes.SOUL, 24);
-			Util.anillo(w, c, 6.0, ParticleTypes.SOUL, 32);
-			Util.anillo(w, c, 9.0, ParticleTypes.SOUL_FIRE_FLAME, 40);
 			Util.sonido(w, c, SoundEvents.ENTITY_WITHER_AMBIENT, 2.0F, 0.5F);
 			Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.0F, 1.2F);
 			Util.sacudida(w, c, 3.0F, 40.0);

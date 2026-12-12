@@ -33,6 +33,7 @@
     "DoorBlockMixin",
     "MobEntityMixin",
     "UsarTotemAccess",
+    "MobEntityMetasAccess",
     "AngelesMuerteMixin",
     "ServerEntityManagerMixin",
     "TotemAvisoMixin",
