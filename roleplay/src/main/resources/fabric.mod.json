@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_roleplay",
+  "version": "${version}",
+  "name": "Fabisafio: roleplay",
+  "description": "Solo los roleplayers (una lista que manejan los operadores) pueden cambiar su tamano con /tamano. Solo servidor.",
+  "authors": [
+    "Fabisafio"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "fabisafio.roleplay.Roleplay"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
