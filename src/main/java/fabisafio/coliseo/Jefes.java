@@ -515,7 +515,20 @@ public final class Jefes {
 			}
 			if (tipo == TipoJefe.GOLEM) {
 				tickSuelos();
+				fisicaGolem();
 			}
+		}
+
+		/** El gólem lleva la IA apagada y así el juego no le aplica gravedad ni colisiones: se las damos aquí (también decide si está en el suelo). */
+		void fisicaGolem() {
+			Vec3d v = e.getVelocity();
+			double vy = (v.y - 0.08) * 0.98;
+			e.move(net.minecraft.entity.MovementType.SELF, new Vec3d(v.x, vy, v.z));
+			Vec3d n = e.getVelocity();
+			boolean pisa = e.isOnGround();
+			double f = pisa ? 0.5 : 0.91;
+			e.setVelocity(n.x * f, pisa || e.verticalCollision ? 0.0 : vy, n.z * f);
+			e.fallDistance = 0.0F;
 		}
 
 		String nombreBarra = "";
