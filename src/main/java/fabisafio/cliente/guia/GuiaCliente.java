@@ -37,6 +37,8 @@ public final class GuiaCliente {
 	private static volatile List<String> familias = List.of();
 	/** Objetos que esconde cada familia aún cerrada. */
 	private static volatile List<Integer> pendientes = List.of();
+	/** Mobs nuevos que faltan por revelar (lo cuenta el servidor: la lista de mobs no viene en el jar de los jugadores). */
+	private static volatile int mobsPend = 0;
 
 	private GuiaCliente() {
 	}
@@ -60,6 +62,7 @@ public final class GuiaCliente {
 		Map<String, Boolean> fams = new LinkedHashMap<>();
 		java.util.TreeMap<Integer, List<Mob>> filasMob = new java.util.TreeMap<>();
 		List<Integer> pend = new ArrayList<>();
+		int mp = 0;
 		for (String l : lineas) {
 			String[] x = l.split("\u001f", -1);
 			if (x.length == 14 && x[0].equals("R")) {
@@ -76,6 +79,12 @@ public final class GuiaCliente {
 			} else if (x.length == 2 && x[0].equals("P")) {
 				try {
 					pend.add(Integer.parseInt(x[1]));
+				} catch (NumberFormatException e) {
+					// línea rara
+				}
+			} else if (x.length == 2 && x[0].equals("MP")) {
+				try {
+					mp = Math.max(0, Integer.parseInt(x[1]));
 				} catch (NumberFormatException e) {
 					// línea rara
 				}
@@ -96,6 +105,7 @@ public final class GuiaCliente {
 		familias = List.copyOf(fams.keySet());
 		filas = List.copyOf(fs);
 		pendientes = List.copyOf(pend);
+		mobsPend = mp;
 	}
 
 	public static Receta receta(String resultado) {
@@ -109,18 +119,12 @@ public final class GuiaCliente {
 
 	public static final int MOB_COLS = 9, OBJ_COLS = 14;
 
-	/** Cuántos mobs nuevos faltan por revelar (los que traen los mods menos los ya revelados). */
+	/**
+	 * Cuántos mobs nuevos faltan por revelar. Lo manda el servidor (línea "MP"): la lista de mobs (MobsNuevos) solo existe en el
+	 * servidor y en el panel, y leerla aquí hacía crashear la guía a los jugadores (NoClassDefFoundError).
+	 */
 	private static int mobsPendientes() {
-		java.util.Set<String> todos = new java.util.HashSet<>();
-		for (fabisafio.mobs.MobsNuevos.Grupo g : fabisafio.mobs.MobsNuevos.grupos()) {
-			todos.addAll(g.ids());
-		}
-		for (List<Mob> f : filas) {
-			for (Mob m : f) {
-				todos.remove(m.id());
-			}
-		}
-		return todos.size();
+		return mobsPend;
 	}
 
 	/** Pestaña de mobs: cada anuncio es una fila con la ruleta y sus mobs; después, solo las incógnitas que de verdad esconden un mob. */

@@ -251,6 +251,16 @@ public final class Guia {
 				l.add("M" + SEP + mob + SEP + (nombre == null ? "" : nombre) + SEP + (desc == null ? "" : desc) + SEP + fila);
 			}
 		}
+		// cuántos mobs nuevos faltan por revelar (las incógnitas de la pestaña de mobs); el cliente no tiene la lista
+		java.util.Set<String> faltan = new java.util.HashSet<>();
+		for (fabisafio.mobs.MobsNuevos.Grupo g : fabisafio.mobs.MobsNuevos.grupos()) {
+			for (String id : g.ids()) {
+				if (!e.revelado(id)) {
+					faltan.add(id);
+				}
+			}
+		}
+		l.add("MP" + SEP + faltan.size());
 		ServerPlayNetworking.send(p, new GuiaDatosS2C(l));
 	}
 }
