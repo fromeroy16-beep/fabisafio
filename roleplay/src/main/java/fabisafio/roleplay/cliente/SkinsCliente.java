@@ -61,7 +61,7 @@ public final class SkinsCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> mc.execute(SkinsCliente::olvidarTodo));
 
 		KeyBinding tecla = KeyBindingHelper.registerKeyBinding(
-			new KeyBinding("key.fabisafio_roleplay.skins", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyBinding.MISC_CATEGORY));
+			new KeyBinding("key.fabisafio_roleplay.skins", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, KeyBinding.MISC_CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (tecla.wasPressed()) {
 				if (mc.player == null || mc.currentScreen != null) {
