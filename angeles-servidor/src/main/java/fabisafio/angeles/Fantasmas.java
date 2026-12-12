@@ -176,7 +176,7 @@ public final class Fantasmas {
       Red.decir(p, "Pulsa V para girar la máquina de ángel. Clic izquierdo: Bendición · clic derecho: tu ángel.", Formatting.GRAY);
       if (Config.correa) {
          String con = Correa.nombreSeguido(server, p);
-         Red.decir(p, (con.isEmpty() ? "No hay nadie vivo: esperas en el spawn." : "Acompañas a " + con + ".")
+         Red.decir(p, (con.isEmpty() ? "No hay nadie cerca: esperas aquí, en un espacio de " + Config.zonaFantasma + " bloques." : "Acompañas a " + con + ".")
             + " Rueda del ratón (o 1-9): cambiar de jugador.", Formatting.GRAY);
       }
       Red.estado(p);

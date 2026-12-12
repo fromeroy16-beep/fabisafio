@@ -29,6 +29,8 @@ public final class Config {
    public static String alVolver = "";
    public static boolean correa = true;
    public static int radioFantasma = 16;
+   public static int cercaniaFantasma = 50;
+   public static int zonaFantasma = 8;
    private static Path archivo;
 
    private Config() {
@@ -86,6 +88,9 @@ public final class Config {
       l.add("# correa: true = el fantasma no explora; acompaña a un jugador vivo (rueda del ratón o 1-9 para cambiar) y no se aleja más de radioFantasma bloques.");
       l.add("correa=" + correa);
       l.add("radioFantasma=" + radioFantasma);
+      l.add("# cercaniaFantasma: si al morir no hay un jugador vivo a menos de estos bloques, el fantasma espera donde murió, moviéndose solo en zonaFantasma x zonaFantasma bloques.");
+      l.add("cercaniaFantasma=" + cercaniaFantasma);
+      l.add("zonaFantasma=" + zonaFantasma);
       l.add(
          "# fantasmaUsaObjetos: true = el fantasma puede usar lo que lleve en la mano (comer, lanzar, arco...). Bloques, cofres y mobs siguen vedados. (Con soltarInventario=true no lleva nada.)"
       );
@@ -181,6 +186,12 @@ public final class Config {
                case "radioFantasma":
                   radioFantasma = limitar(Integer.parseInt(v.trim()), 4, 128);
                   break;
+               case "cercaniaFantasma":
+                  cercaniaFantasma = limitar(Integer.parseInt(v.trim()), 0, 1000);
+                  break;
+               case "zonaFantasma":
+                  zonaFantasma = limitar(Integer.parseInt(v.trim()), 2, 64);
+                  break;
                case "muerteGlobal":
                   muerteGlobal = bool(v);
                   break;
@@ -225,6 +236,8 @@ public final class Config {
          case "fantasmaUsaObjetos" -> String.valueOf(fantasmaUsaObjetos);
          case "correa" -> String.valueOf(correa);
          case "radioFantasma" -> String.valueOf(radioFantasma);
+         case "cercaniaFantasma" -> String.valueOf(cercaniaFantasma);
+         case "zonaFantasma" -> String.valueOf(zonaFantasma);
          case "muerteGlobal" -> String.valueOf(muerteGlobal);
          case "alMorir" -> alMorir;
          case "alVolver" -> alVolver;
@@ -252,6 +265,8 @@ public final class Config {
             "fantasmaUsaObjetos",
             "correa",
             "radioFantasma",
+            "cercaniaFantasma",
+            "zonaFantasma",
             "muerteGlobal",
             "alMorir",
             "alVolver"
