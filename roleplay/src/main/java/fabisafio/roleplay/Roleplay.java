@@ -67,6 +67,8 @@ public final class Roleplay implements ModInitializer {
 	public static final String ID_MOD = "fabisafio_roleplay";
 	/** Cuánto más chico que una persona es el panda rojo (su dibujo mide unos 1,3 bloques). */
 	static final double FACTOR_PANDA = 0.72;
+	/** Cuánto más chica que una persona es la nutria de traje (queda de unos 1,2 bloques). */
+	static final double FACTOR_NUTRIA = 0.70;
 	private static Path archivo;
 
 	@Override
@@ -158,6 +160,8 @@ public final class Roleplay implements ModInitializer {
 		}
 		if (Skins.esPanda(p.getUuid())) {
 			v *= FACTOR_PANDA;   // el panda es más chico que una persona
+		} else if (Skins.esNutria(p.getUuid())) {
+			v *= FACTOR_NUTRIA;   // la nutria también
 		}
 		poner(p, EntityAttributes.GENERIC_SCALE, v);
 		if (datos.proporcional) {

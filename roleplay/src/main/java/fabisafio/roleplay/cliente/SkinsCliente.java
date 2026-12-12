@@ -130,7 +130,7 @@ public final class SkinsCliente implements ClientModInitializer {
 	}
 
 	private static void pedir(String id) {
-		if (PANDA.equals(id)) {
+		if (esForma(id)) {
 			return;
 		}
 		if (PEDIDAS.add(id) && ClientPlayNetworking.canSend(PedirTexturaC2S.ID)) {
@@ -168,8 +168,8 @@ public final class SkinsCliente implements ClientModInitializer {
 		if (id == null || id.isEmpty()) {
 			return original;
 		}
-		if (PANDA.equals(id)) {
-			// el panda trae su propio cuerpo: la skin humana se deja transparente
+		if (esForma(id)) {
+			// el panda y la nutria traen su propio cuerpo: la skin humana se deja transparente
 			return new SkinTextures(PandaModelo.transparente(), null, original.capeTexture(), original.elytraTexture(),
 				SkinTextures.Model.WIDE, original.secure());
 		}
@@ -184,15 +184,37 @@ public final class SkinsCliente implements ClientModInitializer {
 
 	/** El id de la forma de panda rojo, que viene incluida en el mod. */
 	public static final String PANDA = "panda_rojo";
+	/** El id de la forma de nutria de traje, que viene incluida en el mod. */
+	public static final String NUTRIA = "nutria_traje";
+
+	/** ¿Es una de las formas que trae el mod (con cuerpo propio, sin imagen de skin)? */
+	public static boolean esForma(String id) {
+		return PANDA.equals(id) || NUTRIA.equals(id);
+	}
+
+	/** La skin que lleva puesta este jugador (o la que está probando en su panel), o null. */
+	private static String puesta(UUID jugador) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (vistaPrevia != null && mc.player != null && mc.player.getUuid().equals(jugador)) {
+			return vistaPrevia;
+		}
+		Puesta p = ELEGIDAS.get(jugador);
+		return p == null ? null : p.id();
+	}
 
 	/** ¿Este jugador lleva puesto el panda rojo (o lo está probando en su panel)? */
 	public static boolean esPanda(UUID jugador) {
-		MinecraftClient mc = MinecraftClient.getInstance();
-		if (vistaPrevia != null && mc.player != null && mc.player.getUuid().equals(jugador)) {
-			return PANDA.equals(vistaPrevia);
-		}
-		Puesta p = ELEGIDAS.get(jugador);
-		return p != null && PANDA.equals(p.id());
+		return PANDA.equals(puesta(jugador));
+	}
+
+	/** ¿Este jugador lleva puesta la nutria de traje (o la está probando en su panel)? */
+	public static boolean esNutria(UUID jugador) {
+		return NUTRIA.equals(puesta(jugador));
+	}
+
+	/** ¿Este jugador lleva una forma con cuerpo propio (panda o nutria)? */
+	public static boolean llevaForma(UUID jugador) {
+		return esForma(puesta(jugador));
 	}
 
 	static void vistaPrevia(String id) {

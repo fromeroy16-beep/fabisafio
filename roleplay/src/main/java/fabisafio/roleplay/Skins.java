@@ -42,6 +42,8 @@ public final class Skins {
 
 	/** La forma de panda rojo viene incluida en el mod: no es un archivo, todos los roleplayers la pueden elegir y su dibujo está en el mod. */
 	public static final String PANDA = "panda_rojo";
+	/** La forma de nutria de traje también viene incluida en el mod, igual que el panda. */
+	public static final String NUTRIA = "nutria_traje";
 	private static final int MAX_BYTES = 65536;
 	private static final Map<String, Skin> BIBLIOTECA = new LinkedHashMap<>();
 	private static final Map<UUID, Long> ULTIMO_CAMBIO = new HashMap<>();
@@ -75,6 +77,7 @@ public final class Skins {
 	public static synchronized int recargar() {
 		BIBLIOTECA.clear();
 		BIBLIOTECA.put(PANDA, new Skin(PANDA, "Panda rojo", false, 7001, new byte[0]));
+		BIBLIOTECA.put(NUTRIA, new Skin(NUTRIA, "Nutria de traje", false, 7002, new byte[0]));
 		try (DirectoryStream<Path> ds = Files.newDirectoryStream(carpeta, "*.png")) {
 			List<Path> archivos = new ArrayList<>();
 			ds.forEach(archivos::add);
@@ -96,8 +99,8 @@ public final class Skins {
 		if (fina) {
 			base = base.substring(0, base.length() - 5);
 		}
-		if (base.equals(PANDA)) {
-			System.err.println("[fabisafio_roleplay] el nombre panda_rojo está reservado para la forma de panda incluida: " + archivo);
+		if (esForma(base)) {
+			System.err.println("[fabisafio_roleplay] el nombre " + base + " está reservado para una forma incluida en el mod: " + archivo);
 			return;
 		}
 		if (!base.matches("[a-z0-9_-]{1,32}")) {
@@ -154,7 +157,7 @@ public final class Skins {
 		}
 		List<String> propias = Roleplay.datos.skinsPorJugador.get(id.toString());
 		for (Skin s : BIBLIOTECA.values()) {
-			if (s.id().equals(PANDA) || Roleplay.datos.skinsGlobales.contains(s.id()) || (propias != null && propias.contains(s.id()))) {
+			if (esForma(s.id()) || Roleplay.datos.skinsGlobales.contains(s.id()) || (propias != null && propias.contains(s.id()))) {
 				r.add(s);
 			}
 		}
@@ -170,9 +173,19 @@ public final class Skins {
 		return false;
 	}
 
+	/** ¿Es una de las formas que trae el mod (panda o nutria)? */
+	public static boolean esForma(String id) {
+		return PANDA.equals(id) || NUTRIA.equals(id);
+	}
+
 	/** ¿Este jugador lleva puesto el panda? */
 	public static boolean esPanda(UUID id) {
 		return PANDA.equals(Roleplay.datos.skinElegida.get(id.toString()));
+	}
+
+	/** ¿Este jugador lleva puesta la nutria de traje? */
+	public static boolean esNutria(UUID id) {
+		return NUTRIA.equals(Roleplay.datos.skinElegida.get(id.toString()));
 	}
 
 	public static boolean existe(String id) {
@@ -233,7 +246,7 @@ public final class Skins {
 		Roleplay.guardar();
 		ServerPlayerEntity sp = server.getPlayerManager().getPlayer(id);
 		if (sp != null) {
-			Roleplay.aplicar(sp);   // el panda cambia el tamaño de su caja de golpes
+			Roleplay.aplicar(sp);   // el panda y la nutria cambian el tamaño de su caja de golpes
 		}
 		ElegidaS2C aviso = new ElegidaS2C(id, s == null ? "" : s.id(), s == null ? 0 : s.huella());
 		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {

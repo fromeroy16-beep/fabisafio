@@ -3,7 +3,7 @@
   "id": "fabisafio_roleplay",
   "version": "${version}",
   "name": "Fabisafio: roleplay",
-  "description": "Roleplay: solo los roleplayers (lista de operadores) cambian su tamano con /tamano y su skin desde un panel (tecla K o /skin), sin salir del juego.",
+  "description": "Roleplay: solo los roleplayers (lista de operadores) cambian su tamano con /tamano y su skin desde un panel (tecla K o /skin), sin salir del juego. Trae dos formas con cuerpo propio: panda rojo y nutria de traje.",
   "authors": [
     "Fabisafio"
   ],
@@ -25,5 +25,8 @@
   },
   "mixins": [
     "fabisafio_roleplay.mixins.json"
+  ],
+  "contributors": [
+    "fabri (modelo y textura de la nutria, mod Nutrias Dedsafio)"
   ]
 }

@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** La armadura está hecha para el cuerpo humano y no le queda al panda, así que mientras lo lleva puesto no se dibuja (sigue protegiendo igual). */
+/** La armadura está hecha para el cuerpo humano y no le queda al panda ni a la nutria, así que mientras llevan puesta su forma no se dibuja (sigue protegiendo igual). */
 @Mixin(ArmorFeatureRenderer.class)
 public abstract class ArmorFeatureRendererMixin {
 	@Inject(method = "renderArmor", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$sinArmaduraPanda(MatrixStack ms, VertexConsumerProvider vcp, LivingEntity entidad, EquipmentSlot ranura, int luz,
 		BipedEntityModel<?> modelo, CallbackInfo ci) {
-		if (entidad instanceof AbstractClientPlayerEntity p && SkinsCliente.esPanda(p.getUuid())) {
+		if (entidad instanceof AbstractClientPlayerEntity p && SkinsCliente.llevaForma(p.getUuid())) {
 			ci.cancel();
 		}
 	}
