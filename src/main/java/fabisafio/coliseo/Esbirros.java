@@ -88,7 +88,7 @@ final class Esbirros {
 		m.setBaby(false);
 		m.setImmuneToZombification(true);
 		vida(m, 40.0);
-		attr(m, EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0);
+		attr(m, EntityAttributes.GENERIC_ATTACK_DAMAGE, 14.0);
 		attr(m, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.42);
 		m.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Jabalinas.JABALINA));
 		m.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);

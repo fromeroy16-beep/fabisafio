@@ -729,14 +729,14 @@ public final class Jefes {
 						double dist = Math.hypot(p.getX() - e.getX(), p.getZ() - e.getZ()) - cuerpo;
 						if (dist <= 2.2 && Math.abs(p.getY() - e.getY()) < 4.5) {
 							tocados.add(p.getUuid());
-							Util.golpear(w, e, p, 50.0F, 1.3, 0.5);
+							Util.golpear(w, e, p, 28.0F, 1.3, 0.5);
 						}
 					}
 					if (recorrido >= 14.0 || accionT > 40) {
 						e.setVelocity(0.0, e.getVelocity().y, 0.0);
 						e.velocityModified = true;
 						Vec3d c = e.getPos();
-						onda(c, 5.0, 35.0F, 1.6, 0.55);
+						onda(c, 5.0, 20.0F, 1.6, 0.55);
 						w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(e.getBlockPos().down())), c.x, c.y + 0.2, c.z, 50, 2.5, 0.2, 2.5, 0.12);
 						Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.2F, 0.8F);
 						Util.sacudida(w, c, 2.6F, 36.0);
@@ -842,7 +842,7 @@ public final class Jefes {
 			float yaw = e.getYaw();
 			for (ServerPlayerEntity p : Util.luchadores(w, e.getPos(), alcance + 3.0)) {
 				if (Util.enCono(e, yaw, p, alcance, 60.0)) {
-					Util.golpear(w, e, p, 30.0F, 1.1, 0.35);
+					Util.golpear(w, e, p, 18.0F, 1.1, 0.35);
 				}
 			}
 			double rad = Math.toRadians(yaw);
@@ -855,7 +855,7 @@ public final class Jefes {
 
 		void golpeBrute() {
 			Vec3d c = e.getPos();
-			onda(c, 7.0, 50.0F, 1.8, 0.6);
+			onda(c, 7.0, 28.0F, 1.8, 0.6);
 			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, w.getBlockState(e.getBlockPos().down())), c.x, c.y + 0.2, c.z, 60, 3.0, 0.2, 3.0, 0.12);
 			w.spawnParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y + 1.2, c.z, 5, 2.5, 0.4, 2.5, 0.0);
 			Util.sonido(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.2F, 0.9F);
@@ -871,7 +871,7 @@ public final class Jefes {
 				double dz = p.getZ() - c.z;
 				double d = Math.hypot(dx, dz);
 				if (d <= 5.0 && Math.abs(p.getY() - c.y) < 4.0) {
-					p.damage(w.getDamageSources().mobAttack(e), 50.0F);
+					p.damage(w.getDamageSources().mobAttack(e), 28.0F);
 					double n = Math.max(0.1, d);
 					p.addVelocity(dx / n * 1.3, 0.55, dz / n * 1.3);
 					p.velocityModified = true;
@@ -898,7 +898,7 @@ public final class Jefes {
 			Util.sonido(w, c, SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1.5F, 0.6F);
 			Util.anillo(w, c, 9.0, AZUL, 48);
 			for (ServerPlayerEntity p : Util.luchadores(w, c, 9.0 + e.getWidth() / 2.0)) {
-				Util.golpear(w, e, p, 12.0F, 1.6, 0.6);
+				Util.golpear(w, e, p, 8.0F, 1.6, 0.6);
 				p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 1));
 			}
 			int n = Math.max(1, Util.luchadores(w, c, 64.0).size());
