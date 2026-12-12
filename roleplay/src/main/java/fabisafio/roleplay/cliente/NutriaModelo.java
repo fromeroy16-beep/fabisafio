@@ -32,6 +32,8 @@ public final class NutriaModelo {
 	private static final float CENTRO_X = 0.45F;
 	/** Altura de la cadera (donde se dobla al agacharse), en píxeles del modelo. */
 	private static final float CADERA = 20.0F;
+	/** Al agacharse se pone a 4 patas: el cuerpo se tumba hacia delante este ángulo (unos 57 grados) y los brazos pasan a ser patas. */
+	private static final float A_CUATRO = 1.0F;
 
 	private static ModelPart raiz;
 	private static ModelPart cabeza;
@@ -122,12 +124,24 @@ public final class NutriaModelo {
 		cabeza.yaw = m.head.yaw;
 		cabeza.pitch = m.head.pitch;
 		cabeza.roll = m.head.roll;
-		brazoI.pitch = m.leftArm.pitch;
-		brazoI.yaw = m.leftArm.yaw;
-		brazoI.roll = rollBI + m.leftArm.roll;
-		brazoD.pitch = m.rightArm.pitch;
-		brazoD.yaw = m.rightArm.yaw;
-		brazoD.roll = rollBD + m.rightArm.roll;
+		if (m.sneaking) {
+			// a 4 patas: los brazos apuntan al suelo y caminan cruzados con las piernas (brazo izquierdo con pierna derecha);
+			// la cabeza se endereza para seguir mirando al frente
+			cabeza.pitch = m.head.pitch - A_CUATRO;
+			brazoI.pitch = -A_CUATRO + m.rightLeg.pitch * 0.6F;
+			brazoI.yaw = 0.0F;
+			brazoI.roll = rollBI;
+			brazoD.pitch = -A_CUATRO + m.leftLeg.pitch * 0.6F;
+			brazoD.yaw = 0.0F;
+			brazoD.roll = rollBD;
+		} else {
+			brazoI.pitch = m.leftArm.pitch;
+			brazoI.yaw = m.leftArm.yaw;
+			brazoI.roll = rollBI + m.leftArm.roll;
+			brazoD.pitch = m.rightArm.pitch;
+			brazoD.yaw = m.rightArm.yaw;
+			brazoD.roll = rollBD + m.rightArm.roll;
+		}
 		piernaI.pitch = m.leftLeg.pitch;
 		piernaI.yaw = yawPI + m.leftLeg.yaw;
 		piernaI.roll = m.leftLeg.roll;
@@ -143,12 +157,16 @@ public final class NutriaModelo {
 		ms.translate(0.0F, 24.0F / 16.0F, 0.0F);
 		ms.scale(K, K, K);
 		ms.translate(CENTRO_X / 16.0F, -24.0F / 16.0F, 0.0F);
+		if (m.sneaking) {
+			// el juego baja al jugador agachado; la nutria no dobla las rodillas, así que se sube para que no se hunda en el suelo
+			ms.translate(0.0F, -1.0F / 16.0F, 0.0F);
+		}
 		piernaI.render(ms, vc, luz, sup);
 		piernaD.render(ms, vc, luz, sup);
-		// de la cadera para arriba se inclina al agacharse, como el cuerpo humano
+		// de la cadera para arriba: agachada se tumba hasta quedar a 4 patas
 		ms.push();
 		ms.translate(0.0F, CADERA / 16.0F, 0.0F);
-		ms.multiply(new Quaternionf().rotationX(m.body.pitch));
+		ms.multiply(new Quaternionf().rotationX(m.sneaking ? A_CUATRO : m.body.pitch));
 		ms.translate(0.0F, -CADERA / 16.0F, 0.0F);
 		cuerpo.render(ms, vc, luz, sup);
 		brazoI.render(ms, vc, luz, sup);
