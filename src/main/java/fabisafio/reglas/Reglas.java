@@ -59,6 +59,11 @@ public final class Reglas {
 	private static final java.util.ArrayDeque<java.util.Optional<ServerPlayerEntity>> EN_CURSO = new java.util.ArrayDeque<>();
 	/** El jugador cuyo comando de su lista se está leyendo ahora (antes de ejecutarse): Minecraft revisa los selectores al leerlo. */
 	private static ServerPlayerEntity leyendo;
+	/**
+	 * Comandos del juego que son de todos: el filtro de /reglas no los toca (cada uno revisa lo suyo; /r, por ejemplo, solo deja a
+	 * los roleplayers). /skin y /tamano son del mod de roleplay.
+	 */
+	private static final java.util.Set<String> DEL_JUEGO = java.util.Set.of("r", "hermandad", "fabitas", "pagar", "skin", "tamano");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 		private static ReglasDatos datos;
 	private static boolean filtroVisto;
@@ -383,7 +388,7 @@ public final class Reglas {
 			return false;
 		}
 		ReglasDatos.Grupo g = grupoDe(p);
-		if (g == null || raiz(comando).equals("r") || g.comandos.contains(raiz(comando)) || permitidoAhora(p)) {
+		if (g == null || DEL_JUEGO.contains(raiz(comando)) || g.comandos.contains(raiz(comando)) || permitidoAhora(p)) {
 			return false;
 		}
 		p.sendMessage(Text.literal("Comando no permitido").formatted(Formatting.RED), false);
@@ -452,7 +457,7 @@ public final class Reglas {
 		@Override
 		public boolean test(ServerCommandSource fuente) {
 			ServerPlayerEntity para = ARBOL.get();
-			if (datos().comandosActivo && !nombre.equals("r")) {
+			if (datos().comandosActivo && !DEL_JUEGO.contains(nombre)) {
 				if (para != null && fuente.getEntity() == para) {
 					// armando el autocompletado: lo que no tiene permitido se esconde, lo permitido se muestra
 					ReglasDatos.Grupo g = grupoDe(para);
