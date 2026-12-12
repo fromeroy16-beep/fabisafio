@@ -1189,7 +1189,7 @@ public final class Jefes {
 				e.setVelocity(0.0, e.getVelocity().y, 0.0);
 				return;
 			}
-			if (cdHab <= 0 && !fase && elegirHabilidad()) {
+			if (cdHab <= 0 && elegirHabilidad()) {
 				return;
 			}
 			saltito();
@@ -1216,7 +1216,8 @@ public final class Jefes {
 		/** Elige una habilidad según la fase; devuelve si empezó alguna. */
 		boolean elegirHabilidad() {
 			double d = distancia();
-			int c = elegir(new int[] {d < 20.0 ? 3 : 0, d >= 5.0 ? 3 : 0, tag("fab_inv1") ? 2 : 0, fase3() ? 3 : 0});
+			// Con el escudo puesto solo usa escoria (y erupciones en la etapa 3): martillazo y meteoro lo dejan agotado, y eso es para cuando se le puede dañar.
+			int c = elegir(new int[] {!fase && d < 20.0 ? 3 : 0, fase ? 4 : 3, !fase && tag("fab_inv1") ? 2 : 0, fase3() ? 3 : 0});
 			switch (c) {
 				case 0 -> iniciar(1, jitter(14, 20));
 				case 1 -> iniciar(3, 22);
