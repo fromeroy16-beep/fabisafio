@@ -2,7 +2,7 @@ package fabisafio.roleplay.mixin;
 
 import fabisafio.roleplay.cliente.SkinsCliente;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.entity.player.SkinTextures;
+import net.minecraft.client.util.SkinTextures;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
