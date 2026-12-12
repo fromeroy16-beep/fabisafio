@@ -468,6 +468,17 @@ public final class Jefes {
 				escalarVida();
 			}
 			objetivo = Util.masCercano(w, e.getPos(), 64.0);
+			if (objetivo == null) {
+				// Para probar: si solo hay jugadores en creativo, el jefe los persigue igual (aunque no les pueda hacer daño).
+				double dm = Double.MAX_VALUE;
+				for (ServerPlayerEntity p : w.getPlayers(q -> q.isAlive() && q.isCreative() && !q.isSpectator() && q.squaredDistanceTo(e) <= 64.0 * 64.0)) {
+					double d = p.squaredDistanceTo(e);
+					if (d < dm) {
+						dm = d;
+						objetivo = p;
+					}
+				}
+			}
 			if (t % 30 == 0 && objetivo != null && e instanceof MobEntity m && tipo != TipoJefe.GOLEM) {
 				Esbirros.forzarObjetivo(m, objetivo);
 			}
