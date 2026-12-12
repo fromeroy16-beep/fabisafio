@@ -363,6 +363,9 @@ public final class ColiseoObra {
 		};
 	}
 
+	private static final java.util.Map<UUID, Integer> EDADES = new java.util.HashMap<>();
+	private static final java.util.Map<UUID, Long> TIEMPOS = new java.util.HashMap<>();
+
 	/** /coliseo mobs: qué ve el servidor de los mobs de los mods de creepers y criaturas (mods cargados, IA, metas, objetivo). */
 	private static int diagMobs(CommandContext<ServerCommandSource> ctx) {
 		MinecraftServer server = ctx.getSource().getServer();
@@ -383,16 +386,37 @@ public final class ColiseoObra {
 			if (!(id.startsWith("fabisafio_creepers:") || id.startsWith("fabisafio_criaturas:")) || m.squaredDistanceTo(centro) > 96.0 * 96.0) {
 				continue;
 			}
-			if (++n > 12) {
+			if (++n > 6) {
 				continue;
 			}
 			int metas = ((fabisafio.mixin.MobEntityMetasAccess) (Object) m).fabisafio$metas().getGoals().size();
+			String jar = "?";
+			try {
+				java.security.CodeSource cs = m.getClass().getProtectionDomain().getCodeSource();
+				String u = cs == null ? "?" : cs.getLocation().toString();
+				jar = u.substring(Math.max(u.lastIndexOf('/'), u.lastIndexOf('!')) + 1);
+				if (jar.isEmpty()) {
+					jar = u;
+				}
+			} catch (RuntimeException ignorado) {
+				jar = "?";
+			}
+			StringBuilder nombres = new StringBuilder();
+			for (net.minecraft.entity.ai.goal.PrioritizedGoal pg : ((fabisafio.mixin.MobEntityMetasAccess) (Object) m).fabisafio$metas().getGoals()) {
+				if (nombres.length() < 160) {
+					nombres.append(pg.getGoal().getClass().getSimpleName()).append(pg.isRunning() ? "*" : "").append(' ');
+				}
+			}
+			Integer antes = EDADES.put(m.getUuid(), m.age);
+			Long antesT = TIEMPOS.put(m.getUuid(), server.getTicks() + 0L);
+			String delta = antes == null ? "primera vez (repite el comando en 5 s)" : "edad +" + (m.age - antes) + " en " + (server.getTicks() - antesT) + " ticks del servidor";
+			ok(ctx, "  jar: " + jar + " | " + delta + " | se procesa: " + w.shouldTickEntity(m.getBlockPos()) + " | metas: " + nombres.toString().trim());
 			ok(ctx, id + " | IA apagada: " + m.isAiDisabled() + " | metas: " + metas + " | objetivo: "
 				+ (m.getTarget() == null ? "ninguno" : m.getTarget().getName().getString()) + " | suelo: " + m.isOnGround() + " | vel: "
 				+ String.format(java.util.Locale.ROOT, "%.2f", m.getVelocity().length()) + " | vida: " + String.format(java.util.Locale.ROOT, "%.0f", m.getHealth())
 				+ " | clase: " + m.getClass().getName());
 		}
-		ok(ctx, n == 0 ? "No hay mobs de creepers/criaturas a menos de 96 bloques." : n + " mob(s) encontrados (muestro hasta 12).");
+		ok(ctx, n == 0 ? "No hay mobs de creepers/criaturas a menos de 96 bloques." : n + " mob(s) encontrados (muestro hasta 6).");
 		return n;
 	}
 
