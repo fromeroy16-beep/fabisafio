@@ -45,6 +45,7 @@ public class FabisafioCliente implements ClientModInitializer {
 		Opciones.cargar();
 		fabisafio.cliente.reglas.ReglasCliente.registrar();
 		GladiadorKit.registrar();
+		GolemKit.registrar();
 		KeyBindingHelper.registerKeyBinding(ABRIR);
 		KeyBindingHelper.registerKeyBinding(AvisoHud.OCULTAR);
 		fabisafio.cliente.guia.GuiaCliente.registrar();

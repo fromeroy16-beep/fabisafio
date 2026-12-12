@@ -102,7 +102,7 @@ public final class BarrasJefe {
 		ctx.drawTexture(tex(base + "_panel"), 0, 0, 0, 0, ANCHO * 3, alto * 3, ANCHO * 3, alto * 3);
 		int x0 = (BX - 6) * 3;
 		int total = (BW + 12) * 3;
-		int escudo = t == BRUTE ? escudoBrute(bar) : -1;
+		int escudo = (t == BRUTE || t == GOLEM) ? escudoBrute(bar) : -1;
 		if (t == BRUTE) {
 			x0 = 138;
 			total = 564;
@@ -114,7 +114,20 @@ public final class BarrasJefe {
 			ctx.fill(x0 + ancho, by, x0 + anchoEstela, by + 36, 0xB8F4E4DC);
 		}
 		if (ancho > 0) {
-			ctx.drawTexture(tex(escudo >= 0 ? "brute_escudo_fill" : base + "_fill"), x0, 0, x0, 0, ancho, alto * 3, ANCHO * 3, alto * 3);
+			ctx.drawTexture(tex(escudo >= 0 && t == BRUTE ? "brute_escudo_fill" : base + "_fill"), x0, 0, x0, 0, ancho, alto * 3, ANCHO * 3, alto * 3);
+			if (escudo >= 0 && t == GOLEM) {
+				// el gólem invulnerable (fase): la barra se tiñe de azul y pulsa
+				int al = (int) (70 + 40 * Math.sin(System.currentTimeMillis() / 1000.0 * 5.0));
+				ctx.fill(x0, by, x0 + ancho, by + 36, (al << 24) | 0x78B4FF);
+			}
+		}
+		if (t == GOLEM) {
+			for (double marca : new double[]{2.0 / 3.0, 1.0 / 3.0}) {
+				int x = x0 + (int) Math.round(total * marca) - 1;
+				boolean vivo = v > marca + 0.0001;
+				ctx.fill(x, by - 3, x + 3, by + 39, vivo ? 0xFFF2D27C : 0xFF3A2A2A);
+				ctx.fill(x, by - 3, x + 3, by, vivo ? 0xFFFFF3C4 : 0xFF5A4545);
+			}
 		}
 		if (t == BRUTE) {
 			brutePlus(ctx, x0, total, ancho, v, escudo, by);
@@ -132,7 +145,12 @@ public final class BarrasJefe {
 					texto(ctx, fuente, "×" + escudo, 197, 15, 0xFFE3CEFF);
 				}
 			}
-			case GOLEM -> texto(ctx, fuente, "GÓLEM DE MAGMA", BX + 2, 17, 0xFFFFD9A0);
+			case GOLEM -> {
+				texto(ctx, fuente, "GÓLEM DE MAGMA", BX + 2, 17, 0xFFFFD9A0);
+				if (escudo > 0) {
+					texto(ctx, fuente, "×" + escudo, BX + BW - 22, 17, 0xFFBFDFFF);
+				}
+			}
 			case REY -> texto(ctx, fuente, alt ? "REY WITHER · GUARDIA REAL" : "REY WITHER", BX + 2, 20, alt ? 0xFFAEE8FF : 0xFFE8D4FF);
 			default -> dibujarPenis(ctx, fuente, v, alt);
 		}
