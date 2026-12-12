@@ -10,7 +10,7 @@ ORIG, CI, SAL, VER = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 # jar con las copias VACÍAS de Catalogo/MobsNuevos/TextosAviso/Momentos para el panel (CI de fabisafio-panel-datos) y versión mínima de la vista
 DATOS = sys.argv[5] if len(sys.argv) > 5 else None
 VISTA_MIN = sys.argv[6] if len(sys.argv) > 6 else VER
-MIXINS_CLIENTE = ["PlayerListEntryMixin", "BackgroundRendererMixin", "InGameHudMixin", "BossBarHudMixin", "WorldRendererMixin", "ArmorFeatureRendererMixin", "PoolCameraMixin", "PoolEntityMixin", "PoolMouseMixin", "PoolClientMixin", "PoolGameRendererMixin"]
+MIXINS_CLIENTE = ["PlayerListEntryMixin", "BackgroundRendererMixin", "InGameHudMixin", "BossBarHudMixin", "WorldRendererMixin", "ArmorFeatureRendererMixin", "PoolCameraMixin", "PoolEntityMixin", "PoolMouseMixin", "PoolClientMixin", "PoolGameRendererMixin", "TridentEntityRendererMixin"]
 
 # clases del panel (original tal cual): pantallas, datos, catálogos y paquetes de operador
 PANEL = [
