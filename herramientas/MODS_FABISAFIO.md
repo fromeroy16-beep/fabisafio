@@ -31,12 +31,12 @@ Contenido del mod principal:
 - **fabisafio-montana** (servidor 1.2.0): montaña del spawn que se genera sola en mundos nuevos, spawn en la cima, borde del mundo a 1500 bloques, protección total (sin romper/poner), sin hostiles naturales en ella.
 - **fabisafio-limusina** (1.0.0, cliente+servidor): limusina blanca de 8 plazas que rueda y vuela (W avanza hacia donde miras, Espacio sube, Ctrl baja).
 - **fabisafio-radio** (1.2.1, cliente+servidor, 3 MB): radio al hombro o colocada en el suelo que reproduce un enlace MP3/OGG con volumen por distancia; agachado + clic derecho para escribir la URL.
-- **fabisafio-roleplay** (1.0.0, solo servidor): solo los roleplayers (lista que manejan los operadores con /roleplay) cambian su tamaño con /tamano; usa el atributo de escala del juego, los jugadores no instalan nada. Config en config/fabisafio_roleplay.json.
+- **fabisafio-roleplay** (2.0.0, servidor + jugadores): los roleplayers (lista de operadores con /roleplay) cambian su tamaño con /tamano y su skin desde un panel (tecla K o /skin) sin salir del juego. Las skins (PNG 64x64, `nombre.png` o `nombre.fina.png`) van en config/fabisafio_roleplay/skins; se asignan con /roleplay skin dar|quitar|dar_todos|poner|recargar|lista. Quien no lo instala ve la skin normal.
 - **fabisafio-panel-datos** (2.1.0): biblioteca de datos que va incluida en el panel; no es un mod suelto.
 - Carpeta `nombres`: solo una lista de nombres para el sistema de compilación.
 
 ## C. Quién necesita qué
-- **Jugadores:** vista, creepers-vista, criaturas-vista, angeles-vista, mercado-vista, limusina, radio.
+- **Jugadores:** roleplay (para ver y cambiar skins), vista, creepers-vista, criaturas-vista, angeles-vista, mercado-vista, limusina, radio.
 - **Solo el operador:** panel.
 - **Servidor:** roleplay, servidor, creepers-servidor, criaturas-servidor, angeles-servidor, mercado-servidor, montana-servidor, limusina, radio.
 - Mods de terceros que usa: Plasmo Voice (+ pv-addon-broadcast y pvaddonmute) en el servidor; el usuario en su PC además Carpet, JEI, Jade, Sodium.
