@@ -3,15 +3,18 @@
   "id": "fabisafio_roleplay",
   "version": "${version}",
   "name": "Fabisafio: roleplay",
-  "description": "Solo los roleplayers (una lista que manejan los operadores) pueden cambiar su tamano con /tamano. Solo servidor.",
+  "description": "Roleplay: solo los roleplayers (lista de operadores) cambian su tamano con /tamano y su skin desde un panel (tecla K o /skin), sin salir del juego.",
   "authors": [
     "Fabisafio"
   ],
   "license": "All-Rights-Reserved",
-  "environment": "server",
+  "environment": "*",
   "entrypoints": {
     "main": [
       "fabisafio.roleplay.Roleplay"
+    ],
+    "client": [
+      "fabisafio.roleplay.cliente.SkinsCliente"
     ]
   },
   "depends": {
@@ -19,5 +22,8 @@
     "minecraft": "1.21.1",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "fabisafio_roleplay.mixins.json"
+  ]
 }

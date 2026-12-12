@@ -45,7 +45,7 @@ public final class Roleplay implements ModInitializer {
 	private static final double MAX_JUEGO = 16.0;
 
 	/** Lo que se guarda en config/fabisafio_roleplay.json. */
-	private static final class Datos {
+	static final class Datos {
 		double minimo = 0.3;
 		double maximo = 3.0;
 		/** Si es verdadero, la altura de escalón y la caída segura crecen y bajan con el tamaño. */
@@ -54,17 +54,32 @@ public final class Roleplay implements ModInitializer {
 		Map<String, String> roleplayers = new LinkedHashMap<>();
 		/** uuid -> tamaño elegido. */
 		Map<String, Double> tamanos = new LinkedHashMap<>();
+		/** uuid -> skins que puede elegir ese roleplayer. */
+		Map<String, java.util.List<String>> skinsPorJugador = new LinkedHashMap<>();
+		/** Skins que pueden elegir todos los roleplayers. */
+		java.util.List<String> skinsGlobales = new java.util.ArrayList<>();
+		/** uuid -> skin que lleva puesta ahora. */
+		Map<String, String> skinElegida = new LinkedHashMap<>();
 	}
 
-	private static Datos datos = new Datos();
+	static Datos datos = new Datos();
+	/** Id del mod (para los nombres de la red). */
+	public static final String ID_MOD = "fabisafio_roleplay";
 	private static Path archivo;
 
 	@Override
 	public void onInitialize() {
 		archivo = FabricLoader.getInstance().getConfigDir().resolve("fabisafio_roleplay.json");
 		cargar();
-		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> comandos(d));
-		ServerPlayConnectionEvents.JOIN.register((h, s, server) -> aplicar(h.player));
+		Skins.iniciar();
+		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> {
+			comandos(d);
+			ComandosSkins.registrar(d);
+		});
+		ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
+			aplicar(h.player);
+			Skins.alUnirse(h.player);
+		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((viejo, nuevo, vivo) -> aplicar(nuevo));
 	}
 
@@ -83,6 +98,15 @@ public final class Roleplay implements ModInitializer {
 						if (datos.tamanos == null) {
 							datos.tamanos = new LinkedHashMap<>();
 						}
+						if (datos.skinsPorJugador == null) {
+							datos.skinsPorJugador = new LinkedHashMap<>();
+						}
+						if (datos.skinsGlobales == null) {
+							datos.skinsGlobales = new java.util.ArrayList<>();
+						}
+						if (datos.skinElegida == null) {
+							datos.skinElegida = new LinkedHashMap<>();
+						}
 					}
 				}
 			} else {
@@ -95,7 +119,7 @@ public final class Roleplay implements ModInitializer {
 		datos.maximo = Math.min(MAX_JUEGO, Math.max(datos.maximo, 1.0));
 	}
 
-	private static void guardar() {
+	static void guardar() {
 		try (Writer w = Files.newBufferedWriter(archivo, StandardCharsets.UTF_8)) {
 			GSON.toJson(datos, w);
 		} catch (IOException ex) {
@@ -105,7 +129,7 @@ public final class Roleplay implements ModInitializer {
 
 	// ------------------------------------------------------------------ tamaño
 
-	private static boolean esRoleplayer(UUID id) {
+	static boolean esRoleplayer(UUID id) {
 		return datos.roleplayers.containsKey(id.toString());
 	}
 
@@ -239,6 +263,7 @@ public final class Roleplay implements ModInitializer {
 			if (datos.roleplayers.remove(gp.getId().toString()) != null) {
 				n++;
 				ServerPlayerEntity p = server.getPlayerManager().getPlayer(gp.getId());
+				Skins.limpiar(server, gp.getId());
 				if (p != null) {
 					aplicar(p);
 					p.sendMessage(Text.literal("Ya no eres roleplayer: tu tamaño volvió a lo normal.").formatted(Formatting.YELLOW), false);
