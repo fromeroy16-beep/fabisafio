@@ -21,7 +21,8 @@ import org.joml.Quaternionf;
  * La nutria de traje: el modelo de la nutria del mod "Nutrias Dedsafio" (de fabri), más flaquita y con el pecho un píxel más alto,
  * con traje negro, camisa y corbata. Se dibuja en lugar del cuerpo humano y sigue las animaciones normales del jugador.
  * Las medidas están en píxeles del modelo original (la nutria mide 14,5); se agranda K veces para llenar el cuerpo del jugador
- * y el servidor la achica con su tamaño (FACTOR_NUTRIA), así que queda de unos 1,2 bloques.
+ * y el servidor la achica con su tamaño (FACTOR_NUTRIA), así que queda de medio bloque.
+ * Los brazos cuelgan casi rectos (en el original iban abiertos), para que al caminar no los lleve separados del cuerpo.
  */
 public final class NutriaModelo {
 	public static final Identifier TEXTURA = Identifier.of("fabisafio_roleplay", "textures/entity/nutria_traje.png");
@@ -64,8 +65,8 @@ public final class NutriaModelo {
 		ModelPartData p_cube_r5 = p_Cuerpo.addChild("cube_r5", ModelPartBuilder.create().uv(40, 10).cuboid(-1.75F, -2.0F, -3.0F, 4.5F, 5.0F, 4.0F, new Dilation(0.0F)), ModelTransform.of(-0.5F, -3.5358F, -3.4081F, 0.3491F, 0.0F, 0.0F));
 		ModelPartData p_cube_r6 = p_Cuerpo.addChild("cube_r6", ModelPartBuilder.create().uv(40, 0).cuboid(-2.0F, -6.7633F, 0.209F, 4.0F, 6.0F, 3.5F, new Dilation(0.0F)), ModelTransform.of(0.0F, -2.9806F, -6.8014F, -0.0873F, 0.0F, 0.0F));
 		ModelPartData p_BI = raiz.addChild("BI", ModelPartBuilder.create(), ModelTransform.pivot(1.85F, 14.0F, -1.5F));
-		ModelPartData p_BI_r1 = p_BI.addChild("BI_r1", ModelPartBuilder.create().uv(40, 30).cuboid(-1.7F, -1.0F, -0.5F, 2.0F, 6.0F, 2.0F, new Dilation(0.0F)), ModelTransform.of(1.0F, 1.0F, -1.0F, 0.0F, 0.0F, -0.48F));
-		ModelPartData p_BD = raiz.addChild("BD", ModelPartBuilder.create(), ModelTransform.of(-2.85F, 14.0F, -1.5F, 0.0F, 0.0F, 0.4363F));
+		ModelPartData p_BI_r1 = p_BI.addChild("BI_r1", ModelPartBuilder.create().uv(40, 30).cuboid(-1.7F, -1.0F, -0.5F, 2.0F, 6.0F, 2.0F, new Dilation(0.0F)), ModelTransform.of(1.0F, 1.0F, -1.0F, 0.0F, 0.0F, -0.15F));
+		ModelPartData p_BD = raiz.addChild("BD", ModelPartBuilder.create(), ModelTransform.of(-2.85F, 14.0F, -1.5F, 0.0F, 0.0F, 0.22F));
 		ModelPartData p_BD_r1 = p_BD.addChild("BD_r1", ModelPartBuilder.create().uv(48, 30).cuboid(-0.9993F, -0.0463F, 4.5F, 2.0F, 6.0F, 2.0F, new Dilation(0.0F)), ModelTransform.of(-0.3289F, 0.5163F, -6.0F, 0.0F, 0.0F, -0.1309F));
 		ModelPartData p_PI = raiz.addChild("PI", ModelPartBuilder.create().uv(17, 19).cuboid(-1.0F, 0.25F, -1.5F, 2.0F, 4.0F, 3.0F, new Dilation(0.0F)).uv(0, 4).cuboid(-1.0F, 4.25F, -2.5F, 2.0F, 0.0F, 1.0F, new Dilation(0.0F)), ModelTransform.of(1.25F, 19.75F, -1.0F, 0.0F, -0.26F, 0.0F));
 		ModelPartData p_PD = raiz.addChild("PD", ModelPartBuilder.create().uv(20, 0).cuboid(-1.5F, 0.0F, -1.5F, 2.0F, 4.0F, 3.0F, new Dilation(0.0F)).uv(14, 3).cuboid(-1.5F, 4.0F, -2.5F, 2.0F, 0.0F, 1.0F, new Dilation(0.0F)), ModelTransform.of(-1.75F, 20.0F, -1.0F, 0.0F, 0.26F, 0.0F));
@@ -106,9 +107,9 @@ public final class NutriaModelo {
 		m.rightArm.pivotY = 24.0F - (24.0F - 14.0F) * K;
 		m.leftArm.pivotZ = brazoI.pivotZ * K;
 		m.rightArm.pivotZ = brazoD.pivotZ * K;
-		// los brazos de la nutria van un poco abiertos: así el objeto queda en la mano y no dentro de la panza
-		m.leftArm.roll += -0.33F;
-		m.rightArm.roll += 0.29F;
+		// los brazos de la nutria van apenas abiertos: así el objeto queda en su patita
+		m.leftArm.roll += -0.08F;
+		m.rightArm.roll += 0.07F;
 		m.leftLeg.pivotX = (piernaI.pivotX + CENTRO_X) * K;
 		m.rightLeg.pivotX = (piernaD.pivotX + CENTRO_X) * K;
 		m.leftLeg.pivotY = 24.0F - (24.0F - piernaI.pivotY) * K;

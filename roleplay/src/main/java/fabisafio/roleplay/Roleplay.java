@@ -67,8 +67,8 @@ public final class Roleplay implements ModInitializer {
 	public static final String ID_MOD = "fabisafio_roleplay";
 	/** Cuánto más chico que una persona es el panda rojo (su dibujo mide unos 1,3 bloques). */
 	static final double FACTOR_PANDA = 0.72;
-	/** Cuánto más chica que una persona es la nutria de traje (queda de unos 1,2 bloques). */
-	static final double FACTOR_NUTRIA = 0.70;
+	/** Cuánto más chica que una persona es la nutria de traje: queda de medio bloque de alto (su dibujo mide 1,7 bloques sin achicar). */
+	static final double FACTOR_NUTRIA = 0.294;
 	private static Path archivo;
 
 	@Override
