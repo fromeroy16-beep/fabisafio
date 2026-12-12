@@ -85,6 +85,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.agujero.Agujeros.iniciar();
 		Efectos.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(PanelC2S.ID, (m, ctx) -> Panel.responder(ctx.player()));
+		PanelAcceso.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(VidaC2S.ID, (m, ctx) -> {
 			if (ctx.player().hasPermissionLevel(2)) {
 				MobsVida.cambiar(ctx.server(), m.id(), m.campo(), m.valor());

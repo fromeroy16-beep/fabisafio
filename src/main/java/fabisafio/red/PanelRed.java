@@ -18,6 +18,7 @@ public final class PanelRed {
 		PayloadTypeRegistry.playS2C().register(CatalogoS2C.ID, CatalogoS2C.CODEC);
 		PayloadTypeRegistry.playC2S().register(LanzarC2S.ID, LanzarC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(PanelC2S.ID, PanelC2S.CODEC);
+		PayloadTypeRegistry.playC2S().register(PanelHolaC2S.ID, PanelHolaC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(VidaC2S.ID, VidaC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(CasinoPedirC2S.ID, CasinoPedirC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(CasinoGuardarC2S.ID, CasinoGuardarC2S.CODEC);
