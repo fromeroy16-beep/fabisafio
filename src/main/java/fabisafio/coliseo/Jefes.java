@@ -546,7 +546,7 @@ public final class Jefes {
 			}
 			if (tipo == TipoJefe.BRUTE || tipo == TipoJefe.GOLEM) {
 				// El cliente lee el escudo y los gladiadores que faltan del nombre de la barra (separador invisible U+2063).
-				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (fase ? colaGlad + colaBall + numEsbirros() : 0) : tipo.nombre;
+				String nuevo = escudoActivo() ? tipo.nombre + "\u2063E" + (fase && tipo == TipoJefe.BRUTE ? colaGlad + colaBall + numEsbirros() : 0) : tipo.nombre;
 				if (!nuevo.equals(nombreBarra)) {
 					nombreBarra = nuevo;
 					barra.setName(Text.literal(nuevo).formatted(Formatting.BOLD));
@@ -1052,10 +1052,9 @@ public final class Jefes {
 				}
 			} else if (accion != 4) {
 				faseT++;
-				boolean sin = colaGlad <= 0 && numEsbirros() <= 0;
-				if ((sin && faseT > 40) || faseT > 2400) {
+				// 5 s de invulnerabilidad tras el grito; los cubos ya no hay que matarlos
+				if (faseT > 100) {
 					fase = false;
-					colaGlad = 0;
 					Util.sonido(w, e.getPos(), SoundEvents.ITEM_SHIELD_BREAK, 1.8F, 0.6F);
 					w.spawnParticles(ParticleTypes.LAVA, e.getX(), e.getY() + e.getHeight() * 0.5, e.getZ(), 40, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.2);
 					cd = Math.min(cd, 20);
