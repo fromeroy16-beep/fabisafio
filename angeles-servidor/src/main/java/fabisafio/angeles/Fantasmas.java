@@ -169,10 +169,16 @@ public final class Fantasmas {
       p.setAir(p.getMaxAir());
       p.setHealth(p.getMaxHealth());
       ModoFantasma.aplicar(server, p, d);
+      Correa.empezar(server, p);
       Datos.marcar();
       Red.comando(server, p, Config.alMorir);
       Red.decir(p, "☠ Eres un fantasma. Vuelves a vivir en " + Tiempo.duracion(seg) + ".", Formatting.GRAY);
       Red.decir(p, "Pulsa V para girar la máquina de ángel. Clic izquierdo: Bendición · clic derecho: tu ángel.", Formatting.GRAY);
+      if (Config.correa) {
+         String con = Correa.nombreSeguido(server, p);
+         Red.decir(p, (con.isEmpty() ? "No hay nadie vivo: esperas en el spawn." : "Acompañas a " + con + ".")
+            + " Rueda del ratón (o 1-9): cambiar de jugador.", Formatting.GRAY);
+      }
       Red.estado(p);
       if (Config.muerteGlobal) {
          Red.muerteGlobal(server, p, seg);
@@ -212,10 +218,12 @@ public final class Fantasmas {
          Datos.registro(p.getName().getString() + " vuelve a vivir: " + motivo);
          Datos.marcar();
          ModoFantasma.quitar(server, p, d);
+         Correa.olvidar(p);
+         // se vuelve a la vida en el spawn (o en su cama con volverEnCama), nunca donde quedó el fantasma
          if (Config.volverEnCama) {
             Mover.aCama(server, p);
          } else {
-            Mover.aSitioSeguro(server, p);
+            Mover.alSpawn(server, p);
          }
 
          p.clearStatusEffects();
@@ -271,6 +279,7 @@ public final class Fantasmas {
    private static void tick(MinecraftServer server) {
       Salvado.tick();
       int n = server.getTicks();
+      Correa.tick(server);
       if (n % 5 == 0) {
          Salvado.muestrear(server);
          Objetivo.tick(server);

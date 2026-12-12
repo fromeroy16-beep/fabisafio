@@ -27,6 +27,8 @@ public final class Config {
    public static boolean fantasmaUsaObjetos = false;
    public static String alMorir = "";
    public static String alVolver = "";
+   public static boolean correa = true;
+   public static int radioFantasma = 16;
    private static Path archivo;
 
    private Config() {
@@ -81,6 +83,9 @@ public final class Config {
          "# modoFantasma: aventura = el fantasma vuela, es invisible, nadie lo apunta y no puede tocar nada (solo usa sus dos clics). espectador = el modo espectador de siempre."
       );
       l.add("modoFantasma=" + modoFantasma);
+      l.add("# correa: true = el fantasma no explora; acompaña a un jugador vivo (rueda del ratón o 1-9 para cambiar) y no se aleja más de radioFantasma bloques.");
+      l.add("correa=" + correa);
+      l.add("radioFantasma=" + radioFantasma);
       l.add(
          "# fantasmaUsaObjetos: true = el fantasma puede usar lo que lleve en la mano (comer, lanzar, arco...). Bloques, cofres y mobs siguen vedados. (Con soltarInventario=true no lleva nada.)"
       );
@@ -170,6 +175,12 @@ public final class Config {
                case "fantasmaUsaObjetos":
                   fantasmaUsaObjetos = bool(v);
                   break;
+               case "correa":
+                  correa = bool(v);
+                  break;
+               case "radioFantasma":
+                  radioFantasma = limitar(Integer.parseInt(v.trim()), 4, 128);
+                  break;
                case "muerteGlobal":
                   muerteGlobal = bool(v);
                   break;
@@ -212,6 +223,8 @@ public final class Config {
          case "bendicionSeg" -> String.valueOf(bendicionSeg);
          case "modoFantasma" -> modoFantasma;
          case "fantasmaUsaObjetos" -> String.valueOf(fantasmaUsaObjetos);
+         case "correa" -> String.valueOf(correa);
+         case "radioFantasma" -> String.valueOf(radioFantasma);
          case "muerteGlobal" -> String.valueOf(muerteGlobal);
          case "alMorir" -> alMorir;
          case "alVolver" -> alVolver;
@@ -237,6 +250,8 @@ public final class Config {
             "bendicionSeg",
             "modoFantasma",
             "fantasmaUsaObjetos",
+            "correa",
+            "radioFantasma",
             "muerteGlobal",
             "alMorir",
             "alVolver"
