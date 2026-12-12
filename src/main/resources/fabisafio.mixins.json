@@ -41,6 +41,7 @@
     "RecipeManagerMixin",
     "BlockItemCandadoMixin",
     "ExplosionCandadoMixin",
-    "HopperCandadoMixin"
+    "HopperCandadoMixin",
+    "ServerCommandSourceMixin"
   ]
 }

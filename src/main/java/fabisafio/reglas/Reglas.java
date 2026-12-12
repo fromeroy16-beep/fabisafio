@@ -52,6 +52,13 @@ import net.minecraft.util.TypedActionResult;
 public final class Reglas {
 	/** Para quién se está armando el árbol de comandos (el autocompletado), mientras dura esa llamada. */
 	public static final ThreadLocal<ServerPlayerEntity> ARBOL = new ThreadLocal<>();
+	/**
+	 * Comandos en curso (pueden ir uno dentro de otro, como /c que corre /gamemode): el jugador si el comando era de su lista,
+	 * null si no. Mientras el de afuera sea de su lista, el jugador cuenta como operador de nivel 2 (ServerCommandSourceMixin).
+	 */
+	private static final java.util.ArrayDeque<java.util.Optional<ServerPlayerEntity>> EN_CURSO = new java.util.ArrayDeque<>();
+	/** El jugador cuyo comando de su lista se está leyendo ahora (antes de ejecutarse): Minecraft revisa los selectores al leerlo. */
+	private static ServerPlayerEntity leyendo;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 		private static ReglasDatos datos;
 	private static boolean filtroVisto;
@@ -209,6 +216,9 @@ public final class Reglas {
 	}
 
 	private static void tick(MinecraftServer s) {
+		EN_CURSO.clear();   // por si un comando cortó con una excepción y no alcanzó a cerrarse
+		leyendo = null;
+
 		if ((s.getTicks() & 1) != 0 || !datos().objetosActivo) {
 			return;
 		}
@@ -373,11 +383,48 @@ public final class Reglas {
 			return false;
 		}
 		ReglasDatos.Grupo g = grupoDe(p);
-		if (g == null || raiz(comando).equals("r") || g.comandos.contains(raiz(comando))) {
+		if (g == null || raiz(comando).equals("r") || g.comandos.contains(raiz(comando)) || permitidoAhora(p)) {
 			return false;
 		}
 		p.sendMessage(Text.literal("Comando no permitido").formatted(Formatting.RED), false);
 		return true;
+	}
+
+	/** ¿Está corriendo, para este jugador, un comando de su lista (este u otro que lo contiene)? */
+	private static boolean permitidoAhora(ServerPlayerEntity p) {
+		for (java.util.Optional<ServerPlayerEntity> o : EN_CURSO) {
+			if (o.isPresent() && o.get() == p) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Lo llama el mixin al empezar un comando que no se frenó. */
+	public static void empezarComando(ServerCommandSource fuente, String comando) {
+		ServerPlayerEntity p = fuente.getPlayer();
+		ServerPlayerEntity permitido = null;
+		if (p != null && datos().comandosActivo) {
+			ReglasDatos.Grupo g = grupoDe(p);
+			if (g != null && (g.comandos.contains(raiz(comando)) || permitidoAhora(p))) {
+				permitido = p;
+			}
+		}
+		EN_CURSO.push(java.util.Optional.ofNullable(permitido));
+		leyendo = null;
+	}
+
+	public static void terminarComando() {
+		EN_CURSO.poll();
+	}
+
+	/** Para ServerCommandSourceMixin: ¿esta fuente es de un jugador que está corriendo un comando de su lista? */
+	public static boolean ejecutandoPermitido(ServerCommandSource fuente) {
+		if (EN_CURSO.isEmpty() && leyendo == null) {
+			return false;
+		}
+		net.minecraft.entity.Entity e = fuente.getEntity();
+		return e instanceof ServerPlayerEntity p && (p == leyendo || permitidoAhora(p));
 	}
 
 	private static String raiz(String comando) {
@@ -416,6 +463,7 @@ public final class Reglas {
 					// al ejecutar: un comando de su lista funciona aunque en vanilla pida ser operador
 					ReglasDatos.Grupo g = grupoDe(quien);
 					if (g != null && g.comandos.contains(nombre)) {
+						leyendo = quien;
 						return true;
 					}
 				}

@@ -17,7 +17,14 @@ public abstract class CommandManagerMixin {
 	private void fabisafio$reglas(ParseResults<ServerCommandSource> resultados, String comando, CallbackInfo ci) {
 		if (Reglas.bloquear(resultados.getContext().getSource(), comando)) {
 			ci.cancel();
+			return;
 		}
+		Reglas.empezarComando(resultados.getContext().getSource(), comando);
+	}
+
+	@Inject(method = "execute", at = @At("RETURN"), require = 0)
+	private void fabisafio$reglasFin(ParseResults<ServerCommandSource> resultados, String comando, CallbackInfo ci) {
+		Reglas.terminarComando();
 	}
 
 	@Inject(method = "sendCommandTree", at = @At("HEAD"), require = 0)
