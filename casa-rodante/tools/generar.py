@@ -202,9 +202,35 @@ CABINA = [(ZC, PISO), (ZC, 2.3), (3.5, 2.3), (4.15, 1.5), (4.8, 1.36), (5.0, 1.1
 CAPUCHINA = [(ZC, 2.3), (ZC, TECHO), (3.35, TECHO), (3.8, 3.05), (3.8, 2.6), (3.5, 2.3)]
 
 
+CAPO = [(4.15, PISO), (4.15, 1.5), (4.8, 1.36), (5.0, 1.15), (5.0, PISO)]
+
+
+def cabina_hueca():
+    """La cabina por dentro es hueca: el chofer ve por el parabrisas y las ventanas laterales."""
+    extruir(CAPO, -AC, AC, "crema")                                        # capo
+    caja(-AC, PISO - 0.02, ZC, AC, PISO, 4.15, "lona")                    # piso de la cabina
+    for s in (1, -1):
+        x = s * AC
+        r = (s, 0, 0)
+        # costado: bajo la ventana, pilar B, sobre la ventana y pilar A (todo de dos caras)
+        quad([(x, PISO, ZC), (x, PISO, 4.15), (x, 1.45, 4.15), (x, 1.45, ZC)], "crema", r)
+        quad([(x, 1.45, ZC), (x, 1.45, 2.6), (x, 2.3, 2.6), (x, 2.3, ZC)], "crema", r)
+        quad([(x, 2.2, 2.6), (x, 2.2, 3.45), (x, 2.3, 3.5), (x, 2.3, 2.6)], "crema", r)
+        quad([(x, 2.2, 3.45), (x, 2.3, 3.5), (x, 1.5, 4.15), (x, 1.45, 4.0)], "crema", r)
+        quad([(x, 1.45, 4.0), (x, 1.5, 4.15), (x, 1.45, 4.15), (x, 1.45, 4.15)], "crema", r)
+        # marco del parabrisas
+        a, b = sorted((s * (AC - 0.1), s * AC))
+        extruir([(3.5, 2.3), (4.15, 1.5), (4.08, 1.5), (3.43, 2.3)], a, b, "crema")
+    caja(-AC, 2.24, 3.4, AC, 2.3, 3.56, "crema")                          # borde de arriba
+    caja(-AC, 1.48, 4.0, AC, 1.56, 4.18, "crema")                         # borde de abajo
+    caja(-AC + 0.05, PISO, 3.85, AC - 0.05, 1.5, 4.12, "marco")           # tablero
+    caja(0.3, 1.2, 3.55, 0.8, 1.48, 3.62, "negro")                        # volante
+    caja(0.5, 1.15, 3.62, 0.6, 1.25, 3.85, "negro")
+
+
 def carroceria():
     caja(-A, PISO, ZT, A, TECHO, ZC, "crema")                               # caja vivienda
-    extruir(CABINA, -AC, AC, "crema")                                      # cabina
+    cabina_hueca()                                                         # cabina (hueca, con vidrios)
     extruir(CAPUCHINA, -A, A, "crema")                                     # cama sobre la cabina
     caja(-1.05, 0.42, ZT + 0.2, 1.05, PISO, 4.9, "negro")                  # bajos
     caja(-A, 0.5, ZT - 0.08, A, 0.66, ZT + 0.05, "gris")                   # parachoques trasero
@@ -220,7 +246,7 @@ def carroceria():
     for s in (1, -1):
         for cas, y0, y1 in (("cafe", 1.02, 1.2), ("naranja", 1.22, 1.32), ("beige", 1.34, 1.39)):
             lado(s, cas, y0, y1, ZT, ZC, A)
-            lado(s, cas, y0, y1, ZC, 4.98, AC)
+            lado(s, cas, y0, y1, ZC, 4.98, AC + 0.004)
         # barrido que sube hacia atras (franjas en diagonal)
         x = s * (A + 0.014)
         for cas, off, h in (("cafe", 0.0, 0.18), ("naranja", 0.2, 0.1)):
