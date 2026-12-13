@@ -29,6 +29,7 @@ Contenido del mod principal:
 - **fabisafio-angeles** (servidor 2.3.0 `fabisafio_angeles` + vista 2.1.0 `fabisafio_angeles_vista`): al morir eres fantasma/ángel con espera creciente (15 s hasta 1 h y reinicia); el fantasma no explora: acompaña a un jugador vivo a menos de `cercaniaFantasma` (50) bloques, o si no hay nadie espera donde murió en `zonaFantasma` (8×8×8) bloques (rueda o 1-9 para ir con otro jugador, radio `radioFantasma`) y al volver a la vida aparece en el spawn; habilidades con clic izquierdo/derecho (bendiciones, visión de alma, salvar una vida), máquina de ángeles con ruleta, sonido y animación global de muerte.
 - **fabisafio-mercado** (servidor 1.0.1 `fabisafio_mercado` + vista 1.0.0): mercado negro: latas energéticas (1 a la vez), ron, vodka, whisky, pisco y tragos, hierba cultivable y cigarro armado (Hambre II, 8 % de mal viaje, /mercado malviaje), traficante. Se compra con fabitas; apagado por defecto.
 - **fabisafio-montana** (servidor 1.2.0): montaña del spawn que se genera sola en mundos nuevos, spawn en la cima, borde del mundo a 1500 bloques, protección total (sin romper/poner), sin hostiles naturales en ella.
+- **fabisafio-casa-rodante** (1.0.0, cliente+servidor): casa rodante de los roleplayers (/casa): rueda y vuela como la limusina, 8 plazas, techo con baranda para caminar encima (escalera atrás) y la puerta lleva a un interior vacío de 17×8×31 en la dimensión fabisafio_casa:interior; /casa salir.
 - **fabisafio-limusina** (1.0.0, cliente+servidor): limusina blanca de 8 plazas que rueda y vuela (W avanza hacia donde miras, Espacio sube, Ctrl baja).
 - **fabisafio-radio** (1.2.1, cliente+servidor, 3 MB): radio al hombro o colocada en el suelo que reproduce un enlace MP3/OGG con volumen por distancia; agachado + clic derecho para escribir la URL.
 - **fabisafio-roleplay** (2.1.0, servidor + jugadores): los roleplayers (lista de operadores con /roleplay) cambian su tamaño con /tamano y su skin desde un panel (tecla J o /skin) sin salir del juego. Las skins (PNG 64x64, `nombre.png` o `nombre.fina.png`) van en config/fabisafio_roleplay/skins; se asignan con /roleplay skin dar|quitar|dar_todos|poner|recargar|lista. Incluye la forma fija **Panda rojo** (id `panda_rojo`, siempre disponible para roleplayers, no se puede modificar): modelo propio a 2 patas con cola, dibujado por el mod (textura en assets/fabisafio_roleplay/textures/entity/panda_rojo.png, medidas en PandaUV.java) y tamaño 0,72 automático. Quien no lo instala ve la skin normal.
@@ -36,8 +37,8 @@ Contenido del mod principal:
 - Carpeta `nombres`: solo una lista de nombres para el sistema de compilación.
 
 ## C. Quién necesita qué
-- **Jugadores:** roleplay (para ver y cambiar skins), vista, creepers-vista, criaturas-vista, angeles-vista, mercado-vista, limusina, radio.
+- **Jugadores:** roleplay (para ver y cambiar skins), vista, creepers-vista, criaturas-vista, angeles-vista, mercado-vista, limusina, casa-rodante, radio.
 - **Solo el operador:** panel.
-- **Servidor:** roleplay, servidor, creepers-servidor, criaturas-servidor, angeles-servidor, mercado-servidor, montana-servidor, limusina, radio.
+- **Servidor:** roleplay, servidor, creepers-servidor, criaturas-servidor, angeles-servidor, mercado-servidor, montana-servidor, limusina, casa-rodante, radio.
 - Mods de terceros que usa: Plasmo Voice (+ pv-addon-broadcast y pvaddonmute) en el servidor; el usuario en su PC además Carpet, JEI, Jade, Sodium.
 - Obsoletos (no usar): jars monolíticos `fabisafio-2.32.0/2.33.0`, versiones 1.x de ángeles/creepers/criaturas/mobs, datapack `desafio-comandos`.

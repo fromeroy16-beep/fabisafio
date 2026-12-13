@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio_casa:casa_rodante",
+      "required": false
+    }
+  ]
+}
