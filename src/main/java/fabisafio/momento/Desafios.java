@@ -31,6 +31,7 @@ public final class Desafios {
 	public static final String IMPUESTO = "impuesto";
 	public static final String ARMADURA_PAPEL = "armadura_papel";
 	public static final String LUNA_SANGRIENTA = "luna_sangrienta";
+	public static final String NIEBLA = "niebla";
 
 	private static final Identifier MOD_SALTO = Identifier.of("fabisafio", "pies_pesados");
 	private static final Identifier MOD_ARMADURA = Identifier.of("fabisafio", "armadura_papel");
@@ -63,7 +64,15 @@ public final class Desafios {
 				false, true),
 			new Momentos.Momento(LUNA_SANGRIENTA, "Luna sangrienta",
 				"¡Sale la Luna sangrienta! Hasta que termine el contador, de noche los monstruos harán el doble de daño. De día vuelven a la normalidad.",
+				false, true),
+			new Momentos.Momento(NIEBLA, "Niebla de Peñis",
+				"¡Peñis cubrió el mundo de niebla! Hasta que termine el contador no se verá más allá de unos pasos, y los monstruos saldrán también de día sin quemarse.",
 				false, true));
+	}
+
+	/** La niebla: los monstruos salen de día y no se queman (NieblaMixin y MobEntityMixin). */
+	public static boolean nieblaActiva() {
+		return MomentoPenis.activo(NIEBLA);
 	}
 
 	/** Sumergirse y el agua ácida se contradicen. */

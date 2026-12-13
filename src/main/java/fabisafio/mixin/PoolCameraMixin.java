@@ -50,4 +50,15 @@ public abstract class PoolCameraMixin {
 			this.setRotation(this.yaw + d[0], this.pitch + d[1]);
 		}
 	}
+
+	/** Cinemáticas desde afuera (bomba, supernova, agujeros): la cámara sale del jugador. */
+	@Inject(method = "update", at = @At("TAIL"))
+	private void fabisafio$cineExterior(BlockView area, Entity foco, boolean tercera, boolean inversa, float delta, CallbackInfo ci) {
+		double[] r = fabisafio.cliente.cine.CineExterior.pose();
+		if (r != null) {
+			this.setPos(r[0], r[1], r[2]);
+			this.setRotation((float) r[3], (float) r[4]);
+			this.thirdPerson = true;
+		}
+	}
 }

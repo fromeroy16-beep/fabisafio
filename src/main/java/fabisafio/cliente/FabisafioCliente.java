@@ -90,6 +90,11 @@ public class FabisafioCliente implements ClientModInitializer {
 			net.minecraft.client.render.entity.EmptyEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(fabisafio.coliseo.PenisEntity.TIPO, PenisRenderer::new);
 		WorldRenderEvents.LAST.register(PilarEfecto::alDibujarMundo);
+		// la bomba nuclear y las cinemáticas desde afuera
+		WorldRenderEvents.END.register(fabisafio.cliente.bomba.NukeCliente::alDibujar);
+		HudRenderCallback.EVENT.register((ctx, tick) -> fabisafio.cliente.cine.CineExterior.dibujar(ctx));
+		ClientTickEvents.END_CLIENT_TICK.register(fabisafio.cliente.bomba.NukeCliente::tick);
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> fabisafio.cliente.cine.CineExterior.alSalir());
 
 		ClientPlayNetworking.registerGlobalReceiver(RuletaS2C.ID, (p, ctx) -> {
 			MomentoCliente.secuencia(p.secuencia(), p.cine());

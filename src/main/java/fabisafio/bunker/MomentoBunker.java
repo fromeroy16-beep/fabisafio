@@ -1,6 +1,7 @@
 package fabisafio.bunker;
 
 import fabisafio.cambios.Danos;
+import fabisafio.momento.MomentoPenis;
 import java.util.ArrayList;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -33,6 +34,9 @@ public final class MomentoBunker {
 	public static final String AGUJEROS = "bunker_agujeros";
 	public static final String METEORITOS = "bunker_meteoritos";
 	public static final String SUPERNOVA = "bunker_supernova";
+	public static final String BOMBA = "bunker_bomba";
+	/** La cinemática de la supernova empieza unos segundos antes de que explote. */
+	private static boolean cineSupernova;
 
 	@Nullable
 	private static Bunkers.Bunker bunker;
@@ -94,7 +98,22 @@ public final class MomentoBunker {
 			fabisafio.supernova.Supernova.empezarMomento(server, bunker, segundos);
 		} else if (AGUJEROS.equals(id)) {
 			fabisafio.agujero.Agujeros.empezarMomento(server, bunker);
+			cineAgujeros(server);
 		}
+		cineSupernova = false;
+	}
+
+	/** Cinemática de los agujeros: el centro del búnker y los dos primeros agujeros. */
+	private static void cineAgujeros(MinecraftServer server) {
+		ServerWorld nivel = Bunkers.nivel(server, bunker);
+		java.util.List<fabisafio.agujero.AgujeroNet.Agujero> l = fabisafio.agujero.Agujeros.existentes();
+		if (nivel == null || l.isEmpty()) {
+			return;
+		}
+		fabisafio.agujero.AgujeroNet.Agujero a = l.get(0), b = l.size() > 1 ? l.get(1) : l.get(0);
+		MomentoPenis.inmunizar(10 * 20 + 10);
+		BombaNuclear.enviarCine(server, nivel, 2, String.format(java.util.Locale.ROOT, "%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f",
+			bunker.mx(), (double) (bunker.ey() + Bunkers.SY), bunker.mz(), a.pos().x, a.pos().y, a.pos().z, b.pos().x, b.pos().y, b.pos().z, (double) a.radio()));
 	}
 
 	/** El momento se acabó (o lo pararon): la puerta se abre y queda abierta un rato. */
@@ -110,6 +129,8 @@ public final class MomentoBunker {
 			fabisafio.supernova.Supernova.terminarMomento(server);
 		} else if (AGUJEROS.equals(id)) {
 			fabisafio.agujero.Agujeros.terminarMomento(server);
+		} else if (BOMBA.equals(id)) {
+			BombaNuclear.parar();
 		}
 		bunkerFinal = bunker;
 		puertaFinal = puerta;
@@ -145,14 +166,27 @@ public final class MomentoBunker {
 			despues(server);
 			return;
 		}
+		if (SUPERNOVA.equals(activo) && !cineSupernova && tick >= cierra - 112L) {
+			cineSupernova = true;
+			ServerWorld nivel = Bunkers.nivel(server, bunker);
+			net.minecraft.util.math.Vec3d e = fabisafio.supernova.Supernova.posEstrella(server);
+			if (nivel != null && e != null) {
+				MomentoPenis.inmunizar(10 * 20 + 10);
+				BombaNuclear.enviarCine(server, nivel, 1, String.format(java.util.Locale.ROOT, "%.2f,%.2f,%.2f,%.2f,%.2f,%.2f",
+					bunker.mx(), (double) (bunker.ey() + Bunkers.SY), bunker.mz(), e.x, e.y, e.z));
+			}
+		}
 		if (!cerrada && tick >= cierra) {
 			cerrada = true;
 			ponerPuerta(server, false);
+			if (BOMBA.equals(activo)) {
+				BombaNuclear.lanzar(server, bunker);
+			}
 		}
 		if (AGUJEROS.equals(activo) && tick % (fabisafio.agujero.Agujeros.REPONER_S * 20L) == 0L) {
 			fabisafio.agujero.Agujeros.reponer(server, bunker);
 		}
-		if (cerrada && tick % (INTERVALO_S * 20L) == 0L) {
+		if (cerrada && !BOMBA.equals(activo) && tick % (INTERVALO_S * 20L) == 0L) {
 			for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
 				if (p.isAlive() && !p.isCreative() && !p.isSpectator() && !dentro(p)) {
 					golpear(p);

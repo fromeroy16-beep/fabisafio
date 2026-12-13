@@ -123,6 +123,21 @@ public final class Supernova {
 
 	// ------------------------------------------------------------------ el momento
 
+	/** Dónde está la estrella del momento (para la cinemática), o null. */
+	@org.jetbrains.annotations.Nullable
+	public static net.minecraft.util.math.Vec3d posEstrella(MinecraftServer server) {
+		if (estrella == null) {
+			return null;
+		}
+		for (ServerWorld w : server.getWorlds()) {
+			net.minecraft.entity.Entity e = w.getEntity(estrella);
+			if (e != null) {
+				return e.getPos();
+			}
+		}
+		return null;
+	}
+
 	/** La puerta del búnker se abre y la estrella aparece; empieza su cuenta atrás para explotar justo al cerrarse. */
 	public static void empezarMomento(MinecraftServer server, Bunkers.Bunker b, int segundos) {
 		ServerWorld nivel = Bunkers.nivel(server, b);

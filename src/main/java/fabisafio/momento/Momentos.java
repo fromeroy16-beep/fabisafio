@@ -29,6 +29,7 @@ public final class Momentos {
 	public static final String BUNKER_AGUJEROS = "bunker_agujeros";
 	public static final String BUNKER_METEORITOS = "bunker_meteoritos";
 	public static final String BUNKER_SUPERNOVA = "bunker_supernova";
+	public static final String BUNKER_BOMBA = "bunker_bomba";
 
 	/** reloj = el contador es el tiempo para ponerse a salvo. listo = ya se puede lanzar. */
 	public record Momento(String id, String nombre, String texto, boolean reloj, boolean listo) {
@@ -92,6 +93,9 @@ public final class Momentos {
 			true, true),
 		new Momento(BUNKER_SUPERNOVA, "Supernova",
 			"¡Una estrella gigante está a punto de colapsar! Peñis desató una Supernova y su explosión arrasará todo a su paso. Chamo construyó un Búnker que resistirá la onda. Deben estar DENTRO antes que termine el contador o morirán. Diríjanse a {búnker}.",
+			true, true),
+		new Momento(BUNKER_BOMBA, "Bomba nuclear",
+			"¡Peñis consiguió una bomba nuclear y la va a lanzar! Chamo preparó su Búnker. Todos deben estar DENTRO antes que termine el contador: quien quede fuera no sobrevivirá a la explosión ni a la radiación. Diríjanse a {búnker}.",
 			true, true));
 
 	/** Los del prototipo y, después, los desafíos de Fabisafío. */
@@ -116,7 +120,7 @@ public final class Momentos {
 	}
 
 	public static boolean delBunker(String id) {
-		return BUNKER_RAYO.equals(id) || BUNKER_AGUJEROS.equals(id) || BUNKER_METEORITOS.equals(id) || BUNKER_SUPERNOVA.equals(id);
+		return BUNKER_RAYO.equals(id) || BUNKER_AGUJEROS.equals(id) || BUNKER_METEORITOS.equals(id) || BUNKER_SUPERNOVA.equals(id) || BUNKER_BOMBA.equals(id);
 	}
 
 	private static boolean gas(String id) {

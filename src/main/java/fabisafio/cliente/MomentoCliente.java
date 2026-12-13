@@ -129,6 +129,8 @@ public final class MomentoCliente {
 				}
 			}
 			case "activos" -> fabisafio.cliente.guia.ActivosCliente.recibir(p.texto());
+			case "cine_exterior" -> fabisafio.cliente.cine.CineExterior.empezar(p.valor(), p.texto());
+			case "geiger" -> fabisafio.cliente.bomba.NukeCliente.geiger(p.valor());
 			case "parar" -> parar();
 			case "acabar" -> acabar();
 			case "silencio" -> silenciar();
@@ -575,6 +577,11 @@ public final class MomentoCliente {
 			contadorFin = System.nanoTime() + segundos * 1_000_000_000L;
 			contadorSale = false;
 		}
+	}
+
+	/** Si hay un contador corriendo (la sirena de la bomba suena mientras tanto). */
+	public static boolean contadorActivo() {
+		return contadorFin >= 0L && !contadorSale && System.nanoTime() < contadorFin;
 	}
 
 	public static void dibujarContador(DrawContext ctx) {

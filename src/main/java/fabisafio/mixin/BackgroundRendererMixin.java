@@ -60,6 +60,22 @@ public abstract class BackgroundRendererMixin {
 			blue = sn[2];
 			RenderSystem.clearColor(red, green, blue, 0.0F);
 		}
+		float[] nuke = fabisafio.cliente.bomba.NukeCliente.niebla(red, green, blue);
+		if (nuke != null) {
+			red = nuke[0];
+			green = nuke[1];
+			blue = nuke[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
+		float nb = fabisafio.cliente.NieblaCliente.nivel();
+		if (nb > 0.0F) {
+			float luz = w.getSkyBrightness(tickDelta);
+			float[] c = fabisafio.cliente.NieblaCliente.color(red, green, blue, nb, Math.max(0.18F, luz));
+			red = c[0];
+			green = c[1];
+			blue = c[2];
+			RenderSystem.clearColor(red, green, blue, 0.0F);
+		}
 		float k = PilarEfecto.nivelNiebla(camara);
 		if (k > 0.0F) {
 			red = MathHelper.lerp(k, red, 0.0F);
@@ -72,6 +88,12 @@ public abstract class BackgroundRendererMixin {
 	@Inject(method = "applyFog", at = @At("TAIL"))
 	private static void fabisafio$niebla(Camera camara, BackgroundRenderer.FogType tipo, float lejos, boolean espesa, float tickDelta, CallbackInfo ci) {
 		MisOjos.niebla(camara);
+		// Niebla de Peñis: se ve unos 8 bloques (también el cielo, bajo el agua y en cuevas)
+		float nb = fabisafio.cliente.NieblaCliente.nivel();
+		if (nb > 0.0F) {
+			RenderSystem.setShaderFogStart(MathHelper.lerp(nb, RenderSystem.getShaderFogStart(), 0.5F));
+			RenderSystem.setShaderFogEnd(MathHelper.lerp(nb, RenderSystem.getShaderFogEnd(), 9.0F));
+		}
 		if (tipo != BackgroundRenderer.FogType.FOG_TERRAIN) {
 			return;
 		}

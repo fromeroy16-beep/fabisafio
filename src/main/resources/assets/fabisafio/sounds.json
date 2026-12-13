@@ -252,5 +252,53 @@
         "preload": true
       }
     ]
+  },
+  "bomba.sirena": {
+    "sounds": [
+      {
+        "name": "fabisafio:bomba/sirena",
+        "stream": true
+      }
+    ]
+  },
+  "bomba.caida": {
+    "sounds": [
+      {
+        "name": "fabisafio:bomba/caida",
+        "stream": false
+      }
+    ]
+  },
+  "bomba.avion": {
+    "sounds": [
+      {
+        "name": "fabisafio:bomba/avion",
+        "stream": true
+      }
+    ]
+  },
+  "bomba.explosion": {
+    "sounds": [
+      {
+        "name": "fabisafio:bomba/explosion",
+        "stream": true
+      }
+    ]
+  },
+  "bomba.onda": {
+    "sounds": [
+      {
+        "name": "fabisafio:bomba/onda",
+        "stream": false
+      }
+    ]
+  },
+  "bomba.geiger": {
+    "sounds": [
+      {
+        "name": "fabisafio:bomba/geiger",
+        "stream": false
+      }
+    ]
   }
 }

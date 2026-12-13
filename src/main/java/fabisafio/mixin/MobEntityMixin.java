@@ -24,4 +24,12 @@ public abstract class MobEntityMixin {
 			m.discard();
 		}
 	}
+
+	/** Niebla de Peñis: los que se queman con el sol no se queman mientras dura. */
+	@Inject(method = "isAffectedByDaylight", at = @At("HEAD"), cancellable = true, require = 0)
+	private void fabisafio$nieblaSinSol(CallbackInfoReturnable<Boolean> cir) {
+		if (fabisafio.momento.Desafios.nieblaActiva()) {
+			cir.setReturnValue(false);
+		}
+	}
 }

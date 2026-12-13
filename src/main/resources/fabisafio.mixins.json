@@ -44,6 +44,7 @@
     "HopperCandadoMixin",
     "ServerCommandSourceMixin",
     "AnvilScreenHandlerMixin",
-    "MerchantEntityMixin"
+    "MerchantEntityMixin",
+    "NieblaMixin"
   ]
 }

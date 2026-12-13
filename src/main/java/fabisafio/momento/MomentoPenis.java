@@ -80,6 +80,11 @@ public final class MomentoPenis {
 	public static final String TAG_CREEPER = LluviaCreepers.TAG;
 
 	/** Mientras se ve la cinemática nadie recibe daño (solo ese rato). */
+	/** Inmunidad para todos durante unos ticks (las cinemáticas desde afuera). */
+	public static void inmunizar(int ticks) {
+		inmuneHasta = Math.max(inmuneHasta, tick + ticks);
+	}
+
 	public static boolean inmunes() {
 		return inmuneHasta >= 0L && tick < inmuneHasta;
 	}
@@ -220,7 +225,7 @@ public final class MomentoPenis {
 				if (Momentos.delBunker(id)) {
 					// el búnker: la puerta se abre ya, se cierra al acabar el contador y el momento termina tras el tiempo cerrada
 					MomentoBunker.empezar(server, id, segundos);
-					fin.put(id, (hasta >= 0L ? hasta : tick) + TICKS_CERRADA);
+					fin.put(id, (hasta >= 0L ? hasta : tick) + (Momentos.BUNKER_BOMBA.equals(id) ? fabisafio.bunker.BombaNuclear.TICKS_TOTAL : TICKS_CERRADA));
 				}
 			} else if (Momentos.esMaldicion(id)) {
 				fin.remove(id);

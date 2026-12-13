@@ -38,7 +38,16 @@ public abstract class InGameHudMixin {
 
 	@Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$poolSinMira(DrawContext ctx, RenderTickCounter tiempo, CallbackInfo ci) {
-		if (fabisafio.cliente.pool.PoolCamara.activo()) {
+		if (fabisafio.cliente.pool.PoolCamara.activo() || fabisafio.cliente.cine.CineExterior.sinHud()) {
+			ci.cancel();
+		}
+	}
+
+	/** Durante las cinemáticas desde afuera no se ve el HUD (barra, vida, experiencia, efectos, marcador). */
+	@Inject(method = {"renderHotbar", "renderStatusBars", "renderExperienceBar", "renderExperienceLevel", "renderStatusEffectOverlay",
+		"renderScoreboardSidebar", "renderMountHealth", "renderMountJumpBar", "renderHeldItemTooltip"}, at = @At("HEAD"), cancellable = true, require = 0)
+	private void fabisafio$cineSinHud(CallbackInfo ci) {
+		if (fabisafio.cliente.cine.CineExterior.sinHud()) {
 			ci.cancel();
 		}
 	}

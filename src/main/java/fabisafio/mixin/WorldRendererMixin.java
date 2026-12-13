@@ -16,4 +16,14 @@ public abstract class WorldRendererMixin {
 			ci.cancel();
 		}
 	}
+
+	/** Luna sangrienta: la luna se ve roja (justo después de elegir su textura, antes de dibujarla). */
+	@Inject(method = "renderSky", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderTexture(ILnet/minecraft/util/Identifier;)V",
+		ordinal = 1, shift = At.Shift.AFTER), require = 0)
+	private void fabisafio$lunaRoja(CallbackInfo ci) {
+		if (MomentoCliente.activos().contains("luna_sangrienta")) {
+			float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
+			com.mojang.blaze3d.systems.RenderSystem.setShaderColor(c[0], c[1] * 0.22F, c[2] * 0.18F, c[3]);
+		}
+	}
 }
