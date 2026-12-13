@@ -250,11 +250,13 @@ public final class Bunkers {
 		Optional<StructureTemplate> t = nivel.getStructureTemplateManager().getTemplate(ESTRUCTURA);
 		BlockPos esquina = new BlockPos(b.ex(), b.ey(), b.ez());
 		StructurePlacementData ajustes = new StructurePlacementData().setIgnoreEntities(false);
+		obra.respaldo.anotarCaja(nivel, esquina, SX, SY, SZ);
 		boolean ok = t.isPresent() && t.get().place(nivel, esquina, esquina, ajustes, nivel.getRandom(), 18);
 		if (ok) {
 			Datos d = datos(nivel.getServer());
 			d.lista.add(b);
 			d.markDirty();
+			obra.respaldo.guardar(nivel.getServer(), b);
 		}
 		if (fin != null) {
 			fin.accept(ok ? b : null);
@@ -387,7 +389,7 @@ public final class Bunkers {
 			return "Ese búnker ya no existe.";
 		}
 		d.markDirty();
-		DEMOLICIONES.add(new Demolicion(nivel, b, solidos(nivel), interior, quien));
+		DEMOLICIONES.add(new Demolicion(nivel, b, solidos(nivel), interior, quien, Respaldo.leer(server, b)));
 		return null;
 	}
 

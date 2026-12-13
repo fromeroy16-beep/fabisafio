@@ -60,6 +60,8 @@ final class Terreno {
       private int capa;
       private int columna;
       private final BlockPos.Mutable p = new BlockPos.Mutable();
+      /** Lo que había antes, para poder devolverlo al demoler. */
+      final Respaldo respaldo = new Respaldo();
 
       Obra(ServerWorld nivel, BlockPos esquina, BitSet ocupado) {
          this.nivel = nivel;
@@ -88,6 +90,7 @@ final class Terreno {
                      if (!this.ocupado.get((y * sz + z) * sx + x)) {
                         this.p.set(this.ex + x, this.ey + y, this.ez + z);
                         if (!this.nivel.getBlockState(this.p).isAir()) {
+                           this.respaldo.anotar(this.nivel, this.p);
                            this.nivel.setBlockState(this.p, aire, 18);
                         }
                      }
@@ -124,6 +127,7 @@ final class Terreno {
                   for (int y = this.ey; y < this.ey + 16; y++) {
                      this.p.set(wx, y, wz);
                      if (!this.nivel.getBlockState(this.p).isAir()) {
+                        this.respaldo.anotar(this.nivel, this.p);
                         this.nivel.setBlockState(this.p, aire, 18);
                      }
                   }
@@ -137,6 +141,7 @@ final class Terreno {
             if (suelo < tope || !(d > 6.0F)) {
                for (int y = suelo + 1; y <= tope; y++) {
                   this.p.set(wx, y, wz);
+                  this.respaldo.anotar(this.nivel, this.p);
                   this.nivel.setBlockState(this.p, Terreno.material(this.nivel, tope - y), 18);
                }
             }
