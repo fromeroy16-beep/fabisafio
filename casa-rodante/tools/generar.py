@@ -311,7 +311,7 @@ def techo():
 
 def letrero():
     """'Memo Movil' pintado a ambos costados, sobre las ventanas de atras."""
-    y0, y1 = 2.6, 2.98
+    y0, y1 = 2.61, 2.87
     largo = (y1 - y0) * 8
     z0, z1 = -4.3, -4.3 + largo
     v0, v1 = LETRERO_V
