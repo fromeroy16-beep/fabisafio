@@ -20,7 +20,7 @@ public abstract class MobEntityMixin {
 		if (SpawnReason.isAnySpawner(motivo)) {
 			m.addCommandTag(fabisafio.granjas.Granjas.TAG_SPAWNER);
 		}
-		if (MobsNuevos.bloquea(m, motivo)) {
+		if (MobsNuevos.bloquea(m, motivo) || fabisafio.mobs.SinAparicion.bloquea(m, motivo)) {
 			m.discard();
 		}
 	}

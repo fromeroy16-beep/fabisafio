@@ -99,6 +99,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.marca.Marca.registrar();
 		fabisafio.caja.CajaNegra.registrar();
 		fabisafio.mobs.Saltarina.registrar();
+		fabisafio.mobs.SinAparicion.registrar();
 		fabisafio.momento.Maldiciones.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
