@@ -22,7 +22,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-/** Vida, daño y velocidad por mob: hostiles y jefes de vanilla y los mobs nuevos (como la página del panel anterior). */
+/** Vida, daño y velocidad por mob: hostiles y jefes de vanilla y los mobs nuevos; y la probabilidad de cada mob nuevo. */
 public class PantallaVida extends Screen {
 	private static final int W = 640, H = 360;
 	private static final String[] HOSTILES = {"blaze", "bogged", "breeze", "cave_spider", "creeper", "drowned", "elder_guardian", "enderman",
@@ -33,7 +33,7 @@ public class PantallaVida extends Screen {
 	/** Los que no pegan cuerpo a cuerpo: sin casilla de daño (igual que antes). */
 	private static final Set<String> SIN_DANO = Set.of("skeleton", "stray", "bogged", "creeper", "ghast", "blaze", "shulker", "pillager", "evoker",
 		"witch", "wither", "breeze", "ender_dragon");
-	private static final String[] PESTANAS = {"Hostiles", "Jefes", "Nuevos"};
+	private static final String[] PESTANAS = {"Hostiles", "Jefes", "Nuevos", "Probabilidad"};
 	private static int pestana;
 
 	private record Fila(String id, String nombre, double vidaVanilla, double danoVanilla, double velVanilla, boolean conDano) {
@@ -60,6 +60,7 @@ public class PantallaVida extends Screen {
 		grupos.add(filas(JEFES, true));
 		List<String> nuevos = new ArrayList<>();
 		ClienteDatos.gruposMobs().forEach(g -> nuevos.addAll(g.ids()));
+		grupos.add(filas(nuevos.toArray(String[]::new), false));
 		grupos.add(filas(nuevos.toArray(String[]::new), false));
 	}
 
@@ -121,13 +122,13 @@ public class PantallaVida extends Screen {
 		Ui.tx(c, "VIDA Y DAÑO", x0 + 76, y0 + 18, Ui.ORO, Ui.CABECERA);
 		boolean hovR = Ui.sobre(mx, my, x0 + 518, y0 + 8, 110, 19);
 		Ui.rrb(c, x0 + 518, y0 + 8, 110, 19, 9, hovR ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
-		Ui.txc(c, "Todos a vanilla", x0 + 573, y0 + 18, Ui.TXT, Ui.SEMI);
-		zona(x0 + 518, y0 + 8, 110, 19, () -> enviar("", -2, 0));
+		Ui.txc(c, pestana == 3 ? "Todas por defecto" : "Todos a vanilla", x0 + 573, y0 + 18, Ui.TXT, Ui.SEMI);
+		zona(x0 + 518, y0 + 8, 110, 19, () -> enviar("", pestana == 3 ? -3 : -2, 0));
 
 		// pestañas
 		int tw = 110, tx0 = x0 + 12;
-		Ui.rrb(c, tx0, y0 + 44, tw * 3 + 4, 20, 7, Ui.CARTA2, Ui.LINEA);
-		for (int i = 0; i < 3; i++) {
+		Ui.rrb(c, tx0, y0 + 44, tw * 4 + 4, 20, 7, Ui.CARTA2, Ui.LINEA);
+		for (int i = 0; i < 4; i++) {
 			int tx = tx0 + 2 + i * tw;
 			boolean on = pestana == i;
 			if (on) {
@@ -150,6 +151,10 @@ public class PantallaVida extends Screen {
 		int top = y0 + 82, bottom = y0 + H - 8, cw = (W - 24 - 8) / 2, rh = 26;
 		for (int k = 0; k < 2; k++) {
 			int hx = x0 + 12 + k * (cw + 8) + cw - 168;
+			if (pestana == 3) {
+				Ui.txc(c, "Probabilidad", hx + 118, y0 + 74, Ui.GRIS, Ui.CHICA);
+				continue;
+			}
 			Ui.txc(c, "Vida", hx + 22, y0 + 74, Ui.GRIS, Ui.CHICA);
 			Ui.txc(c, "Daño", hx + 70, y0 + 74, Ui.GRIS, Ui.CHICA);
 			Ui.txc(c, "Velocidad", hx + 118, y0 + 74, Ui.GRIS, Ui.CHICA);
@@ -168,12 +173,23 @@ public class PantallaVida extends Screen {
 			Ui.tx(c, f.nombre, fx + 10, fy + rh / 2, Ui.TXT, Ui.SEMI);
 			boolean visible = fy >= top && fy + rh <= bottom;
 			int bx = fx + cw - 168;
+			if (pestana == 3) {
+				caja(c, mx, my, bx + 96, fy + 4, f, 3, propio, visible);
+				int rx = fx + cw - 24;
+				boolean h = Ui.sobre(mx, my, rx, fy + 4, 18, 18);
+				Ui.rrb(c, rx, fy + 4, 18, 18, 6, h ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
+				Ui.txc(c, "×", rx + 9, fy + 13, Ui.TXT, Ui.SEMI);
+				if (visible) {
+					zona(rx, fy + 4, 18, 18, () -> enviar(f.id, 4, 0));
+				}
+				continue;
+			}
 			caja(c, mx, my, bx, fy + 4, f, 0, propio, visible);
 			if (f.conDano) {
 				caja(c, mx, my, bx + 48, fy + 4, f, 1, propio, visible);
 			}
 			caja(c, mx, my, bx + 96, fy + 4, f, 2, propio, visible);
-			if (propio != null) {
+			if (propio != null && (propio[0] >= 0 || propio[1] >= 0 || propio[2] >= 0)) {
 				int rx = fx + cw - 24;
 				boolean h = Ui.sobre(mx, my, rx, fy + 4, 18, 18);
 				Ui.rrb(c, rx, fy + 4, 18, 18, 6, h ? 0xFF2C282D : Ui.CARTA2, Ui.LINEA);
@@ -195,11 +211,11 @@ public class PantallaVida extends Screen {
 	private void caja(DrawContext c, int mx, int my, int x, int y, Fila f, int campo, double[] propio, boolean visible) {
 		boolean ed = f.id.equals(editId) && editCampo == campo;
 		boolean mio = propio != null && propio.length > campo && propio[campo] >= 0;
-		double v = mio ? propio[campo] : campo == 0 ? f.vidaVanilla : campo == 1 ? f.danoVanilla : f.velVanilla;
+		double v = mio ? propio[campo] : campo == 0 ? f.vidaVanilla : campo == 1 ? f.danoVanilla : campo == 2 ? f.velVanilla : 0;
 		boolean hov = Ui.sobre(mx, my, x, y, 44, 18);
 		Ui.rrb(c, x, y, 44, 18, 6, 0xFF0E0D0F, ed ? Ui.BLANCO : hov ? 0xFF5A5558 : Ui.LINEA);
-		String s = ed ? buffer + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : " ") : campo == 2 ? numeroFino(v) : numero(v);
-		Ui.txc(c, s, x + 22, y + 9, ed || mio ? Ui.ORO : Ui.TENUE, Ui.SEMI);
+		String s = ed ? buffer + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : " ") : campo == 2 ? numeroFino(v) : campo == 3 ? numero(v) + "%" : numero(v);
+		Ui.txc(c, s, x + 22, y + 9, ed || mio && campo != 3 ? Ui.ORO : campo == 3 ? Ui.TXT : Ui.TENUE, Ui.SEMI);
 		if (visible) {
 			zona(x, y, 44, 18, () -> {
 				confirmar();

@@ -105,6 +105,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.zonas.Zonas.registrar();
 		fabisafio.guia.Activos.registrar();
 		fabisafio.bunker.BombaNuclear.registrar();
+		fabisafio.mobs.Reemplazos.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
 		// los datos de cambios y mobs se cargan apenas existe el Overworld, antes de que se carguen los mobs guardados en el mundo

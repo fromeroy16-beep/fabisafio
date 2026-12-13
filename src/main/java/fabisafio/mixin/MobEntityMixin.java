@@ -22,6 +22,9 @@ public abstract class MobEntityMixin {
 		}
 		if (MobsNuevos.bloquea(m, motivo) || fabisafio.mobs.SinAparicion.bloquea(m, motivo)) {
 			m.discard();
+		} else if (fabisafio.mobs.Reemplazos.alAparecer(m, w, motivo)) {
+			// nació uno nuevo en su lugar (probabilidades del panel)
+			m.discard();
 		}
 	}
 

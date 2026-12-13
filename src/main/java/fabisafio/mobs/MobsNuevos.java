@@ -45,7 +45,15 @@ public final class MobsNuevos extends PersistentState {
 			"fabisafio_creepers:telarana_creeper", "fabisafio_creepers:racimo_creeper", "fabisafio_creepers:metal_creeper"},
 		{"Criaturas", "fabisafio_criaturas:saltarina", "fabisafio_criaturas:escorpion", "fabisafio_criaturas:escarabajo",
 			"fabisafio_criaturas:ciempies", "fabisafio_criaturas:medusa", "fabisafio_criaturas:fantasma", "fabisafio_criaturas:lanzahuesos",
-			"fabisafio_criaturas:flashbang", "fabisafio_criaturas:encadenado"}};
+			"fabisafio_criaturas:flashbang", "fabisafio_criaturas:encadenado"},
+		{"Creepers", "fabisafio_bestias:creeper_espejo", "fabisafio_bestias:creeper_rojo"},
+		{"Mobs del mundo", "fabisafio_bestias:hongo_venenoso", "fabisafio_bestias:pulpo_rio", "fabisafio_bestias:nautilus_volador",
+			"fabisafio_bestias:abejorro", "fabisafio_bestias:erizo"},
+		{"Arañas", "fabisafio_bestias:arana_acuatica", "fabisafio_bestias:arana_madre", "fabisafio_bestias:arana_tejedora"},
+		{"Esqueletos", "fabisafio_bestias:esqueleto_pirata", "fabisafio_bestias:esqueleto_francotirador", "fabisafio_bestias:esqueleto_armado",
+			"fabisafio_bestias:esqueleto_bailarin"},
+		{"Zombies", "fabisafio_bestias:zombie_hinchado", "fabisafio_bestias:zombie_mochilero", "fabisafio_bestias:zombie_lloron",
+			"fabisafio_bestias:zombie_congelado"}};
 	private static List<Grupo> grupos;
 	private static Set<String> todos;
 	private static volatile Set<String> encendidos = Set.of();

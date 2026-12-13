@@ -77,16 +77,27 @@ public final class MobsVida extends PersistentState {
 		datos = Map.of();
 	}
 
-	/** "id vida daño velocidad" por cada mob con valores propios (para el panel). */
+	/** "id vida daño velocidad probabilidad" por cada mob con valores propios y por cada mob nuevo (para el panel). */
 	public static List<String> texto() {
 		List<String> l = new ArrayList<>();
-		datos.forEach((k, v) -> l.add(k + " " + v[0] + " " + v[1] + " " + v[2]));
+		Map<String, Integer> p = Reemplazos.efectivas();
+		datos.forEach((k, v) -> l.add(k + " " + v[0] + " " + v[1] + " " + v[2] + " " + p.getOrDefault(k, -1)));
+		p.forEach((k, v) -> {
+			if (!datos.containsKey(k)) {
+				l.add(k + " -1.0 -1.0 -1.0 " + v);
+			}
+		});
 		return l;
 	}
 
 	public static void cambiar(MinecraftServer server, String id, int campo, double valor) {
 		MobsVida m = get(server);
 		List<String> tocados = new ArrayList<>();
+		if (campo == 3 || campo == 4 || campo == -3) {
+			// probabilidad: 3 = poner %, 4 = volver al de siempre, -3 = todas al de siempre
+			Reemplazos.poner(server, campo == -3 ? null : id, campo == 3 ? (int) Math.round(valor) : -1);
+			return;
+		}
 		if (campo == -2) {
 			tocados.addAll(m.mapa.keySet());
 			m.mapa.clear();

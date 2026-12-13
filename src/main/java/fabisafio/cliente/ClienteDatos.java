@@ -16,7 +16,7 @@ public final class ClienteDatos {
 	public static List<String> mobs = List.of();
 	/** Mobs nuevos que existen en el servidor (el panel no los lee de los mods del cliente). */
 	public static List<fabisafio.mobs.MobsNuevos.Grupo> grupos = List.of();
-	/** id → {vida, daño, velocidad}, -1 = vanilla. */
+	/** id → {vida, daño, velocidad, probabilidad %}, -1 = vanilla. */
 	public static java.util.Map<String, double[]> vida = java.util.Map.of();
 
 	private ClienteDatos() {
@@ -31,9 +31,10 @@ public final class ClienteDatos {
 		java.util.Map<String, double[]> v = new java.util.HashMap<>();
 		for (String l : p.vida()) {
 			String[] x = l.split(" ");
-			if (x.length == 4) {
+			if (x.length == 4 || x.length == 5) {
 				try {
-					v.put(x[0], new double[] {Double.parseDouble(x[1]), Double.parseDouble(x[2]), Double.parseDouble(x[3])});
+					v.put(x[0], new double[] {Double.parseDouble(x[1]), Double.parseDouble(x[2]), Double.parseDouble(x[3]),
+						x.length == 5 ? Double.parseDouble(x[4]) : -1.0});
 				} catch (NumberFormatException ignorado) {
 					// línea rara
 				}
