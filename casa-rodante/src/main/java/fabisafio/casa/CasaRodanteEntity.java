@@ -40,6 +40,8 @@ public class CasaRodanteEntity extends Entity {
 	/** Altura del techo donde se camina (sobre el suelo de la entidad). */
 	public static final double TECHO = 3.44;
 	private static final float GRAD = (float) (Math.PI / 180.0);
+	/** Altura de los ojos de un jugador de tamaño normal. */
+	private static final double OJOS = 1.62;
 
 	public static final int ADELANTE = 1, ATRAS = 2, SUBIR = 4, BAJAR = 8;
 
@@ -279,7 +281,9 @@ public class CasaRodanteEntity extends Entity {
 			return;
 		}
 		Vec3d o = ASIENTOS[Math.min(i, PLAZAS - 1)];
-		Vec3d m = aMundo(o.x, o.y, o.z);
+		// los roleplayers chicos se sientan más alto, con los ojos donde los tendría un jugador normal (para ver por los vidrios)
+		double alza = pasajero instanceof PlayerEntity ? Math.max(0.0, OJOS - pasajero.getEyeHeight(pasajero.getPose())) : 0.0;
+		Vec3d m = aMundo(o.x, o.y + alza, o.z);
 		poner.accept(pasajero, m.x, m.y, m.z);
 	}
 

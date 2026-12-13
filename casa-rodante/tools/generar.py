@@ -156,7 +156,8 @@ def centro(pts):
     return tuple(sum(p[k] for p in pts) / len(pts) for k in range(3))
 
 
-def caja(x0, y0, z0, x1, y1, z1, casilla, grupo=0, flags=0):
+def caja(x0, y0, z0, x1, y1, z1, casilla, grupo=0, flags=0, sin_x=None):
+    """sin_x: no dibuja la cara en ese x (la que va pegada a la carroceria)."""
     x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
     c = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
     caras = [
@@ -168,6 +169,8 @@ def caja(x0, y0, z0, x1, y1, z1, casilla, grupo=0, flags=0):
         [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
     ]
     for f in caras:
+        if sin_x is not None and all(abs(p[0] - sin_x) < 1e-9 for p in f):
+            continue
         quad(f, casilla, sub(centro(f), c), grupo, flags)
 
 
@@ -186,7 +189,7 @@ def extruir(perfil, x0, x1, casilla, grupo=0, flags=0):
 def lado(s, casilla, y0, y1, z0, z1, x, grosor=0.012, flags=0):
     """placa pegada al costado s (+1 izquierda, -1 derecha) a distancia |x|"""
     a, b = sorted((s * x, s * (x + grosor)))
-    caja(a, y0, z0, b, y1, z1, casilla, 0, flags)
+    caja(a, y0, z0, b, y1, z1, casilla, 0, flags, sin_x=s * x)
 
 
 # ---------------------------------------------------------------- la casa rodante
@@ -225,9 +228,9 @@ def cabina_hueca():
         extruir([(3.5, 2.3), (4.15, 1.5), (4.08, 1.5), (3.43, 2.3)], a, b, "crema")
     caja(-AC + 0.012, 2.24, 3.4, AC - 0.012, 2.29, 3.56, "crema")                          # borde de arriba
     caja(-AC + 0.012, 1.48, 4.0, AC - 0.012, 1.56, 4.18, "crema")                         # borde de abajo
-    caja(-AC + 0.05, PISO, 3.85, AC - 0.05, 1.5, 4.12, "marco")           # tablero
+    caja(-AC + 0.05, PISO, 3.85, AC - 0.05, 1.49, 4.12, "marco")           # tablero
     caja(0.3, 1.2, 3.55, 0.8, 1.48, 3.62, "negro")                        # volante
-    caja(0.5, 1.15, 3.62, 0.6, 1.25, 3.85, "negro")
+    caja(0.5, 1.15, 3.63, 0.6, 1.25, 3.84, "negro")
 
 
 # asientos (x, z) iguales a los de CasaRodanteEntity.ASIENTOS: chofer, copiloto y seis atras
@@ -308,7 +311,7 @@ def ventanas():
         x = s * (AC + 0.006)
         quad([(x, 1.45, 2.6), (x, 2.2, 2.6), (x, 2.2, 3.45), (x, 1.45, 4.0)], "cristal", (s, 0, 0), 0, UNA_CARA)
         lado(s, "cromo", 1.4, 1.44, 2.6, 2.75, AC, 0.04)                   # manilla
-        a, b = sorted((s * AC, s * (AC + 0.25)))
+        a, b = sorted((s * (AC + 0.014), s * (AC + 0.25)))
         caja(a, 1.75, 3.6, b, 2.05, 3.68, "negro")                         # espejo
         caja(s * (AC + 0.2), 1.6, 3.58, s * (AC + 0.26), 2.1, 3.7, "negro")
     quad([(-0.8, 2.65, 3.78), (0.8, 2.65, 3.78), (0.8, 2.98, 3.78), (-0.8, 2.98, 3.78)], "cristal", (0, 0, 1))
@@ -342,7 +345,7 @@ def techo():
     z = ZT + 0.1
     caja(-A + 0.096, y + h - 0.045, z - 0.03, 0.45, y + h - 0.005, z + 0.03, "cromo")
     caja(-A + 0.09, y + 0.225, z - 0.015, 0.42, y + 0.255, z + 0.015, "cromo")
-    caja(0.425, y, z - 0.025, 0.475, y + h - 0.045, z + 0.025, "cromo")
+    caja(0.425, y, z - 0.025, 0.475, y + h - 0.05, z + 0.025, "cromo")
     caja(-0.5, y, -0.9, 0.5, y + 0.32, 0.1, "crema")                      # aire acondicionado
     caja(-0.45, y + 0.32, -0.85, 0.45, y + 0.34, 0.05, "gris")
     caja(-0.35, y, -3.4, 0.35, y + 0.12, -2.7, "marco")                   # escotilla
@@ -403,13 +406,11 @@ def pads():
             caja(a, 0.34, z - 0.3, b, 0.405, z + 0.3, "pad", 5, EMIS)
 
 
-def quitar_caras_tapadas():
-    """Quita las caras interiores de calcomanias y piezas pegadas: coplanares con una cara mas grande que mira
-    al lado contrario (son las que parpadean, sobre todo vistas desde dentro)."""
+def quitar_caras_pegadas():
+    """Quita las caras de contacto: las que quedan enteras dentro de una cara mas grande, en el mismo plano y
+    mirando al lado contrario (la base de una pieza pegada a la carroceria). Son invisibles y parpadean."""
     from collections import defaultdict
-    def area(v):
-        a = cruz(sub(v[2], v[0]), sub(v[3], v[1]))
-        return math.sqrt(dot(a, a)) / 2
+    from shapely.geometry import Polygon
     planos = defaultdict(list)
     for i, (g, fl, v, n) in enumerate(Q):
         ax = max(range(3), key=lambda k: abs(n[k]))
@@ -418,16 +419,13 @@ def quitar_caras_tapadas():
     quitar = set()
     for (g, ax, _), ids in planos.items():
         o = [k for k in range(3) if k != ax]
-        caja2 = {i: [(min(p[k] for p in Q[i][2]), max(p[k] for p in Q[i][2])) for k in o] for i in ids}
+        pol = {i: Polygon([(p[o[0]], p[o[1]]) for p in Q[i][2]]).buffer(0) for i in ids}
         for a in ids:
             for b in ids:
-                if a >= b:
+                if a == b or Q[a][3][ax] * Q[b][3][ax] > 0 or pol[a].area <= 0:
                     continue
-                if Q[a][3][ax] * Q[b][3][ax] > 0:
-                    continue
-                ra, rb = caja2[a], caja2[b]
-                if all(min(ra[k][1], rb[k][1]) - max(ra[k][0], rb[k][0]) > 1e-3 for k in range(2)):
-                    quitar.add(a if area([p[:3] for p in Q[a][2]]) < area([p[:3] for p in Q[b][2]]) else b)
+                if pol[b].buffer(1e-4).contains(pol[a]) and pol[a].area < pol[b].area:
+                    quitar.add(a)
     Q[:] = [q for i, q in enumerate(Q) if i not in quitar]
     return len(quitar)
 
@@ -443,7 +441,7 @@ def main():
     toldo()
     ruedas()
     pads()
-    print("caras tapadas quitadas:", quitar_caras_tapadas())
+    print("caras pegadas quitadas:", quitar_caras_pegadas())
     os.makedirs(f"{RAIZ}/assets/{NS}/mesh", exist_ok=True)
     with open(f"{RAIZ}/assets/{NS}/mesh/casa_rodante.txt", "w") as f:
         for g, c in sorted(GRUPOS.items()):
