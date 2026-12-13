@@ -13,7 +13,7 @@ NS = "fabisafio_casa"
 # ---------------------------------------------------------------- textura
 CASILLAS = ["crema", "cafe", "naranja", "cristal", "negro", "cromo", "faro", "piloto",
             "goma", "buje", "gris", "pad", "puerta", "beige", "ambar", "toldo",
-            "techo", "lona", "marco"]
+            "techo", "lona", "marco", "tapiz", "cuero"]
 IDX = {n: i for i, n in enumerate(CASILLAS)}
 TEX = 128
 
@@ -51,6 +51,8 @@ def pintar_textura():
     casilla("techo", lambda x, y: (206, 208, 206) if (x + 2 * y) % 7 else (190, 192, 190))
     casilla("lona", lambda x, y: (60, 64, 70))
     casilla("marco", lambda x, y: (70, 70, 74))
+    casilla("tapiz", lambda x, y: (150, 104, 66) if (x // 2 + y // 2) % 2 else (138, 94, 58))
+    casilla("cuero", lambda x, y: (84, 58, 40))
     pintar_letrero(im)
     os.makedirs(f"{RAIZ}/assets/{NS}/textures/entity", exist_ok=True)
     im.save(f"{RAIZ}/assets/{NS}/textures/entity/casa_rodante.png")
@@ -228,6 +230,18 @@ def cabina_hueca():
     caja(0.5, 1.15, 3.62, 0.6, 1.25, 3.85, "negro")
 
 
+# asientos (x, z) iguales a los de CasaRodanteEntity.ASIENTOS: chofer, copiloto y seis atras
+ASIENTOS = [(0.55, 3.05), (-0.55, 3.05), (0.7, 1.0), (0.7, -0.5), (0.7, -3.2), (-0.7, 1.1), (-0.7, -2.6), (-0.7, -3.7)]
+
+
+def asientos():
+    for x, z in ASIENTOS:
+        caja(x - 0.28, PISO, z - 0.28, x + 0.28, 0.98, z + 0.24, "cuero")      # base
+        caja(x - 0.32, 0.98, z - 0.32, x + 0.32, 1.1, z + 0.3, "tapiz")         # cojin
+        caja(x - 0.32, 1.1, z - 0.44, x + 0.32, 1.95, z - 0.32, "tapiz")        # respaldo
+        caja(x - 0.2, 1.95, z - 0.42, x + 0.2, 2.12, z - 0.34, "tapiz")         # cabecera
+
+
 def carroceria():
     caja(-A, PISO, ZT, A, TECHO, ZC, "crema")                               # caja vivienda
     cabina_hueca()                                                         # cabina (hueca, con vidrios)
@@ -393,6 +407,7 @@ def main():
     pintar_textura()
     pintar_icono()
     carroceria()
+    asientos()
     ventanas()
     techo()
     letrero()
