@@ -164,6 +164,11 @@ public final class Reglas {
 		return datos().objetosActivo ? grupoDe(p) : null;
 	}
 
+	/** Está en la lista de roleplayers de /reglas (el dueño no cuenta). */
+	static boolean roleplayerDeReglas(ServerPlayerEntity p) {
+		return esta(datos().roleplayers, p.getGameProfile().getName());
+	}
+
 	/** /r es de los roleplayers (y del dueño) y tiene su propio permiso: el filtro de comandos no lo toca. */
 	static boolean puedeEspiar(ServerPlayerEntity p) {
 		return esta(datos().roleplayers, p.getGameProfile().getName()) || p.getGameProfile().getName().equalsIgnoreCase(datos().dueno);
@@ -223,6 +228,9 @@ public final class Reglas {
 	private static void tick(MinecraftServer s) {
 		EN_CURSO.clear();   // por si un comando cortó con una excepción y no alcanzó a cerrarse
 		leyendo = null;
+		if (s.getTicks() % 20 == 0) {
+			NombresOcultos.tick(s);
+		}
 
 		if ((s.getTicks() & 1) != 0 || !datos().objetosActivo) {
 			return;
