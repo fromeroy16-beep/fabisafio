@@ -295,6 +295,7 @@ public final class Efectos {
 		}
 		if (victima instanceof ServerPlayerEntity j) {
 			dano = Danos.alRecibirDano(j, s, dano);
+			dano = fabisafio.momento.Desafios.alRecibirDano(j, s, dano);
 		}
 		Entity fuente = s.getSource();
 		if (fuente instanceof EndermanEntity && Cambios.activo("enderman-100-dano")) {

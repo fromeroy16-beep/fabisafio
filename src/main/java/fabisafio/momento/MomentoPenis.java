@@ -218,6 +218,7 @@ public final class MomentoPenis {
 		} else if (momentos.isEmpty()) {
 			sinFin = true;
 		}
+		Desafios.alEmpezar(server, momentos, segundos);
 		if (momentos.contains(Momentos.CEGUERA_CREEPERS)) {
 			// la primera ceguera es al momento
 			proximaCeguera.clear();
@@ -246,6 +247,7 @@ public final class MomentoPenis {
 		if (Momentos.SIN_REGENERACION.equals(id)) {
 			devolverRegeneracion(server);
 		}
+		Desafios.alQuitar(server, id);
 	}
 
 	private static void devolverRegeneracion(MinecraftServer server) {
@@ -265,6 +267,7 @@ public final class MomentoPenis {
 			if (Momentos.delBunker(id)) {
 				MomentoBunker.terminar(server, id);
 			}
+			Desafios.alQuitar(server, id);
 		}
 		desde = -1L;
 		musicaDesde = -1L;
@@ -406,6 +409,7 @@ public final class MomentoPenis {
 			if (tick % 5L == 0L && activos.contains(Momentos.LUNA)) {
 				luna(server, p);
 			}
+			Desafios.jugador(p, tick, activos);
 		}
 	}
 

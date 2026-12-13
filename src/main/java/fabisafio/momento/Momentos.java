@@ -33,7 +33,7 @@ public final class Momentos {
 	public record Momento(String id, String nombre, String texto, boolean reloj, boolean listo) {
 	}
 
-	public static final List<Momento> TODOS = List.of(
+	private static final List<Momento> PROTOTIPO = List.of(
 		new Momento(GAS_ARRIBA, "Gas tóxico (subir)",
 			"Peñis libera un gas tóxico invisible en todas las dimensiones. Antes que termine el contador todos deben subir por encima de la capa 250 o recibirán daño hasta morir.",
 			true, true),
@@ -90,6 +90,15 @@ public final class Momentos {
 			"¡Una estrella gigante está a punto de colapsar! Peñis desató una Supernova y su explosión arrasará todo a su paso. Chamo construyó un Búnker que resistirá la onda. Deben estar DENTRO antes que termine el contador o morirán. Diríjanse a {búnker}.",
 			true, true));
 
+	/** Los del prototipo y, después, los desafíos de Fabisafío. */
+	public static final List<Momento> TODOS = juntar(PROTOTIPO, Desafios.momentos());
+
+	private static List<Momento> juntar(List<Momento> a, List<Momento> b) {
+		List<Momento> l = new java.util.ArrayList<>(a);
+		l.addAll(b);
+		return List.copyOf(l);
+	}
+
 	private Momentos() {
 	}
 
@@ -114,6 +123,9 @@ public final class Momentos {
 	public static boolean chocan(String a, String b) {
 		if (a.equals(b)) {
 			return false;
+		}
+		if (Desafios.chocan(a, b)) {
+			return true;
 		}
 		if (gas(a) && gas(b)) {
 			return true;
