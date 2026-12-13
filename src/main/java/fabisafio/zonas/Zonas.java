@@ -279,7 +279,7 @@ public final class Zonas extends PersistentState {
 		return 1;
 	}
 
-	private static int borrarAqui(ServerCommandSource f) {
+	private static int borrarAqui(ServerCommandSource f) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerPlayerEntity p = f.getPlayerOrThrow();
 		String m = p.getServerWorld().getRegistryKey().getValue().toString();
 		for (Zona z : zonas) {
