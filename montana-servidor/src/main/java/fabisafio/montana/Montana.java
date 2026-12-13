@@ -91,16 +91,36 @@ public final class Montana {
 		});
 	}
 
-	/** Operadores (y el dueño de un mundo de un jugador) sí pueden tocar la montaña. */
+	/** Operadores, roleplayers (y el dueño de un mundo de un jugador) sí pueden tocar la montaña. */
 	public static boolean puedeEditar(PlayerEntity p) {
 		if (p == null) {
 			return false;
 		}
-		if (p.hasPermissionLevel(2)) {
+		if (p.hasPermissionLevel(2) || roleplayer(p)) {
 			return true;
 		}
 		MinecraftServer s = p.getServer();
 		return s != null && s.isHost(p.getGameProfile());
+	}
+
+	private static java.lang.reflect.Method roles;
+	private static boolean rolesBuscado;
+
+	/** Roleplayer de /reglas o de /roleplay, preguntado al Fabisafío principal (si no está, nadie lo es). */
+	private static boolean roleplayer(PlayerEntity p) {
+		if (!rolesBuscado) {
+			rolesBuscado = true;
+			try {
+				roles = Class.forName("fabisafio.reglas.Roles", true, Montana.class.getClassLoader()).getMethod("esRoleplayer", PlayerEntity.class);
+			} catch (Throwable t) {
+				roles = null;
+			}
+		}
+		try {
+			return roles != null && Boolean.TRUE.equals(roles.invoke(null, p));
+		} catch (Throwable t) {
+			return false;
+		}
 	}
 
 	/** ¿Aquí no debe crecer ningún árbol al generar el mundo? Vale para la montaña, su rampa y un margen del ancho de una copa. */

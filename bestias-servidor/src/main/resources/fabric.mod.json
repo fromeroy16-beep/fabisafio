@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "fabisafio_bestias",
+  "version": "${version}",
+  "name": "Fabisafio: bestias (servidor)",
+  "description": "Mobs nuevos y variantes de zombie, esqueleto, araña y creeper. Solo servidor.",
+  "authors": ["Fabisafio"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["fabisafio.bestias.Bestias"]
+  },
+  "mixins": ["fabisafio_bestias.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

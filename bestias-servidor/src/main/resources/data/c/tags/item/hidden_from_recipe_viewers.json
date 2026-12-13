@@ -1,0 +1,81 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fabisafio_bestias:hongo_venenoso_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:pulpo_rio_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:nautilus_volador_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:abejorro_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:erizo_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:arana_acuatica_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:arana_madre_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:arana_cria_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:arana_tejedora_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:esqueleto_pirata_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:esqueleto_francotirador_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:esqueleto_armado_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:esqueleto_bailarin_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:zombie_hinchado_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:zombie_mochilero_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:zombie_lloron_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:zombie_congelado_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:creeper_espejo_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "fabisafio_bestias:creeper_rojo_spawn_egg",
+      "required": false
+    }
+  ]
+}

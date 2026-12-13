@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fabisafio.bestias.cliente.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["KeyboardInputMixin", "SoundManagerMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
