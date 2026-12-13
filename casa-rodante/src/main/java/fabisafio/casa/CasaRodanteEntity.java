@@ -24,18 +24,18 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * Casa rodante para 8 personas. La conduce el primero que se sube: W avanza hacia donde apunta la cámara,
+ * Memo Móvil, la casa rodante para 8 personas (9 bloques por segundo). La conduce el primero que se sube: W avanza hacia donde apunta la cámara,
  * Espacio sube, Ctrl baja, S frena y da marcha atrás, Shift sale. El movimiento lo calcula el cliente del
  * conductor (como en un bote). Por fuera está vacía: la puerta (lado derecho) lleva al interior.
  */
 public class CasaRodanteEntity extends Entity {
 	public static final int PLAZAS = 8;
-	public static final double VEL_MAX = 0.3;
-	public static final double VEL_ATRAS = 0.12;
-	public static final double ACELERA = 0.018;
+	public static final double VEL_MAX = 0.45;
+	public static final double VEL_ATRAS = 0.15;
+	public static final double ACELERA = 0.02;
 	public static final double FRENA = 0.03;
-	public static final double VEL_VERTICAL = 0.2;
-	public static final float GIRO = 3.0f;
+	public static final double VEL_VERTICAL = 0.25;
+	public static final float GIRO = 3.5f;
 	public static final double RADIO_RUEDA = 0.5;
 	/** Altura del techo donde se camina (sobre el suelo de la entidad). */
 	public static final double TECHO = 3.44;

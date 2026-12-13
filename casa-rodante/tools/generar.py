@@ -51,8 +51,36 @@ def pintar_textura():
     casilla("techo", lambda x, y: (206, 208, 206) if (x + 2 * y) % 7 else (190, 192, 190))
     casilla("lona", lambda x, y: (60, 64, 70))
     casilla("marco", lambda x, y: (70, 70, 74))
+    pintar_letrero(im)
     os.makedirs(f"{RAIZ}/assets/{NS}/textures/entity", exist_ok=True)
     im.save(f"{RAIZ}/assets/{NS}/textures/entity/casa_rodante.png")
+
+
+LETRERO_V = (96, 112)   # filas del atlas con el letrero "MEMO MOVIL" (128x16)
+FUENTE = "/usr/share/fonts/truetype/google-fonts/Poppins-BoldItalic.ttf"
+
+
+def pintar_letrero(im):
+    """Letrero 'Memo Movil' en cafe con sombra naranja, dibujado grande y reducido a 128x16."""
+    from PIL import ImageFont
+    E = 8
+    grande = Image.new("RGBA", (128 * E, 16 * E), (0, 0, 0, 0))
+    d = ImageDraw.Draw(grande)
+    f = ImageFont.truetype(FUENTE, 15 * E)
+    texto = "Memo Móvil"
+    caja = d.textbbox((0, 0), texto, font=f)
+    w, h = caja[2] - caja[0], caja[3] - caja[1]
+    x, y = (128 * E - w) // 2 - caja[0], (16 * E - h) // 2 - caja[1]
+    d.text((x + E, y + E), texto, font=f, fill=(214, 132, 58, 255))
+    d.text((x, y), texto, font=f, fill=(112, 72, 44, 255))
+    chico = grande.resize((128, 16), Image.LANCZOS)
+    # sin semitransparencias: el render usa recorte
+    px = chico.load()
+    for yy in range(16):
+        for xx in range(128):
+            r, g, b, a = px[xx, yy]
+            px[xx, yy] = (r, g, b, 255) if a >= 110 else (0, 0, 0, 0)
+    im.paste(chico, (0, LETRERO_V[0]))
 
 
 def pintar_icono():
@@ -100,6 +128,16 @@ def quad(p, casilla, ref, grupo=0, flags=0):
     u0, v0 = (i % 8) * 16 + 3, (i // 8) * 16 + 3
     uv = [(u0, v0), (u0 + 10, v0), (u0 + 10, v0 + 10), (u0, v0 + 10)]
     Q.append((grupo, flags, [(q[0], q[1], q[2], uv[k][0] / TEX, uv[k][1] / TEX) for k, q in enumerate(p)], norm(n)))
+
+
+def quad_uv(p, uvs, ref, grupo=0, flags=0):
+    """como quad, con las uv (en pixeles del atlas) dadas para cada punto."""
+    n = cruz(sub(p[2], p[0]), sub(p[3], p[1]))
+    if dot(n, ref) < 0:
+        p = [p[0], p[3], p[2], p[1]]
+        uvs = [uvs[0], uvs[3], uvs[2], uvs[1]]
+        n = cruz(sub(p[2], p[0]), sub(p[3], p[1]))
+    Q.append((grupo, flags, [(q[0], q[1], q[2], uvs[k][0] / TEX, uvs[k][1] / TEX) for k, q in enumerate(p)], norm(n)))
 
 
 def abanico(pts, casilla, ref, grupo=0, flags=0):
@@ -271,6 +309,20 @@ def techo():
     caja(-0.3, y + 0.12, -3.35, 0.3, y + 0.14, -2.75, "cristal")
 
 
+def letrero():
+    """'Memo Movil' pintado a ambos costados, sobre las ventanas de atras."""
+    y0, y1 = 2.6, 2.98
+    largo = (y1 - y0) * 8
+    z0, z1 = -4.3, -4.3 + largo
+    v0, v1 = LETRERO_V
+    for s in (1, -1):
+        x = s * (A + 0.016)
+        # desde fuera se lee de adelante hacia atras en el lado izquierdo y al reves en el derecho
+        za, zb = (z1, z0) if s > 0 else (z0, z1)
+        quad_uv([(x, y1, za), (x, y1, zb), (x, y0, zb), (x, y0, za)],
+                [(0, v0), (128, v0), (128, v1), (0, v1)], (s, 0, 0))
+
+
 def toldo():
     s = -1
     caja(s * (A + 0.02), 2.9, -4.3, s * (A + 0.2), 3.1, 1.4, "toldo")
@@ -317,6 +369,7 @@ def main():
     carroceria()
     ventanas()
     techo()
+    letrero()
     toldo()
     ruedas()
     pads()

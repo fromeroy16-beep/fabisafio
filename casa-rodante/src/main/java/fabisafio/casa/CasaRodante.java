@@ -49,7 +49,7 @@ public class CasaRodante implements ModInitializer {
 		CasaRodanteEntity puesta = Choques.buscar(f.getServer(), id);
 		if (puesta != null) {
 			if (puesta.hasPassengers()) {
-				p.sendMessage(Text.literal("La casa rodante está en uso"), true);
+				p.sendMessage(Text.literal("El Memo Móvil está en uso"), true);
 				return 0;
 			}
 			puesta.discard();
@@ -58,7 +58,7 @@ public class CasaRodante implements ModInitializer {
 		if (!p.giveItemStack(s)) {
 			p.dropItem(s, false);
 		}
-		p.sendMessage(Text.literal("Casa rodante en tu inventario"), true);
+		p.sendMessage(Text.literal("Memo Móvil en tu inventario"), true);
 		return 1;
 	}
 

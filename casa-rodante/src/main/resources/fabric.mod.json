@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "fabisafio_casa",
   "version": "${version}",
-  "name": "Fabisafio: casa rodante",
+  "name": "Fabisafio: Memo Móvil (casa rodante)",
   "description": "Casa rodante de los roleplayers: rueda, vuela, se camina en el techo y por dentro es más grande.",
   "authors": [
     "Fabisafio"
