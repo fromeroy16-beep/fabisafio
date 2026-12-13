@@ -42,11 +42,6 @@ public final class Aranas {
 		}
 
 		@Override
-		public boolean canBreatheInWater() {
-			return true;
-		}
-
-		@Override
 		public boolean isPushedByFluids() {
 			return false;
 		}

@@ -12,6 +12,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
+import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
@@ -43,11 +44,11 @@ public final class Esqueletos {
 		return AbstractSkeletonEntity.createAbstractSkeletonAttributes().add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0);
 	}
 
-	/** Base: el esqueleto de Minecraft (sin pasar a stray en la nieve) con un número de estado para el dibujo. */
-	public abstract static class Base extends AbstractSkeletonEntity {
+	/** Base: el esqueleto de Minecraft (sin pasar a stray en la nieve polvo) con un número de estado para el dibujo. */
+	public abstract static class Base extends SkeletonEntity {
 		public static final TrackedData<Integer> ESTADO = DataTracker.registerData(Base.class, TrackedDataHandlerRegistry.INTEGER);
 
-		protected Base(EntityType<? extends AbstractSkeletonEntity> t, World w) {
+		protected Base(EntityType<? extends SkeletonEntity> t, World w) {
 			super(t, w);
 		}
 
@@ -65,9 +66,9 @@ public final class Esqueletos {
 			this.dataTracker.set(ESTADO, e);
 		}
 
+		/** No se vuelven stray en la nieve polvo. */
 		@Override
-		protected SoundEvent getStepSound() {
-			return SoundEvents.ENTITY_SKELETON_STEP;
+		protected void convertToStray() {
 		}
 
 		@Override
@@ -96,7 +97,7 @@ public final class Esqueletos {
 	public static class Pirata extends Base {
 		private int ultimo = -1000;
 
-		public Pirata(EntityType<? extends AbstractSkeletonEntity> t, World w) {
+		public Pirata(EntityType<? extends SkeletonEntity> t, World w) {
 			super(t, w);
 		}
 
@@ -131,7 +132,7 @@ public final class Esqueletos {
 		private static final DustParticleEffect PUNTO = new DustParticleEffect(new Vector3f(1.0F, 0.0F, 0.0F), 1.6F);
 		private int apunta, espera;
 
-		public Francotirador(EntityType<? extends AbstractSkeletonEntity> t, World w) {
+		public Francotirador(EntityType<? extends SkeletonEntity> t, World w) {
 			super(t, w);
 		}
 
@@ -216,7 +217,7 @@ public final class Esqueletos {
 	public static class Armado extends Base {
 		private int monton;
 
-		public Armado(EntityType<? extends AbstractSkeletonEntity> t, World w) {
+		public Armado(EntityType<? extends SkeletonEntity> t, World w) {
 			super(t, w);
 		}
 
@@ -292,7 +293,7 @@ public final class Esqueletos {
 
 	/** Bailarín: esquiva la mitad de las flechas y tridentes saltando 2 bloques hacia un lado. */
 	public static class Bailarin extends Base {
-		public Bailarin(EntityType<? extends AbstractSkeletonEntity> t, World w) {
+		public Bailarin(EntityType<? extends SkeletonEntity> t, World w) {
 			super(t, w);
 		}
 
