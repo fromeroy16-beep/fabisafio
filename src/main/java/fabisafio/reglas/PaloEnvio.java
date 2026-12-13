@@ -14,7 +14,6 @@ import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -30,11 +29,10 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 /**
  * Palo de envío (el palo del prototipo, un palo con brillo): apuntando a un jugador, clic derecho lo manda al spawn y
- * Shift + clic derecho a su cama. Solo para roleplayers y el dueño (o operadores). /palo lo da.
+ * Shift + clic derecho a su cama (si no tiene, al spawn). Solo para roleplayers y el dueño (o operadores). /palo lo da.
  */
 public final class PaloEnvio {
 	private static final String MARCA = "fabisafio_palo_envio";
@@ -119,18 +117,15 @@ public final class PaloEnvio {
 		ServerWorld destino;
 		Vec3d pos;
 		String a;
-		if (cama) {
-			BlockPos b = obj.getSpawnPointPosition();
-			RegistryKey<World> dim = obj.getSpawnPointDimension();
-			destino = b != null ? quien.getServer().getWorld(dim) : null;
-			BlockState st = destino != null ? destino.getBlockState(b) : null;
-			if (st == null || !(st.getBlock() instanceof BedBlock || st.isOf(Blocks.RESPAWN_ANCHOR))) {
-				quien.sendMessage(Text.literal(obj.getGameProfile().getName() + " no tiene cama"), true);
-				return;
-			}
+		BlockPos b = cama ? obj.getSpawnPointPosition() : null;
+		ServerWorld mundoCama = b != null ? quien.getServer().getWorld(obj.getSpawnPointDimension()) : null;
+		BlockState st = mundoCama != null ? mundoCama.getBlockState(b) : null;
+		if (st != null && (st.getBlock() instanceof BedBlock || st.isOf(Blocks.RESPAWN_ANCHOR))) {
+			destino = mundoCama;
 			pos = new Vec3d(b.getX() + 0.5, b.getY() + (st.getBlock() instanceof BedBlock ? 0.5625 : 1.0), b.getZ() + 0.5);
 			a = "su cama";
 		} else {
+			// sin cama (o rota) va al spawn, igual que al morir
 			destino = quien.getServer().getOverworld();
 			BlockPos s = destino.getSpawnPos();
 			pos = new Vec3d(s.getX() + 0.5, s.getY(), s.getZ() + 0.5);
