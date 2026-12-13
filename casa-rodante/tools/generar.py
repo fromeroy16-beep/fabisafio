@@ -201,7 +201,7 @@ RUEDA_D = 3.85    # eje delantero
 RUEDA_T = -2.7    # eje trasero
 
 CABINA = [(ZC, PISO), (ZC, 2.3), (3.5, 2.3), (4.15, 1.5), (4.8, 1.36), (5.0, 1.15), (5.0, PISO)]
-CAPUCHINA = [(ZC, 2.3), (ZC, TECHO), (3.35, TECHO), (3.8, 3.05), (3.8, 2.6), (3.5, 2.3)]
+CAPUCHINA = [(ZC + 0.01, 2.3), (ZC + 0.01, TECHO), (3.35, TECHO), (3.8, 3.05), (3.8, 2.6), (3.5, 2.3)]
 
 
 CAPO = [(4.15, PISO), (4.15, 1.5), (4.8, 1.36), (5.0, 1.15), (5.0, PISO)]
@@ -221,10 +221,10 @@ def cabina_hueca():
         quad([(x, 2.2, 3.45), (x, 2.3, 3.5), (x, 1.5, 4.15), (x, 1.45, 4.0)], "crema", r)
         quad([(x, 1.45, 4.0), (x, 1.5, 4.15), (x, 1.45, 4.15), (x, 1.45, 4.15)], "crema", r)
         # marco del parabrisas
-        a, b = sorted((s * (AC - 0.1), s * AC))
+        a, b = sorted((s * (AC - 0.1), s * (AC - 0.005)))
         extruir([(3.5, 2.3), (4.15, 1.5), (4.08, 1.5), (3.43, 2.3)], a, b, "crema")
-    caja(-AC, 2.24, 3.4, AC, 2.3, 3.56, "crema")                          # borde de arriba
-    caja(-AC, 1.48, 4.0, AC, 1.56, 4.18, "crema")                         # borde de abajo
+    caja(-AC + 0.012, 2.24, 3.4, AC - 0.012, 2.29, 3.56, "crema")                          # borde de arriba
+    caja(-AC + 0.012, 1.48, 4.0, AC - 0.012, 1.56, 4.18, "crema")                         # borde de abajo
     caja(-AC + 0.05, PISO, 3.85, AC - 0.05, 1.5, 4.12, "marco")           # tablero
     caja(0.3, 1.2, 3.55, 0.8, 1.48, 3.62, "negro")                        # volante
     caja(0.5, 1.15, 3.62, 0.6, 1.25, 3.85, "negro")
@@ -236,7 +236,7 @@ ASIENTOS = [(0.55, 3.05), (-0.55, 3.05), (0.7, 1.0), (0.7, -0.5), (0.7, -3.2), (
 
 def asientos():
     for x, z in ASIENTOS:
-        caja(x - 0.28, PISO, z - 0.28, x + 0.28, 0.98, z + 0.24, "cuero")      # base
+        caja(x - 0.28, PISO + 0.005, z - 0.28, x + 0.28, 0.98, z + 0.24, "cuero")      # base
         caja(x - 0.32, 0.98, z - 0.32, x + 0.32, 1.1, z + 0.3, "tapiz")         # cojin
         caja(x - 0.32, 1.1, z - 0.44, x + 0.32, 1.95, z - 0.32, "tapiz")        # respaldo
         caja(x - 0.2, 1.95, z - 0.42, x + 0.2, 2.12, z - 0.34, "tapiz")         # cabecera
@@ -246,30 +246,30 @@ def carroceria():
     caja(-A, PISO, ZT, A, TECHO, ZC, "crema")                               # caja vivienda
     cabina_hueca()                                                         # cabina (hueca, con vidrios)
     extruir(CAPUCHINA, -A, A, "crema")                                     # cama sobre la cabina
-    caja(-1.05, 0.42, ZT + 0.2, 1.05, PISO, 4.9, "negro")                  # bajos
-    caja(-A, 0.5, ZT - 0.08, A, 0.66, ZT + 0.05, "gris")                   # parachoques trasero
-    caja(-AC, 0.5, 4.95, AC, 0.7, 5.1, "cromo")                            # parachoques delantero
-    caja(-A + 0.02, TECHO, ZT + 0.02, A - 0.02, TECHO + 0.04, 3.33, "techo")
+    caja(-1.05, 0.42, ZT + 0.2, 1.05, PISO - 0.03, 4.9, "negro")                  # bajos
+    caja(-A + 0.01, 0.5, ZT - 0.08, A - 0.01, 0.66, ZT + 0.05, "gris")                   # parachoques trasero
+    caja(-AC - 0.02, 0.5, 4.95, AC + 0.02, 0.7, 5.1, "cromo")                            # parachoques delantero
+    caja(-A + 0.02, TECHO + 0.01, ZT + 0.02, A - 0.02, TECHO + 0.04, 3.33, "techo")
     # arcos de rueda
     for s in (1, -1):
         for cz, xw in ((RUEDA_D, AC), (RUEDA_T, A)):
-            pts = [(s * (xw + 0.006), 0.5 + 0.64 * math.sin(math.pi * k / 12), cz + 0.64 * math.cos(math.pi * k / 12))
+            pts = [(s * (xw + 0.03), 0.5 + 0.64 * math.sin(math.pi * k / 12), cz + 0.64 * math.cos(math.pi * k / 12))
                    for k in range(13)]
             abanico(pts, "negro", (s, 0, 0))
     # franjas retro a ambos lados (cafe, naranja, beige)
     for s in (1, -1):
         for cas, y0, y1 in (("cafe", 1.02, 1.2), ("naranja", 1.22, 1.32), ("beige", 1.34, 1.39)):
-            lado(s, cas, y0, y1, ZT, ZC, A)
-            lado(s, cas, y0, y1, ZC, 4.98, AC + 0.004)
+            lado(s, cas, y0, y1, ZT, ZC, A, 0.02)
+            lado(s, cas, y0, y1, ZC, 4.98, AC, 0.02)
         # barrido que sube hacia atras (franjas en diagonal)
-        x = s * (A + 0.014)
+        x = s * (A + 0.025)
         for cas, off, h in (("cafe", 0.0, 0.18), ("naranja", 0.2, 0.1)):
             y0, y1 = 1.02 + off, 2.55 + off
             z0, z1 = ZT + 2.3, ZT + 0.02
             quad([(x, y0, z0), (x, y0 + h, z0), (x, y1 + h, z1), (x, y1, z1)], cas, (s, 0, 0))
-        lado(s, "cafe", 3.0, 3.12, ZT, 3.2, A)                             # filete superior
-        lado(s, "naranja", 3.14, 3.19, ZT, 3.2, A)
-        lado(s, "beige", PISO, 0.78, ZT, ZC, A)                            # faldon
+        lado(s, "cafe", 3.0, 3.12, ZT, 3.2, A, 0.02)                             # filete superior
+        lado(s, "naranja", 3.14, 3.19, ZT, 3.2, A, 0.02)
+        lado(s, "beige", PISO, 0.78, ZT, ZC, A, 0.02)                            # faldon
     # trasera: luces, ventana, escalera
     for s in (1, -1):
         a, b = sorted((s * (A - 0.32), s * (A - 0.1)))
@@ -283,23 +283,23 @@ def carroceria():
         y = 0.95 + i * 0.32
         caja(0.55, y, ZT - 0.17, 0.95, y + 0.04, ZT - 0.13, "cromo")
     for x in (0.55, 0.95):
-        caja(x - 0.03, 0.9, ZT - 0.14, x + 0.03, 0.96, ZT, "cromo")
+        caja(x - 0.022, 0.9, ZT - 0.12, x + 0.022, 0.96, ZT, "cromo")
 
 
 def ventanas():
     def ventana(s, z0, z1, y0=1.78, y1=2.55):
-        lado(s, "marco", y0 - 0.05, y1 + 0.05, z0 - 0.05, z1 + 0.05, A, 0.01)
-        lado(s, "cristal", y0, y1, z0, z1, A + 0.01, 0.006)
+        lado(s, "marco", y0 - 0.05, y1 + 0.05, z0 - 0.05, z1 + 0.05, A, 0.04)
+        lado(s, "cristal", y0, y1, z0, z1, A, 0.05)
     ventana(1, -3.9, -2.6)
     ventana(1, -1.4, 0.4)
     ventana(-1, -3.9, -2.6)
     ventana(-1, 0.6, 1.5)
     # puerta (lado derecho = -x)
     s = -1
-    lado(s, "marco", 0.72, 2.85, -1.55, -0.45, A, 0.01)
-    lado(s, "puerta", 0.76, 2.81, -1.51, -0.49, A + 0.01, 0.008)
-    lado(s, "cristal", 2.05, 2.6, -1.35, -0.65, A + 0.018, 0.005)
-    lado(s, "cromo", 1.6, 1.66, -0.68, -0.56, A + 0.018, 0.03)
+    lado(s, "marco", 0.72, 2.85, -1.55, -0.45, A, 0.04)
+    lado(s, "puerta", 0.76, 2.81, -1.51, -0.49, A, 0.05)
+    lado(s, "cristal", 2.05, 2.6, -1.35, -0.65, A, 0.06)
+    lado(s, "cromo", 1.6, 1.66, -0.68, -0.56, A, 0.09)
     caja(-A - 0.32, 0.45, -1.5, -A, 0.52, -0.5, "cromo")                  # escalon
     # cabina: parabrisas, ventanas laterales, ventana de la capuchina
     quad([(-AC + 0.08, 1.56, 4.13), (AC - 0.08, 1.56, 4.13), (AC - 0.08, 2.25, 3.53), (-AC + 0.08, 2.25, 3.53)],
@@ -322,27 +322,27 @@ def ventanas():
         caja(a, 0.84, 4.9, b, 0.98, 5.02, "ambar", 0, EMIS)
         # luces de galibo
         for z in (-4.5, -1.8, 1.6):
-            lado(s, "ambar", 2.92, 2.98, z, z + 0.12, A, 0.02, EMIS)
+            lado(s, "ambar", 2.92, 2.98, z, z + 0.12, A, 0.03, EMIS)
 
 
 def techo():
-    """terraza: baranda alrededor, aire acondicionado y escotilla"""
+    """terraza: baranda alrededor (postes bajo un pasamanos un poco mas grueso), aire acondicionado y escotilla"""
     y = TECHO + 0.04
     h = 0.5
     for s in (1, -1):
         x = s * (A - 0.06)
         for z in (ZT + 0.1, -3.0, -1.2, 0.6, 2.4, 3.2):
-            caja(x - 0.03, y, z - 0.03, x + 0.03, y + h, z + 0.03, "cromo")
-        caja(x - 0.03, y + h - 0.05, ZT + 0.07, x + 0.03, y + h, 3.23, "cromo")
-        caja(x - 0.02, y + 0.22, ZT + 0.07, x + 0.02, y + 0.26, 3.23, "cromo")
-    for z in (3.2,):
-        caja(-A + 0.06, y + h - 0.05, z - 0.03, A - 0.06, y + h, z + 0.03, "cromo")
-        caja(-A + 0.06, y + 0.22, z - 0.02, A - 0.06, y + 0.26, z + 0.02, "cromo")
+            caja(x - 0.025, y, z - 0.025, x + 0.025, y + h - 0.05, z + 0.025, "cromo")
+        caja(x - 0.035, y + h - 0.05, ZT + 0.065, x + 0.035, y + h, 3.235, "cromo")
+        caja(x - 0.015, y + 0.22, ZT + 0.07, x + 0.015, y + 0.26, 3.2, "cromo")
+    z = 3.2
+    caja(-A + 0.096, y + h - 0.045, z - 0.03, A - 0.096, y + h - 0.005, z + 0.03, "cromo")
+    caja(-A + 0.09, y + 0.225, z - 0.015, A - 0.09, y + 0.255, z + 0.015, "cromo")
     # atras: baranda con hueco para la escalera
     z = ZT + 0.1
-    caja(-A + 0.06, y + h - 0.05, z - 0.03, 0.45, y + h, z + 0.03, "cromo")
-    caja(-A + 0.06, y + 0.22, z - 0.02, 0.45, y + 0.26, z + 0.02, "cromo")
-    caja(0.42, y, z - 0.03, 0.48, y + h, z + 0.03, "cromo")
+    caja(-A + 0.096, y + h - 0.045, z - 0.03, 0.45, y + h - 0.005, z + 0.03, "cromo")
+    caja(-A + 0.09, y + 0.225, z - 0.015, 0.42, y + 0.255, z + 0.015, "cromo")
+    caja(0.425, y, z - 0.025, 0.475, y + h - 0.045, z + 0.025, "cromo")
     caja(-0.5, y, -0.9, 0.5, y + 0.32, 0.1, "crema")                      # aire acondicionado
     caja(-0.45, y + 0.32, -0.85, 0.45, y + 0.34, 0.05, "gris")
     caja(-0.35, y, -3.4, 0.35, y + 0.12, -2.7, "marco")                   # escotilla
@@ -356,7 +356,7 @@ def letrero():
     z0, z1 = -4.3, -4.3 + largo
     v0, v1 = LETRERO_V
     for s in (1, -1):
-        x = s * (A + 0.016)
+        x = s * (A + 0.025)
         # desde fuera se lee de adelante hacia atras en el lado izquierdo y al reves en el derecho
         za, zb = (z1, z0) if s > 0 else (z0, z1)
         quad_uv([(x, y1, za), (x, y1, zb), (x, y0, zb), (x, y0, za)],
@@ -365,9 +365,9 @@ def letrero():
 
 def toldo():
     s = -1
-    caja(s * (A + 0.02), 2.9, -4.3, s * (A + 0.2), 3.1, 1.4, "toldo")
-    caja(s * (A + 0.02), 2.88, -4.35, s * (A + 0.18), 2.92, -4.25, "gris")
-    caja(s * (A + 0.02), 2.88, 1.35, s * (A + 0.18), 2.92, 1.45, "gris")
+    caja(s * (A + 0.03), 2.9, -4.3, s * (A + 0.2), 3.1, 1.4, "toldo")
+    caja(s * (A + 0.035), 2.88, -4.35, s * (A + 0.18), 2.92, -4.25, "gris")
+    caja(s * (A + 0.035), 2.88, 1.35, s * (A + 0.18), 2.92, 1.45, "gris")
 
 
 def ruedas():
@@ -400,7 +400,36 @@ def pads():
     for s in (1, -1):
         for z in (3.0, -1.0, -3.8):
             a, b = sorted((s * 0.5, s * 1.05))
-            caja(a, 0.36, z - 0.3, b, 0.42, z + 0.3, "pad", 5, EMIS)
+            caja(a, 0.34, z - 0.3, b, 0.405, z + 0.3, "pad", 5, EMIS)
+
+
+def quitar_caras_tapadas():
+    """Quita las caras interiores de calcomanias y piezas pegadas: coplanares con una cara mas grande que mira
+    al lado contrario (son las que parpadean, sobre todo vistas desde dentro)."""
+    from collections import defaultdict
+    def area(v):
+        a = cruz(sub(v[2], v[0]), sub(v[3], v[1]))
+        return math.sqrt(dot(a, a)) / 2
+    planos = defaultdict(list)
+    for i, (g, fl, v, n) in enumerate(Q):
+        ax = max(range(3), key=lambda k: abs(n[k]))
+        if abs(abs(n[ax]) - 1) < 1e-3:
+            planos[(g, ax, round(v[0][ax], 3))].append(i)
+    quitar = set()
+    for (g, ax, _), ids in planos.items():
+        o = [k for k in range(3) if k != ax]
+        caja2 = {i: [(min(p[k] for p in Q[i][2]), max(p[k] for p in Q[i][2])) for k in o] for i in ids}
+        for a in ids:
+            for b in ids:
+                if a >= b:
+                    continue
+                if Q[a][3][ax] * Q[b][3][ax] > 0:
+                    continue
+                ra, rb = caja2[a], caja2[b]
+                if all(min(ra[k][1], rb[k][1]) - max(ra[k][0], rb[k][0]) > 1e-3 for k in range(2)):
+                    quitar.add(a if area([p[:3] for p in Q[a][2]]) < area([p[:3] for p in Q[b][2]]) else b)
+    Q[:] = [q for i, q in enumerate(Q) if i not in quitar]
+    return len(quitar)
 
 
 def main():
@@ -414,6 +443,7 @@ def main():
     toldo()
     ruedas()
     pads()
+    print("caras tapadas quitadas:", quitar_caras_tapadas())
     os.makedirs(f"{RAIZ}/assets/{NS}/mesh", exist_ok=True)
     with open(f"{RAIZ}/assets/{NS}/mesh/casa_rodante.txt", "w") as f:
         for g, c in sorted(GRUPOS.items()):
