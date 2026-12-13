@@ -63,7 +63,7 @@ public final class Reglas {
 	 * Comandos del juego que son de todos: el filtro de /reglas no los toca (cada uno revisa lo suyo; /r, por ejemplo, solo deja a
 	 * los roleplayers). /skin y /tamano son del mod de roleplay.
 	 */
-	private static final java.util.Set<String> DEL_JUEGO = java.util.Set.of("r", "montana", "hermandad", "fabitas", "pagar", "skin", "tamano");
+	private static final java.util.Set<String> DEL_JUEGO = java.util.Set.of("r", "montana", "hermandad", "fabitas", "pagar", "skin", "tamano", "casa");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 		private static ReglasDatos datos;
 	private static boolean filtroVisto;
