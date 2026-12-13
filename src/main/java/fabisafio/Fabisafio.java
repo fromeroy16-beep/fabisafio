@@ -551,7 +551,7 @@ public class Fabisafio implements ModInitializer {
 			JsonObject mk = datos.has("marca") && datos.get("marca").isJsonObject() ? datos.getAsJsonObject("marca") : null;
 			if (segundos > 0 || mk != null) {
 				Runnable antes = accion;
-				List<ServerPlayerEntity> para = destino;
+				List<ServerPlayerEntity> aQuien = destino;
 				net.minecraft.server.world.ServerWorld mundo = jugador.getServerWorld();
 				accion = () -> {
 					if (antes != null) {
@@ -559,7 +559,7 @@ public class Fabisafio implements ModInitializer {
 					}
 					if (segundos > 0) {
 						fabisafio.red.PenisS2C c = new fabisafio.red.PenisS2C("contador", segundos);
-						for (ServerPlayerEntity j : para != null ? para : server.getPlayerManager().getPlayerList()) {
+						for (ServerPlayerEntity j : aQuien != null ? aQuien : server.getPlayerManager().getPlayerList()) {
 							net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(j, c);
 						}
 					}
