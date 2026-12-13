@@ -12,7 +12,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.PersistentState;
 
-/** Qué interior le toca a cada casa, de quién es cada casa y dónde quedó por última vez (para salir). */
+/** La casa rodante compartida, qué interior le toca y dónde quedó por última vez (para salir). */
 public final class CasasDatos extends PersistentState {
 	private static final PersistentState.Type<CasasDatos> TIPO = new PersistentState.Type<>(CasasDatos::new, CasasDatos::leer, null);
 
@@ -22,7 +22,7 @@ public final class CasasDatos extends PersistentState {
 
 	private int siguiente;
 	private final Map<UUID, Integer> huecos = new HashMap<>();
-	private final Map<UUID, UUID> duenos = new HashMap<>();
+	private UUID unica;
 	private final Map<Integer, Salida> salidas = new HashMap<>();
 	private final Set<Integer> construidos = new HashSet<>();
 
@@ -54,15 +54,13 @@ public final class CasasDatos extends PersistentState {
 		return null;
 	}
 
-	/** La casa de este jugador (se le crea una la primera vez). */
+	/** La casa rodante (una sola, compartida por todos los roleplayers; se crea la primera vez). */
 	public UUID casaDe(UUID jugador) {
-		UUID c = duenos.get(jugador);
-		if (c == null) {
-			c = UUID.randomUUID();
-			duenos.put(jugador, c);
+		if (unica == null) {
+			unica = UUID.randomUUID();
 			markDirty();
 		}
-		return c;
+		return unica;
 	}
 
 	public boolean construido(int hueco) {
@@ -106,14 +104,8 @@ public final class CasasDatos extends PersistentState {
 				// una entrada rota no tumba las demás
 			}
 		}
-		NbtList dl = tag.getList("duenos", NbtElement.COMPOUND_TYPE);
-		for (int i = 0; i < dl.size(); i++) {
-			NbtCompound c = dl.getCompound(i);
-			try {
-				d.duenos.put(UUID.fromString(c.getString("jugador")), UUID.fromString(c.getString("casa")));
-			} catch (IllegalArgumentException ignorado) {
-				// idem
-			}
+		if (tag.containsUuid("unica")) {
+			d.unica = tag.getUuid("unica");
 		}
 		return d;
 	}
@@ -138,14 +130,9 @@ public final class CasasDatos extends PersistentState {
 			l.add(c);
 		}
 		tag.put("huecos", l);
-		NbtList dl = new NbtList();
-		for (Map.Entry<UUID, UUID> e : duenos.entrySet()) {
-			NbtCompound c = new NbtCompound();
-			c.putString("jugador", e.getKey().toString());
-			c.putString("casa", e.getValue().toString());
-			dl.add(c);
+		if (unica != null) {
+			tag.putUuid("unica", unica);
 		}
-		tag.put("duenos", dl);
 		return tag;
 	}
 }

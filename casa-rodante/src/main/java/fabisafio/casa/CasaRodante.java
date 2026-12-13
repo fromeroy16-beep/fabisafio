@@ -15,8 +15,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /**
- * Casa rodante de los roleplayers: rueda y vuela como la limusina, se camina en el techo y la puerta lleva
- * a un interior vacío (17x8x31) en una dimensión aparte. /casa te da la tuya; /casa salir te saca del interior.
+ * Casa rodante de los roleplayers (una sola, compartida): rueda y vuela como la limusina, se camina en el techo y
+ * la puerta lleva a un interior vacío (17x8x31) en una dimensión aparte. /casa la trae; /casa salir te saca del interior.
  */
 public class CasaRodante implements ModInitializer {
 	public static final String ID_MOD = "fabisafio_casa";
@@ -38,7 +38,7 @@ public class CasaRodante implements ModInitializer {
 			.then(CommandManager.literal("salir").executes(c -> salir(c.getSource())))));
 	}
 
-	/** Te da tu casa rodante (siempre la misma, con el mismo interior). Si estaba puesta en el mundo, se guarda. */
+	/** Te da la casa rodante (una sola para todos, con el mismo interior). Si estaba puesta y vacía, se guarda. */
 	private static int dar(ServerCommandSource f) {
 		ServerPlayerEntity p = f.getPlayer();
 		if (p == null) {
@@ -48,7 +48,10 @@ public class CasaRodante implements ModInitializer {
 		java.util.UUID id = d.casaDe(p.getUuid());
 		CasaRodanteEntity puesta = Choques.buscar(f.getServer(), id);
 		if (puesta != null) {
-			puesta.removeAllPassengers();
+			if (puesta.hasPassengers()) {
+				p.sendMessage(Text.literal("La casa rodante está en uso"), true);
+				return 0;
+			}
 			puesta.discard();
 		}
 		ItemStack s = CasaItem.con(id);

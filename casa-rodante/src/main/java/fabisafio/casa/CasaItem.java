@@ -57,10 +57,7 @@ public class CasaItem extends Item {
 		if (mundo.getRegistryKey().equals(Interior.MUNDO)) {
 			return ActionResult.FAIL;
 		}
-		UUID id = casaDe(ctx.getStack());
-		if (id == null) {
-			id = CasasDatos.get(sp.getServer()).casaDe(sp.getUuid());
-		}
+		UUID id = CasasDatos.get(sp.getServer()).casaDe(sp.getUuid());
 		BlockPos pos = ctx.getBlockPos().offset(ctx.getSide());
 		CasaRodanteEntity casa = CasaRodante.TIPO.create(mundo);
 		if (casa == null) {
