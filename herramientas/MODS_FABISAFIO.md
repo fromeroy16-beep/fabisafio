@@ -4,7 +4,7 @@ Todo es Fabric 1.21.1, creado por Claude para R0m3roUndPanzer (servidor de amigo
 
 ## A. FABISAFÍO PRINCIPAL (se construye junto y se reparte en 3 jars)
 - **fabisafio-servidor** (solo servidor, id `fabisafio`): toda la lógica. v2.42.0 (incluye PanelAcceso: expulsa paneles antiguos).
-- **fabisafio-vista** (todos los jugadores, id `fabisafio_vista`): dibujos, sonidos, cinemáticas, pantallas y el registro de objetos/paquetes en el cliente. v2.42.1 (2.42.1: la guía (G) ya no crashea a los jugadores sin panel).
+- **fabisafio-vista** (todos los jugadores, id `fabisafio_vista`): dibujos, sonidos, cinemáticas, pantallas y el registro de objetos/paquetes en el cliente. v2.43.0 (marca de destino en pantalla, contador y marca en anuncios verde/azul, sin encantamientos, /montana, pilar sin duplicar).
 - **fabisafio-panel** (solo operador, id `fabisafio_panel`): panel de administración (tecla P o /panel). v2.42.0: se presenta al servidor al entrar con una clave; el servidor (≥2.42.0) echa a quien tenga un panel sin esa clave (paneles anteriores quedan obsoletos). Necesita la vista ≥ 2.41.0.
 Contenido del mod principal:
 1. **Ruleta y eventos:** colores = tipo de evento (rojo = Momento Peñis/desafío; amarillo = mob nuevo; naranja = cambio de dificultad; rosa = Momento Chamis con mini misión; morado = sanción expulsar/ban; azul = evento especial de lore; cian = misión del día; verde = anuncio). Ruleta HD y simple (elige cada jugador). Comandos /ruleta, /anuncio, contador regresivo. Momentos: Peñis (cinemáticas, grieta del cielo, destrucción, lluvia de creepers, maldiciones), Chamis (baile con skins de todos), supernova, meteoritos, agujeros negros (calidad Alta/Media/Baja/Mínima).
