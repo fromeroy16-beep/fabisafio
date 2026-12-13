@@ -119,6 +119,7 @@ public final class MomentoCliente {
 			case "meteoritos" -> fabisafio.cliente.meteoritos.MeteoritosCliente.recibir(p.valor());
 			case "meteorito_impacto" -> fabisafio.cliente.meteoritos.MeteoritosCliente.impacto(p.valor(), p.texto());
 			case "contador" -> contador(p.valor());
+			case "marca" -> MarcaCliente.recibir(p.valor(), p.texto());
 			case "momentos" -> {
 				momentos.clear();
 				for (String id : p.texto().split(",")) {

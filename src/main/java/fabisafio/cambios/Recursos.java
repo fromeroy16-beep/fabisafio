@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -68,6 +69,16 @@ public final class Recursos {
 			if (entidad instanceof net.minecraft.entity.passive.MerchantEntity && activoEn(world, "sin-comercio") && !esDeFabisafio(entidad)) {
 				if (!world.isClient()) {
 					jugador.sendMessage(net.minecraft.text.Text.literal("No quiere comerciar"), true);
+				}
+				return ActionResult.FAIL;
+			}
+			return ActionResult.PASS;
+		});
+		// Sin encantamientos: la mesa de encantamientos no abre
+		UseBlockCallback.EVENT.register((jugador, world, mano, golpe) -> {
+			if (activoEn(world, "sin-encantamientos") && world.getBlockState(golpe.getBlockPos()).isOf(net.minecraft.block.Blocks.ENCHANTING_TABLE)) {
+				if (!world.isClient()) {
+					jugador.sendMessage(net.minecraft.text.Text.literal("Peñis maldijo la magia: no se puede encantar"), true);
 				}
 				return ActionResult.FAIL;
 			}

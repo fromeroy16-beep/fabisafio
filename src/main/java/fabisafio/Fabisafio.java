@@ -96,6 +96,7 @@ public class Fabisafio implements ModInitializer {
 		MobsVida.registrar();
 		fabisafio.reglas.ApagarFuego.registrar();
 		fabisafio.reglas.Espiar.registrar();
+		fabisafio.marca.Marca.registrar();
 		fabisafio.caja.CajaNegra.registrar();
 		fabisafio.mobs.Saltarina.registrar();
 		fabisafio.momento.Maldiciones.registrar();
@@ -272,6 +273,11 @@ public class Fabisafio implements ModInitializer {
 				Anuncios.parar(server);
 			}
 			fabisafio.momento.MomentoPenis.acabar(server);
+			return;
+		}
+		if (m.color() == -6) {
+			// quitar la marca de destino
+			fabisafio.marca.Marca.quitar(server);
 			return;
 		}
 		if (m.color() == -5) {
@@ -539,6 +545,31 @@ public class Fabisafio implements ModInitializer {
 			accion = () -> Sanciones.programar(obj, tipo, segs, quien);
 		}
 
+		if (color == Color.VERDE || color == Color.AZUL) {
+			// anuncios: contador arriba al centro y marca de destino, cuando sale el mensaje
+			int segundos = datos.has("contador") ? Math.max(0, datos.get("contador").getAsInt()) : 0;
+			JsonObject mk = datos.has("marca") && datos.get("marca").isJsonObject() ? datos.getAsJsonObject("marca") : null;
+			if (segundos > 0 || mk != null) {
+				Runnable antes = accion;
+				List<ServerPlayerEntity> para = destino;
+				net.minecraft.server.world.ServerWorld mundo = jugador.getServerWorld();
+				accion = () -> {
+					if (antes != null) {
+						antes.run();
+					}
+					if (segundos > 0) {
+						fabisafio.red.PenisS2C c = new fabisafio.red.PenisS2C("contador", segundos);
+						for (ServerPlayerEntity j : para != null ? para : server.getPlayerManager().getPlayerList()) {
+							net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(j, c);
+						}
+					}
+					if (mk != null) {
+						fabisafio.marca.Marca.poner(server, mk.has("nombre") ? mk.get("nombre").getAsString() : "", mundo,
+							mk.get("x").getAsDouble(), mk.get("y").getAsDouble(), mk.get("z").getAsDouble());
+					}
+				};
+			}
+		}
 		Anuncios.lanzar(server, color, quien, titulo, texto, m.mini(), destino, accion, secuencia, cineElegida);
 	}
 }

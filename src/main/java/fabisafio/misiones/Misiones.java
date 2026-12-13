@@ -38,7 +38,8 @@ import net.minecraft.world.PersistentState;
 
 /**
  * Mini misión (ruleta rosa): el primero en entregar X gana Y. Lo entregado se consume y el avance se acumula.
- * Misión del día (ruleta cian): presentar objeto, armadura completa o logro. No se consume nada y ganan todos los que la cumplan (una vez cada uno).
+ * Misión del día (ruleta cian): entregar objeto o armadura completa (el pilar se los queda) o tener un logro. Ganan todos los que la
+ * cumplan (una vez cada uno).
  */
 public final class Misiones extends PersistentState {
 	public static final int COLOR_ROSA = 0xFF55FF;
@@ -315,9 +316,8 @@ public final class Misiones extends PersistentState {
 		if (n <= 0) {
 			return;
 		}
-		if (!p.getAbilities().creativeMode) {
-			mano.decrement(n);
-		}
+		// se consume siempre (también en creativo): si no, el que prueba ve que el objeto "se duplica"
+		mano.decrement(n);
 		lleva += n;
 		mini.progreso.put(id, lleva);
 		markDirty();
@@ -376,6 +376,16 @@ public final class Misiones extends PersistentState {
 			p.sendMessage(Text.empty().append(falta).formatted(Formatting.RED), true);
 			return;
 		}
+		// el pilar se queda lo entregado (antes no se consumía y parecía que el objeto o la armadura se duplicaban)
+		if ("objeto".equals(dia.tipo)) {
+			Item it = item(dia.item);
+			p.getInventory().remove(x -> x.isOf(it), dia.cantidad, p.playerScreenHandler.getCraftingInput());
+		} else if ("armadura".equals(dia.tipo)) {
+			for (int i = 0; i < 4; i++) {
+				p.equipStack(RANURAS[i], ItemStack.EMPTY);
+			}
+		}
+		p.playerScreenHandler.sendContentUpdates();
 		dia.completados.add(id);
 		dia.nombres.add(p.getGameProfile().getName());
 		markDirty();

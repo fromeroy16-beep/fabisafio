@@ -14,7 +14,7 @@ import net.minecraft.world.GameMode;
 
 /**
  * /r tp jugador: para los roleplayers (y el dueño). Los pone en espectador y en el mismo instante los lleva junto al jugador,
- * sin avisarle a nadie. /r salir los devuelve al modo que tenían.
+ * sin avisarle a nadie. /r salir los devuelve al modo que tenían. /montana los lleva al spawn (la cima de la montaña).
  */
 public final class Espiar {
 	private static final Map<UUID, GameMode> ANTES = new HashMap<>();
@@ -34,6 +34,22 @@ public final class Espiar {
 					.executes(c -> ir(c.getSource(), StringArgumentType.getString(c, "jugador")))))
 			.then(CommandManager.literal("salir").executes(c -> salir(c.getSource())))
 			.then(CommandManager.literal("zonas").executes(c -> zonas(c.getSource())))));
+		// /montana: los roleplayers (y el dueño) vuelven al spawn, arriba de la montaña
+		CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(CommandManager.literal("montana")
+			.requires(Espiar::puede)
+			.executes(c -> montana(c.getSource()))));
+	}
+
+	private static int montana(ServerCommandSource f) {
+		ServerPlayerEntity yo = f.getPlayer();
+		if (yo == null) {
+			return 0;
+		}
+		net.minecraft.server.world.ServerWorld w = f.getServer().getOverworld();
+		net.minecraft.util.math.BlockPos s = w.getSpawnPos();
+		yo.teleport(w, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, yo.getYaw(), yo.getPitch());
+		yo.fallDistance = 0.0F;
+		return 1;
 	}
 
 	private static boolean puede(ServerCommandSource f) {

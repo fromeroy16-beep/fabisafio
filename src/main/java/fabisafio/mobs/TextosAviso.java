@@ -108,6 +108,7 @@ public final class TextosAviso {
 		cambio("sin-botin-spawners", "Los mobs que salen de un Spawner ya no sueltan botín ni experiencia.");
 		cambio("granjas-saturadas", "Peñis vigila los lugares donde se mata demasiado: mientras más mobs mueran en la misma zona, menos botín dan. Y los Momentos Peñis irán a buscarte ahí.");
 		cambio("sin-comercio", "Los aldeanos dejaron de comerciar con los jugadores.");
+		cambio("sin-encantamientos", "Peñis maldijo la magia: ya no se puede encantar en la mesa, el yunque no pasa encantamientos y los aldeanos dejaron de vender cosas encantadas.");
 	}
 
 	private static void cambio(String id, String texto) {

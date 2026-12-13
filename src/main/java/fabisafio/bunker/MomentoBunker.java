@@ -81,6 +81,8 @@ public final class MomentoBunker {
 		if (bunker == null) {
 			return;
 		}
+		// la marca de destino en el búnker: "Búnker · 200 m" en la pantalla de todos
+		fabisafio.marca.Marca.ponerBunker(server, bunker.mx(), bunker.mz());
 		activo = id;
 		cierreFinal = -1L;
 		cierra = tick + Math.max(1, segundos) * 20L;
@@ -100,6 +102,7 @@ public final class MomentoBunker {
 		if (!id.equals(activo)) {
 			return;
 		}
+		fabisafio.marca.Marca.quitarBunker(server);
 		ponerPuerta(server, true);
 		if (METEORITOS.equals(id)) {
 			fabisafio.meteoritos.Meteoritos.terminar(server);

@@ -102,6 +102,9 @@ public class FabisafioCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.JabalinaS2C.ID, (m, ctx) -> JabalinasCliente.marcar(m.entidad()));
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.PenisFinalS2C.ID, (m, ctx) -> fabisafio.cliente.PenisHud.recibir(m));
 		HudRenderCallback.EVENT.register((ctx, tick) -> fabisafio.cliente.PenisHud.dibujar(ctx));
+		// la marca de destino ("Búnker · 200 m")
+		WorldRenderEvents.LAST.register(MarcaCliente::alDibujarMundo);
+		HudRenderCallback.EVENT.register((ctx, tick) -> MarcaCliente.dibujar(ctx));
 		ClientPlayNetworking.registerGlobalReceiver(fabisafio.red.SacudidaS2C.ID, (m, ctx) -> fabisafio.cliente.Sacudida.golpe(m.grados()));
 		ClientPlayNetworking.registerGlobalReceiver(AvisoS2C.ID, (p, ctx) -> {
 			switch (p.tipo()) {
@@ -135,6 +138,7 @@ public class FabisafioCliente implements ClientModInitializer {
 			Pintor.precargar();
 			MuerteCliente.precargar();
 		});
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> MarcaCliente.limpiar());
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> {
 			Baile.parar();
 			MisOjos.salir();

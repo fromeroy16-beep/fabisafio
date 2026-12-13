@@ -108,6 +108,9 @@ public class Formulario extends Screen {
 		/** Bloque maldito y palabra prohibida. */
 		Item bloque = Items.OAK_LOG;
 		String palabra = "Peñis";
+		// verde y azul: contador y marca de destino
+		String contadorAviso = "";
+		String marcaNombre = "", marcaX = "", marcaY = "", marcaZ = "";
 	}
 
 	private static final Estado[] ESTADOS = new Estado[8];
@@ -126,6 +129,7 @@ public class Formulario extends Screen {
 	private EditBoxWidget mensaje;
 	private TextFieldWidget tiempoOtro;
 	private TextFieldWidget contador;
+	private TextFieldWidget contadorAviso, marcaNombre, marcaX, marcaY, marcaZ;
 	private TextFieldWidget buscar;
 	private final List<Zona> zonas = new ArrayList<>();
 	private final List<Zona> zonasPopup = new ArrayList<>();
@@ -232,6 +236,16 @@ public class Formulario extends Screen {
 			addDrawableChild(palabraCampo);
 		}
 
+		if (color == Color.VERDE || color == Color.AZUL) {
+			// tarjetas de contador (y = oy + 119) y marca (y = oy + 182), ver tarjetaContadorAviso y tarjetaMarca
+			contadorAviso = campoTexto(ox + 294, oy + 149, 64, 8, "[0-9:]*", "--:--", e.contadorAviso, t -> e.contadorAviso = t);
+			contadorAviso.setEditableColor(Ui.ORO);
+			marcaNombre = campoTexto(ox + 294, oy + 212, 184, 32, null, "Nombre", e.marcaNombre, t -> e.marcaNombre = t);
+			marcaX = campoTexto(ox + 306, oy + 240, 62, 9, "-?[0-9]*", "X", e.marcaX, t -> e.marcaX = t);
+			marcaY = campoTexto(ox + 412, oy + 240, 62, 9, "-?[0-9]*", "Y", e.marcaY, t -> e.marcaY = t);
+			marcaZ = campoTexto(ox + 518, oy + 240, 62, 9, "-?[0-9]*", "Z", e.marcaZ, t -> e.marcaZ = t);
+		}
+
 		buscar = new TextFieldWidget(textRenderer, 0, 0, 100, 12, Text.empty());
 		buscar.setDrawsBackground(false);
 		buscar.setMaxLength(40);
@@ -240,6 +254,21 @@ public class Formulario extends Screen {
 		addSelectableChild(buscar);
 		popup = null;
 		setInitialFocus(mensaje);
+	}
+
+	private TextFieldWidget campoTexto(int x, int y, int w, int max, String patron, String vacio, String valor,
+		java.util.function.Consumer<String> alCambiar) {
+		TextFieldWidget t = new TextFieldWidget(textRenderer, x, y, w, 10, Text.empty());
+		t.setMaxLength(max);
+		t.setDrawsBackground(false);
+		if (patron != null) {
+			t.setTextPredicate(s -> s.matches(patron));
+		}
+		t.setPlaceholder(Text.literal(vacio).withColor(Ui.TENUE));
+		t.setText(valor);
+		t.setChangedListener(alCambiar);
+		addDrawableChild(t);
+		return t;
 	}
 
 	private void guardarCampos() {
@@ -383,6 +412,11 @@ public class Formulario extends Screen {
 				recortarZonas(desde, oy + ROJO_ARRIBA, oy + ROJO_ABAJO);
 				barraRojo(c, mx, my);
 				pieContador(c, mx, my);
+			}
+			case VERDE, AZUL -> {
+				y = tarjetaPara(c, mx, my, y);
+				y = tarjetaContadorAviso(c, mx, my, y);
+				tarjetaMarca(c, mx, my, y);
 			}
 			default -> tarjetaPara(c, mx, my, y);
 		}
@@ -917,6 +951,67 @@ public class Formulario extends Screen {
 		}
 	}
 
+	/** Verde y azul: contador arriba al centro que arranca con el anuncio (vacío = sin contador). */
+	private int tarjetaContadorAviso(DrawContext c, int mx, int my, int y) {
+		int fin = carta(c, y, 54);
+		Ui.etiqueta(c, "CONTADOR", ox + 286, y + 13);
+		boolean malo = fabisafio.momento.Momentos.leerContador(e.contadorAviso) < 0;
+		boolean foco = contadorAviso != null && contadorAviso.isFocused();
+		Ui.rrb(c, ox + 286, y + 24, 80, 20, 7, 0xFF0E0D0F, malo ? 0xFFE0606C : foco ? Ui.ORO : Ui.LINEA);
+		zona(ox + 286, y + 24, 80, 20, () -> enfocar(contadorAviso));
+		return fin;
+	}
+
+	/** Verde y azul: la marca de destino ("Búnker · 200 m") que ven todos cuando sale el anuncio. */
+	private void tarjetaMarca(DrawContext c, int mx, int my, int y) {
+		carta(c, y, 112);
+		Ui.etiqueta(c, "MARCA", ox + 286, y + 13);
+		Ui.rrb(c, ox + 286, y + 24, 200, 20, 7, 0xFF0E0D0F, marcaNombre != null && marcaNombre.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
+		zona(ox + 286, y + 24, 200, 20, () -> enfocar(marcaNombre));
+		boolean hov = Ui.sobre(mx, my, ox + 496, y + 24, 118, 20);
+		Ui.rrb(c, ox + 496, y + 24, 118, 20, 7, hov ? 0xFF2C282D : 0xFF201E22, Ui.LINEA);
+		Ui.txc(c, "Mi posición", ox + 555, y + 34, Ui.GRIS, Ui.SEMI);
+		zona(ox + 496, y + 24, 118, 20, this::marcaAqui);
+		String[] ejes = {"X", "Y", "Z"};
+		TextFieldWidget[] campos = {marcaX, marcaY, marcaZ};
+		for (int i = 0; i < 3; i++) {
+			int bx = ox + 286 + i * 106;
+			Ui.tx(c, ejes[i], bx + 2, y + 62, Ui.GRIS, Ui.MEDIO);
+			TextFieldWidget f = campos[i];
+			Ui.rrb(c, bx + 12, y + 52, 90, 20, 7, 0xFF0E0D0F, f != null && f.isFocused() ? Ui.argb(color.rgb) : Ui.LINEA);
+			zona(bx + 12, y + 52, 90, 20, () -> enfocar(f));
+		}
+		boolean hq = Ui.sobre(mx, my, ox + 286, y + 82, 118, 18);
+		Ui.rrb(c, ox + 286, y + 82, 118, 18, 6, hq ? 0xFF2C282D : 0xFF201E22, Ui.LINEA);
+		Ui.txc(c, "Quitar marca", ox + 345, y + 91, Ui.GRIS, Ui.SEMI);
+		zona(ox + 286, y + 82, 118, 18, () -> ClientPlayNetworking.send(new LanzarC2S(-6, "", "", "", false, 0, "", "", "")));
+	}
+
+	private void marcaAqui() {
+		if (client == null || client.player == null) {
+			return;
+		}
+		e.marcaX = String.valueOf((int) Math.floor(client.player.getX()));
+		e.marcaY = String.valueOf((int) Math.floor(client.player.getY()));
+		e.marcaZ = String.valueOf((int) Math.floor(client.player.getZ()));
+		marcaX.setText(e.marcaX);
+		marcaY.setText(e.marcaY);
+		marcaZ.setText(e.marcaZ);
+	}
+
+	/** La marca está si X y Z son números (Y vacía = a la altura del que lanza). */
+	private boolean conMarca() {
+		return entero(e.marcaX) != null && entero(e.marcaZ) != null;
+	}
+
+	private static Integer entero(String s) {
+		try {
+			return s == null || s.isBlank() ? null : Integer.parseInt(s.trim());
+		} catch (NumberFormatException ex) {
+			return null;
+		}
+	}
+
 	private void pieContador(DrawContext c, int mx, int my) {
 		Ui.tx(c, "Contador", ox + 276, oy + 338, Ui.GRIS, Ui.MEDIO);
 		boolean foco = contador != null && contador.isFocused();
@@ -1437,6 +1532,15 @@ public class Formulario extends Screen {
 					return false;
 				}
 			}
+			case VERDE, AZUL -> {
+				if (fabisafio.momento.Momentos.leerContador(e.contadorAviso) < 0) {
+					return false;
+				}
+				boolean algo = !e.marcaX.isBlank() || !e.marcaY.isBlank() || !e.marcaZ.isBlank();
+				if (algo && !conMarca()) {
+					return false;
+				}
+			}
 			case CIAN -> {
 				if (e.tipo == 2 && e.logro == null) {
 					return false;
@@ -1503,6 +1607,17 @@ public class Formulario extends Screen {
 			JsonArray ms = new JsonArray();
 			e.elegidos.forEach(ms::add);
 			j.add("mobs", ms);
+		} else if (color == Color.VERDE || color == Color.AZUL) {
+			j.addProperty("contador", Math.max(0, fabisafio.momento.Momentos.leerContador(e.contadorAviso)));
+			if (conMarca()) {
+				JsonObject mk = new JsonObject();
+				mk.addProperty("nombre", e.marcaNombre.trim());
+				mk.addProperty("x", entero(e.marcaX) + 0.5);
+				Integer my = entero(e.marcaY);
+				mk.addProperty("y", my != null ? my : (client != null && client.player != null ? Math.floor(client.player.getY()) : 64));
+				mk.addProperty("z", entero(e.marcaZ) + 0.5);
+				j.add("marca", mk);
+			}
 		}
 		return j.toString();
 	}

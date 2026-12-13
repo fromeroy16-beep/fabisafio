@@ -42,6 +42,8 @@
     "BlockItemCandadoMixin",
     "ExplosionCandadoMixin",
     "HopperCandadoMixin",
-    "ServerCommandSourceMixin"
+    "ServerCommandSourceMixin",
+    "AnvilScreenHandlerMixin",
+    "MerchantEntityMixin"
   ]
 }
