@@ -102,6 +102,8 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.mobs.Saltarina.registrar();
 		fabisafio.mobs.SinAparicion.registrar();
 		fabisafio.momento.Maldiciones.registrar();
+		fabisafio.zonas.Zonas.registrar();
+		fabisafio.guia.Activos.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
 		// los datos de cambios y mobs se cargan apenas existe el Overworld, antes de que se carguen los mobs guardados en el mundo
@@ -146,6 +148,7 @@ public class Fabisafio implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			Skins.enviar(handler.player);
 			fabisafio.momento.MomentoPenis.alEntrar(handler.player);
+			Contador.alEntrar(handler.player);
 			if (fabisafio.mobs.MobsVida.hayViejo() && handler.player.hasPermissionLevel(2)) {
 				handler.player.sendMessage(Text.literal("[Fabisafío] Quita el mod fabisafio-mobs de la carpeta mods: choca con el panel de mobs.")
 					.formatted(net.minecraft.util.Formatting.RED), false);
@@ -156,6 +159,7 @@ public class Fabisafio implements ModInitializer {
 
 	private static void comandos(CommandDispatcher<ServerCommandSource> d) {
 		Atajos.registrar(d);
+		Contador.registrar(d);
 		fabisafio.hermandad.Hermandades.comandos(d);
 		fabisafio.caja.Clips.comandos(d);
 		d.register(CommandManager.literal("fabisafio")
@@ -397,11 +401,12 @@ public class Fabisafio implements ModInitializer {
 			}
 			if (!ids.isEmpty()) {
 				int pct = datos.has("corazones") ? datos.get("corazones").getAsInt() : Cambios.probCorazones();
+				String mensajeNaranja = texto;
 				accion = () -> {
 					if (ids.contains("corazones-mobs")) {
 						Cambios.ponerCorazones(server, pct);
 					}
-					Cambios.activar(server, ids);
+					Cambios.activar(server, ids, mensajeNaranja);
 				};
 			}
 		}

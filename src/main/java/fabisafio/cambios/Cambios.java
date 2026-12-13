@@ -22,6 +22,8 @@ public final class Cambios extends PersistentState {
 	private static long tick;
 
 	private final Set<String> lista = new LinkedHashSet<>();
+	/** El mensaje con que salió cada cambio en la ruleta naranja (para la guía). */
+	private final java.util.Map<String, String> mensajes = new java.util.HashMap<>();
 	/** % con que los mobs sueltan un corazón rojo (cambio "corazones-mobs"). */
 	private int corazones = 2;
 	private static volatile int probCorazones = 2;
@@ -60,7 +62,21 @@ public final class Cambios extends PersistentState {
 	}
 
 	public static void activar(MinecraftServer server, List<String> ids) {
+		activar(server, ids, null);
+	}
+
+	/** El mensaje del anuncio con que salió un cambio (vacío si se encendió a mano). */
+	public static String mensaje(MinecraftServer server, String id) {
+		return get(server).mensajes.getOrDefault(id, "");
+	}
+
+	public static void activar(MinecraftServer server, List<String> ids, String mensaje) {
 		Cambios c = get(server);
+		if (mensaje != null && !mensaje.isBlank()) {
+			for (String id : ids) {
+				c.mensajes.put(id, mensaje);
+			}
+		}
 		for (String id : ids) {
 			if (Catalogo.de(id) != null && c.lista.add(id)) {
 				activos = Set.copyOf(c.lista);
@@ -76,6 +92,7 @@ public final class Cambios extends PersistentState {
 		Cambios c = get(server);
 		List<String> quitados = id == null ? List.copyOf(c.lista) : c.lista.contains(id) ? List.of(id) : List.of();
 		c.lista.removeAll(quitados);
+		quitados.forEach(c.mensajes::remove);
 		activos = Set.copyOf(c.lista);
 		c.markDirty();
 		quitados.forEach(q -> Recursos.alQuitar(server, q));
@@ -116,6 +133,10 @@ public final class Cambios extends PersistentState {
 		for (int i = 0; i < a.size(); i++) {
 			c.lista.add(a.getString(i));
 		}
+		NbtCompound m = nbt.getCompound("Mensajes");
+		for (String k : m.getKeys()) {
+			c.mensajes.put(k, m.getString(k));
+		}
 		return c;
 	}
 
@@ -127,6 +148,9 @@ public final class Cambios extends PersistentState {
 		}
 		nbt.put("Activos", a);
 		nbt.putInt("Corazones", corazones);
+		NbtCompound m = new NbtCompound();
+		mensajes.forEach(m::putString);
+		nbt.put("Mensajes", m);
 		return nbt;
 	}
 }

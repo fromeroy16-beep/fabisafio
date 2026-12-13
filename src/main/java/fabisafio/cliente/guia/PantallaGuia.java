@@ -40,11 +40,11 @@ public final class PantallaGuia extends Screen {
 	private static final Identifier INCOGNITO = tex("incognito");
 	private static final Identifier RULETA = tex("ruleta");
 	private static final Identifier SLOT = tex("tab_slot");
-	private static final Identifier[] PESTANAS = {tex("tab_crafteos"), tex("tab_mobs_items")};
-	private static final Identifier[] TIP_ICONO = {tex("tip_libro"), tex("tip_flecha")};
-	private static final int[][] TIP_TAM = {{21, 17}, {27, 24}};
-	private static final String[] NOMBRES = {"Mobs", "Objetos"};
-	private static final int[] COLOR_TAB = {0xFF9A1F, 0xC8FF2E};
+	private static final Identifier[] PESTANAS = {tex("tab_crafteos"), tex("tab_mobs_items"), tex("tab_activos")};
+	private static final Identifier[] TIP_ICONO = {tex("tip_libro"), tex("tip_flecha"), tex("tip_flecha")};
+	private static final int[][] TIP_TAM = {{21, 17}, {27, 24}, {27, 24}};
+	private static final String[] NOMBRES = {"Mobs", "Objetos", "Activos"};
+	private static final int[] COLOR_TAB = {0xFF9A1F, 0xC8FF2E, 0xFF6A3C};
 	private static final int TAB_X = 76, TAB_PASO = 216, TAB_Y0 = 72, TAB = 176;
 	private static final int GRID_Y = 66, GRID_Y2 = 902, VISTA = 836, BARRA_X = 1532, BARRA_W = 14;
 
@@ -54,7 +54,8 @@ public final class PantallaGuia extends Screen {
 	private final Screen padre;
 	private float s = 1.0F, ox, oy;
 	private int pestana = 0;
-	private final float[] objetivo = new float[2], actual = new float[2];
+	private final float[] objetivo = new float[3], actual = new float[3];
+	private float altoActivos;
 	private long ultimo = Util.getMeasuringTimeMs();
 	private boolean arrastrando;
 	private String panelItem, panelTip, gridTip;
@@ -97,7 +98,7 @@ public final class PantallaGuia extends Screen {
 
 	private List<Celda> pagina() {
 		if (paginaCache == null || paginaDe != pestana || ticksPagina != ticks) {
-			paginaCache = pestana == 0 ? GuiaCliente.paginaMobs() : GuiaCliente.paginaObjetos();
+			paginaCache = pestana == 0 ? GuiaCliente.paginaMobs() : pestana == 1 ? GuiaCliente.paginaObjetos() : List.of();
 			paginaDe = pestana;
 			ticksPagina = ticks;
 		}
@@ -130,7 +131,7 @@ public final class PantallaGuia extends Screen {
 	}
 
 	private int pestanaBajo(double lx, double ly) {
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < PESTANAS.length; i++) {
 			if (lx >= TAB_X && lx < TAB_X + TAB && ly >= tabY(i) - 14 && ly < tabY(i) + TAB + 14) {
 				return i;
 			}
@@ -139,6 +140,9 @@ public final class PantallaGuia extends Screen {
 	}
 
 	private float alto() {
+		if (pestana == 2) {
+			return altoActivos;
+		}
 		return filas() * celda();
 	}
 
@@ -206,7 +210,7 @@ public final class PantallaGuia extends Screen {
 		float dt = Math.min(0.1F, (ahora - ultimo) / 1000.0F);
 		ultimo = ahora;
 		objetivo[pestana] = Math.max(0.0F, Math.min(objetivo[pestana], maximo()));
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < PESTANAS.length; i++) {
 			actual[i] += (objetivo[i] - actual[i]) * Math.min(1.0F, dt * 16.0F);
 			if (Math.abs(objetivo[i] - actual[i]) < 0.2F) {
 				actual[i] = objetivo[i];
@@ -226,11 +230,16 @@ public final class PantallaGuia extends Screen {
 		ItemStack tip = ItemStack.EMPTY;
 		tipMob = null;
 		gridTip = null;
-		g.enableScissor((int) (ox + gridX() * s), (int) (oy + GRID_Y * s), (int) Math.ceil(ox + gridX2() * s), (int) Math.ceil(oy + GRID_Y2 * s));
+		int sx0 = pestana == 2 ? ACT_X0 : gridX(), sx1 = pestana == 2 ? ACT_X1 : gridX2();
+		g.enableScissor((int) (ox + sx0 * s), (int) (oy + GRID_Y * s), (int) Math.ceil(ox + sx1 * s), (int) Math.ceil(oy + GRID_Y2 * s));
 		g.getMatrices().push();
 		g.getMatrices().translate(ox, oy, 0.0F);
 		g.getMatrices().scale(s, s, 1.0F);
-		tip = cuadricula(g, lx, ly);
+		if (pestana == 2) {
+			activos(g);
+		} else {
+			tip = cuadricula(g, lx, ly);
+		}
 		g.getMatrices().pop();
 		g.disableScissor();
 
@@ -240,7 +249,7 @@ public final class PantallaGuia extends Screen {
 		barra(g);
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < PESTANAS.length; i++) {
 			int y = tabY(i);
 			g.drawTexture(SLOT, TAB_X, y, TAB, TAB, 0.0F, 0.0F, 30, 30, 30, 30);
 			g.getMatrices().push();
@@ -267,6 +276,60 @@ public final class PantallaGuia extends Screen {
 		} else if (!tip.isEmpty()) {
 			g.drawItemTooltip(textRenderer, tip, mouseX, mouseY);
 		}
+	}
+
+	private static final int ACT_X0 = 300, ACT_X1 = 1500;
+
+	/** Pestaña Activos: un recuadro por cada Momento Peñis (rojo) y cada cambio de dificultad (naranja), con su título y mensaje. */
+	private void activos(DrawContext g) {
+		List<ActivosCliente.Entrada> l = ActivosCliente.lista();
+		float sc = actual[pestana];
+		int y = Math.round(GRID_Y + 16 - sc);
+		if (l.isEmpty()) {
+			Text t = Text.literal("No hay nada activo");
+			float k = 3.0F;
+			int w = Math.round(textRenderer.getWidth(t) * k);
+			g.getMatrices().push();
+			g.getMatrices().translate((ACT_X0 + ACT_X1 - w) / 2.0F, (GRID_Y + GRID_Y2) / 2.0F - 12.0F, 0.0F);
+			g.getMatrices().scale(k, k, 1.0F);
+			g.drawText(textRenderer, t, 0, 0, 0xFF8A93A6, true);
+			g.getMatrices().pop();
+			altoActivos = 0.0F;
+			return;
+		}
+		final float kt = 3.4F, km = 2.5F;
+		final int pad = 22, ancho = ACT_X1 - ACT_X0;
+		int anchoTexto = Math.round((ancho - pad * 2) / km);
+		Boolean seccion = null;
+		for (ActivosCliente.Entrada e : l) {
+			if (seccion == null || seccion != e.rojo()) {
+				seccion = e.rojo();
+				texto(g, e.rojo() ? "MOMENTOS PEÑIS" : "CAMBIOS DE DIFICULTAD", ACT_X0 + 4, y, 2.6F, e.rojo() ? 0xFFFF6A5A : 0xFFFFA040);
+				y += 40;
+			}
+			List<OrderedText> lineas = e.texto().isBlank() ? List.of() : textRenderer.wrapLines(Text.literal(e.texto()), anchoTexto);
+			int alto = pad + Math.round(9 * kt) + (lineas.isEmpty() ? 0 : 12 + Math.round(lineas.size() * 10 * km)) + pad;
+			int fondo = e.rojo() ? 0x8CB0141C : 0x8CD86A10, borde = e.rojo() ? 0xD0FF4040 : 0xD0FFA030;
+			g.fill(ACT_X0, y, ACT_X1, y + alto, fondo);
+			g.fill(ACT_X0, y, ACT_X0 + 6, y + alto, borde);
+			g.fill(ACT_X0, y, ACT_X1, y + 2, borde);
+			g.getMatrices().push();
+			g.getMatrices().translate(ACT_X0 + pad, y + pad, 0.0F);
+			g.getMatrices().scale(kt, kt, 1.0F);
+			g.drawText(textRenderer, Text.literal(e.titulo()).formatted(Formatting.BOLD), 0, 0, 0xFFFFFFFF, true);
+			g.getMatrices().pop();
+			int ly = y + pad + Math.round(9 * kt) + 12;
+			for (OrderedText o : lineas) {
+				g.getMatrices().push();
+				g.getMatrices().translate(ACT_X0 + pad, ly, 0.0F);
+				g.getMatrices().scale(km, km, 1.0F);
+				g.drawText(textRenderer, o, 0, 0, 0xFFF2F2F2, true);
+				g.getMatrices().pop();
+				ly += Math.round(10 * km);
+			}
+			y += alto + 18;
+		}
+		altoActivos = y + sc - GRID_Y;
 	}
 
 	private ItemStack cuadricula(DrawContext g, double lx, double ly) {

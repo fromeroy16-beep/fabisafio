@@ -128,6 +128,7 @@ public final class MomentoCliente {
 					}
 				}
 			}
+			case "activos" -> fabisafio.cliente.guia.ActivosCliente.recibir(p.texto());
 			case "parar" -> parar();
 			case "acabar" -> acabar();
 			case "silencio" -> silenciar();

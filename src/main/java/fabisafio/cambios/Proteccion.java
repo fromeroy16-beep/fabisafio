@@ -18,6 +18,9 @@ public final class Proteccion {
 	}
 
 	public static boolean protegido(World w, BlockPos pos) {
+		if (fabisafio.zonas.Zonas.protegido(w, pos)) {
+			return true;
+		}
 		List<BiPredicate<World, BlockPos>> f = fuentes;
 		if (f == null) {
 			f = cargar();

@@ -1,12 +1,10 @@
 package fabisafio;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.network.ServerPlayerEntity;
 
-/** Comandos cortos para operadores: /s /c /a /sp (modo de juego) y /dia /noche /sol /lluvia /tormenta. */
+/** Comandos cortos para operadores: /s /c /a /sp (modo de juego, solo para uno mismo) y /dia /noche /sol /lluvia /tormenta. */
 final class Atajos {
 	private static final String[][] MODOS = {{"s", "survival"}, {"c", "creative"}, {"a", "adventure"}, {"sp", "spectator"}};
 	private static final String[][] MUNDO = {
@@ -22,15 +20,11 @@ final class Atajos {
 			String modo = m[1];
 			d.register(CommandManager.literal(m[0])
 				.requires(s -> s.hasPermissionLevel(2))
-				.executes(c -> correr(c.getSource(), "gamemode " + modo))
-				.then(CommandManager.argument("jugadores", EntityArgumentType.players())
-					.executes(c -> {
-						int n = 0;
-						for (ServerPlayerEntity p : EntityArgumentType.getPlayers(c, "jugadores")) {
-							n += correr(c.getSource(), "gamemode " + modo + " " + p.getGameProfile().getName());
-						}
-						return n;
-					})));
+				// solo para uno mismo: no se le puede cambiar el modo a otro jugador
+				.executes(c -> {
+					c.getSource().getPlayerOrThrow();
+					return correr(c.getSource(), "gamemode " + modo);
+				}));
 		}
 		for (String[] m : MUNDO) {
 			String cmd = m[1];

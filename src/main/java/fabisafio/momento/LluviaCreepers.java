@@ -33,20 +33,25 @@ final class LluviaCreepers {
 	private static final Identifier VELOCIDAD = Identifier.of("fabisafio", "momento_creeper_velocidad");
 	/** 1,5 s, igual que el Creeper de Minecraft. */
 	private static final int MECHA = 30;
-	/** El primero cae a los 1–2 s; después, uno cada 4–10 s por jugador. */
-	private static final int PRIMERO_MIN = 20, PRIMERO_MAX = 2 * 20, CADA_MIN = 4 * 20, CADA_MAX = 10 * 20;
+	/** El primero cae 10 s después del mensaje (10–11 s); después, uno cada 4–10 s por jugador. */
+	private static final int PRIMERO_MIN = 10 * 20, PRIMERO_MAX = 11 * 20, CADA_MIN = 4 * 20, CADA_MAX = 10 * 20;
 
 	/** Los creepers de Fabisafío y su mecha original en ticks (0 = explota al contacto). */
-	private record Tipo(String id, int mecha) {
+	private record Tipo(String mod, String id, int mecha) {
+		Tipo(String id, int mecha) {
+			this(MOD, id, mecha);
+		}
 	}
 
 	private static final List<Tipo> FABISAFIO = List.of(new Tipo("nuclear_creeper", 60), new Tipo("root_creeper", 24),
 		new Tipo("pastel_creeper", 0), new Tipo("matrioska_creeper", 30), new Tipo("resorte_creeper", 30), new Tipo("dron_creeper", 0),
-		new Tipo("telarana_creeper", 30), new Tipo("racimo_creeper", 30), new Tipo("metal_creeper", 30));
+		new Tipo("telarana_creeper", 30), new Tipo("racimo_creeper", 30), new Tipo("metal_creeper", 30),
+		new Tipo("fabisafio_mobs", "creeper_espejo", 30), new Tipo("fabisafio_mobs", "creeper_rojo", 30));
 	private static final String MOD = "fabisafio_creepers";
 
 	private static final Map<UUID, Long> proximoElectrico = new HashMap<>();
 	private static final Map<UUID, Long> proximoFabisafio = new HashMap<>();
+	private static final Map<UUID, Long> proximoNormal = new HashMap<>();
 	/** Creepers con otra mecha (Nuclear y Raíz) que se ajustan a 1,5 s: la entidad, su mecha y los ticks encendido. */
 	private static final List<Object[]> conMecha = new ArrayList<>();
 	private static final Map<Class<?>, Field> campos = new HashMap<>();
@@ -57,11 +62,12 @@ final class LluviaCreepers {
 	static void limpiar() {
 		proximoElectrico.clear();
 		proximoFabisafio.clear();
+		proximoNormal.clear();
 		conMecha.clear();
 	}
 
 	/** Cada tick, por jugador vivo. */
-	static void jugador(ServerPlayerEntity p, long tick, boolean electrico, boolean fabisafio) {
+	static void jugador(ServerPlayerEntity p, long tick, boolean electrico, boolean fabisafio, boolean normal) {
 		ServerWorld w = p.getServerWorld();
 		if (w.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
@@ -72,10 +78,16 @@ final class LluviaCreepers {
 		if (fabisafio && toca(proximoFabisafio, p, tick)) {
 			fabisafio(p);
 		}
+		if (normal && toca(proximoNormal, p, tick)) {
+			normal(p);
+		}
 	}
 
-	/** Se dejó de lanzar uno de los dos tipos: el siguiente empieza de cero. */
-	static void parar(boolean electrico, boolean fabisafio) {
+	/** Se dejó de lanzar uno de los tipos: el siguiente empieza de cero. */
+	static void parar(boolean electrico, boolean fabisafio, boolean normal) {
+		if (!normal) {
+			proximoNormal.clear();
+		}
 		if (!electrico) {
 			proximoElectrico.clear();
 		}
@@ -115,11 +127,24 @@ final class LluviaCreepers {
 		poner(p, c, true);
 	}
 
+	/** Creeper normal (no eléctrico), con las mismas reglas: 1 de vida, 1,5 s de mecha y tan rápido como tú. */
+	private static void normal(ServerPlayerEntity p) {
+		CreeperEntity c = EntityType.CREEPER.create(p.getServerWorld());
+		if (c == null) {
+			return;
+		}
+		NbtCompound t = new NbtCompound();
+		c.writeCustomDataToNbt(t);
+		t.putShort("Fuse", (short) MECHA);
+		c.readCustomDataFromNbt(t);
+		poner(p, c, true);
+	}
+
 	private static void fabisafio(ServerPlayerEntity p) {
 		List<EntityType<?>> tipos = new ArrayList<>();
 		List<Tipo> datos = new ArrayList<>();
 		for (Tipo t : FABISAFIO) {
-			Registries.ENTITY_TYPE.getOrEmpty(Identifier.of(MOD, t.id())).ifPresent(e -> {
+			Registries.ENTITY_TYPE.getOrEmpty(Identifier.of(t.mod(), t.id())).ifPresent(e -> {
 				tipos.add(e);
 				datos.add(t);
 			});

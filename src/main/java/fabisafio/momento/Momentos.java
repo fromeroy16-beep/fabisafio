@@ -14,6 +14,7 @@ public final class Momentos {
 	public static final String CEGUERA_CREEPERS = "ceguera_creepers";
 	public static final String LUNA = "luna";
 	public static final String TODOS_CREEPERS = "todos_creepers";
+	public static final String CREEPERS_NORMALES = "creepers_normales";
 	public static final String CAMA = "maldicion_cama";
 	public static final String CHAT = "maldicion_chat";
 	public static final String PALABRA = "maldicion_palabra";
@@ -46,6 +47,9 @@ public final class Momentos {
 			"Peñis lanzó un conjuro con la ruleta. Hasta que termine el contador no se puede regenerar vida de manera natural.", false, true),
 		new Momento(CREEPERS, "Lluvia de creepers",
 			"¡Peñis está haciendo llover Creepers Eléctricos! En un momento aleatorio y en más de una ocasión, puede aparecer un Creeper Eléctrico con 1 de vida en tu posición.",
+			false, true),
+		new Momento(CREEPERS_NORMALES, "Lluvia de creepers normales",
+			"¡Peñis está haciendo llover Creepers! En un momento aleatorio y en más de una ocasión, puede aparecer un Creeper con 1 de vida en tu posición.",
 			false, true),
 		new Momento(TODOS_CREEPERS, "Todos los creepers",
 			"¡Peñis está haciendo llover todos los creepers de Fabisafío! En un momento aleatorio y en más de una ocasión, puede aparecer cualquiera de ellos con 1 de vida en tu posición.",

@@ -59,6 +59,8 @@ public final class MomentoPenis {
 	/** Lo que muestra el contador (el del último lanzamiento con contador). */
 	private static long finContador = -1L;
 	private static final Set<String> activos = new LinkedHashSet<>();
+	/** El mensaje con que salió cada momento (para la guía). */
+	private static final Map<String, String> textos = new java.util.HashMap<>();
 	/** Momentos sin contador propio: cuándo se acaban (-1 = hasta DETENER). */
 	private static final Map<String, Long> fin = new HashMap<>();
 	/** Momentos con contador (gas, búnker): desde cuándo empieza el peligro. */
@@ -90,6 +92,16 @@ public final class MomentoPenis {
 		return activos.contains(id);
 	}
 
+	/** El mensaje con que salió un momento (o el de por defecto). */
+	public static String texto(String id) {
+		String t = textos.get(id);
+		if (t != null) {
+			return t;
+		}
+		Momentos.Momento m = Momentos.de(id);
+		return m == null ? "" : m.texto();
+	}
+
 	public static List<String> activos() {
 		return List.copyOf(activos);
 	}
@@ -109,6 +121,11 @@ public final class MomentoPenis {
 		Runnable anuncio = () -> {
 			if (txt != null) {
 				Anuncios.anunciar(server, Color.ROJO, tit, txt, quien, destino);
+				if (todos) {
+					for (String id : momentos) {
+						textos.put(id, txt);
+					}
+				}
 			}
 			if (todos) {
 				empezar(server, momentos, contador, extra);
@@ -238,9 +255,10 @@ public final class MomentoPenis {
 			MomentoBunker.terminar(server, id);
 		}
 		activos.remove(id);
+		textos.remove(id);
 		fin.remove(id);
 		peligroEn.remove(id);
-		LluviaCreepers.parar(hayElectricos(), activos.contains(Momentos.TODOS_CREEPERS));
+		LluviaCreepers.parar(hayElectricos(), activos.contains(Momentos.TODOS_CREEPERS), activos.contains(Momentos.CREEPERS_NORMALES));
 		if (Momentos.CEGUERA_CREEPERS.equals(id)) {
 			proximaCeguera.clear();
 		}
@@ -276,6 +294,7 @@ public final class MomentoPenis {
 		finContador = -1L;
 		sinFin = false;
 		activos.clear();
+		textos.clear();
 		fin.clear();
 		peligroEn.clear();
 		proximaCeguera.clear();
@@ -391,14 +410,14 @@ public final class MomentoPenis {
 		if (activos.isEmpty()) {
 			return;
 		}
-		boolean electricos = hayElectricos(), fabisafio = activos.contains(Momentos.TODOS_CREEPERS);
+		boolean electricos = hayElectricos(), fabisafio = activos.contains(Momentos.TODOS_CREEPERS), normales = activos.contains(Momentos.CREEPERS_NORMALES);
 		boolean ceguera = activos.contains(Momentos.CEGUERA_CREEPERS);
 		for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
 			if (!p.isAlive() || p.isCreative() || p.isSpectator()) {
 				continue;
 			}
-			if (electricos || fabisafio) {
-				LluviaCreepers.jugador(p, tick, electricos, fabisafio);
+			if (electricos || fabisafio || normales) {
+				LluviaCreepers.jugador(p, tick, electricos, fabisafio, normales);
 			}
 			if (ceguera) {
 				ceguera(p);

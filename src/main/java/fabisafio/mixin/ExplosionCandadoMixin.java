@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Las explosiones no destruyen mesas, hornos ni cofres cerrados. */
+/** Las explosiones no destruyen mesas, hornos ni cofres cerrados, ni las zonas protegidas. */
 @Mixin(Explosion.class)
 public abstract class ExplosionCandadoMixin {
 	@Shadow
@@ -20,6 +20,6 @@ public abstract class ExplosionCandadoMixin {
 	@Inject(method = "affectWorld", at = @At("HEAD"))
 	private void fabisafio$cerrados(boolean particulas, CallbackInfo ci) {
 		Explosion yo = (Explosion) (Object) this;
-		yo.getAffectedBlocks().removeIf(pos -> Candados.cerrado(world, pos));
+		yo.getAffectedBlocks().removeIf(pos -> Candados.cerrado(world, pos) || fabisafio.zonas.Zonas.protegido(world, pos));
 	}
 }
