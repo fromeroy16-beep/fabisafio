@@ -554,7 +554,7 @@ public class Formulario extends Screen {
 			if (cam.pestana() != e.pestana) {
 				continue;
 			}
-			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + baja + (i / 2) * 21;
+			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + (i / 2) * 21;
 			i++;
 			boolean activo = ClienteDatos.activos.contains(cam.id());
 			boolean elegido = e.elegidos.contains(cam.id());
