@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Con la cámara de la mesa no se dibuja la mano ni el contorno del bloque al que miraba el jugador. */
+/** Con la cámara de la mesa (o en una cinemática desde afuera) no se dibuja la mano ni el contorno del bloque al que miraba el jugador. */
 @Mixin(GameRenderer.class)
 public abstract class PoolGameRendererMixin {
 	@Shadow
@@ -25,14 +25,14 @@ public abstract class PoolGameRendererMixin {
 
 	@Inject(method = "renderHand", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$poolMano(Camera camara, float delta, Matrix4f matriz, CallbackInfo ci) {
-		if (PoolCamara.activo()) {
+		if (PoolCamara.activo() || fabisafio.cliente.cine.CineExterior.activa()) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "updateCrosshairTarget", at = @At("HEAD"), cancellable = true)
 	private void fabisafio$poolMira(float delta, CallbackInfo ci) {
-		if (PoolCamara.activo()) {
+		if (PoolCamara.activo() || fabisafio.cliente.cine.CineExterior.activa()) {
 			this.client.crosshairTarget = BlockHitResult.createMissed(Vec3d.ZERO, Direction.UP, BlockPos.ORIGIN);
 			ci.cancel();
 		}

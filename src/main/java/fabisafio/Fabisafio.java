@@ -105,6 +105,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.zonas.Zonas.registrar();
 		fabisafio.guia.Activos.registrar();
 		fabisafio.bunker.BombaNuclear.registrar();
+		fabisafio.bunker.CineManual.registrar();
 		fabisafio.mobs.Reemplazos.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
@@ -512,15 +513,17 @@ public class Fabisafio implements ModInitializer {
 				}
 				extra.put("palabra", palabra);
 			}
+			boolean conBunker = false;
+			for (String id : momentos) {
+				conBunker |= fabisafio.momento.Momentos.delBunker(id);
+			}
+			if (conBunker && destino == null && !fabisafio.bunker.Bunkers.hay(server)) {
+				error(jugador, "No hay ningún búnker. Constrúyelo con /bunker set y /bunker build.");
+				return;
+			}
+			String coordBunker = conBunker && destino == null ? fabisafio.bunker.MomentoBunker.preparar(jugador) : "";
 			if (texto != null) {
-				texto = texto.replace("{bloque}", nombreBloque).replace("{palabra}", palabra);
-				boolean conBunker = false;
-				for (String id : momentos) {
-					conBunker |= fabisafio.momento.Momentos.delBunker(id);
-				}
-				if (conBunker && destino == null) {
-					texto = texto.replace("{búnker}", fabisafio.bunker.MomentoBunker.preparar(jugador));
-				}
+				texto = texto.replace("{bloque}", nombreBloque).replace("{palabra}", palabra).replace("{búnker}", coordBunker);
 			}
 			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
 				texto = null;

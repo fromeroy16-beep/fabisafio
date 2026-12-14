@@ -196,24 +196,28 @@ public final class Bunkers {
 		return server.getWorld(RegistryKey.of(RegistryKeys.WORLD, Identifier.of(b.dimension())));
 	}
 
-	/** Uno de los búnkers que hay, o uno nuevo a unos 1000 bloques del operador si no hay ninguno. */
+	/** El búnker más cercano al administrador (primero los de su mundo), o null si no hay ninguno. Nunca construye uno. */
 	@Nullable
-	public static Bunker elegirOConstruir(ServerPlayerEntity admin) {
-		MinecraftServer server = admin.getServer();
-		List<Bunker> l = datos(server).lista;
-		if (!l.isEmpty()) {
-			return l.get(admin.getRandom().nextInt(l.size()));
+	public static Bunker elegir(ServerPlayerEntity admin) {
+		return masCercano(admin.getServer(), admin.getServerWorld().getRegistryKey().getValue().toString(), admin.getX(), admin.getZ());
+	}
+
+	@Nullable
+	public static Bunker masCercano(MinecraftServer server, String dim, double x, double z) {
+		Bunker mejor = null;
+		double d = Double.MAX_VALUE;
+		for (Bunker b : datos(server).lista) {
+			double k = (b.mx() - x) * (b.mx() - x) + (b.mz() - z) * (b.mz() - z) + (b.dimension().equals(dim) ? 0.0 : 1.0E18);
+			if (k < d) {
+				d = k;
+				mejor = b;
+			}
 		}
-		ServerWorld nivel = server.getOverworld();
-		if (!mascaras(nivel)) {
-			return null;
-		}
-		double ang = admin.getRandom().nextDouble() * Math.PI * 2.0;
-		int cx = (int) Math.floor(admin.getX() + Math.cos(ang) * 1000.0);
-		int cz = (int) Math.floor(admin.getZ() + Math.sin(ang) * 1000.0);
-		int cy = nivel.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, cx, cz);
-		BlockPos esquina = new BlockPos(cx - SX / 2, Math.max(cy, nivel.getSeaLevel()), cz - SZ / 2);
-		return construir(nivel, esquina, NOMBRE_DEFECTO, null);
+		return mejor;
+	}
+
+	public static boolean hay(MinecraftServer server) {
+		return !datos(server).lista.isEmpty();
 	}
 
 	@Nullable

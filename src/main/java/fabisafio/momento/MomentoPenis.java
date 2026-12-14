@@ -85,6 +85,14 @@ public final class MomentoPenis {
 		inmuneHasta = Math.max(inmuneHasta, tick + ticks);
 	}
 
+	/** Que el momento no termine antes de dentro de tantos ticks (la bomba soltada a mano necesita su radiación entera). */
+	public static void alargar(String id, long ticks) {
+		Long f = fin.get(id);
+		if (f != null && f >= 0L) {
+			fin.put(id, Math.max(f, tick + ticks));
+		}
+	}
+
 	public static boolean inmunes() {
 		return inmuneHasta >= 0L && tick < inmuneHasta;
 	}

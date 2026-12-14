@@ -35,8 +35,6 @@ public final class MomentoBunker {
 	public static final String METEORITOS = "bunker_meteoritos";
 	public static final String SUPERNOVA = "bunker_supernova";
 	public static final String BOMBA = "bunker_bomba";
-	/** La cinemática de la supernova empieza unos segundos antes de que explote. */
-	private static boolean cineSupernova;
 
 	@Nullable
 	private static Bunkers.Bunker bunker;
@@ -62,17 +60,23 @@ public final class MomentoBunker {
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> alApagar());
 	}
 
-	/** Elige (o construye) el búnker del momento y devuelve sus coordenadas para el anuncio. */
+	/** Elige el búnker del momento (el más cercano; nunca construye uno) y devuelve sus coordenadas para el anuncio. */
 	public static String preparar(ServerPlayerEntity admin) {
 		if (bunker == null || activo == null) {
-			bunker = Bunkers.elegirOConstruir(admin);
+			bunker = Bunkers.elegir(admin);
 			puerta = admin.getRandom().nextInt(Bunkers.PUERTAS.length);
 		}
 		if (bunker == null) {
-			admin.sendMessage(Text.literal("No se pudo preparar el búnker."));
+			admin.sendMessage(Text.literal("No hay ningún búnker. Constrúyelo con /bunker set y /bunker build."));
 			return "?";
 		}
 		return "X: " + (int) Math.floor(bunker.mx()) + " // Z: " + (int) Math.floor(bunker.mz());
+	}
+
+	/** El búnker del momento en curso, o null. */
+	@Nullable
+	public static Bunkers.Bunker actual() {
+		return activo == null ? null : bunker;
 	}
 
 	/** El centro del búnker del momento, para señalarlo. */
@@ -92,28 +96,12 @@ public final class MomentoBunker {
 		cierra = tick + Math.max(1, segundos) * 20L;
 		cerrada = false;
 		ponerPuerta(server, true);
+		// la supernova y los agujeros los pone el administrador a mano (/supernova, /blackhole) y la cinemática con /cine
 		if (METEORITOS.equals(id)) {
 			fabisafio.meteoritos.Meteoritos.empezar(server);
-		} else if (SUPERNOVA.equals(id)) {
-			fabisafio.supernova.Supernova.empezarMomento(server, bunker, segundos);
 		} else if (AGUJEROS.equals(id)) {
-			fabisafio.agujero.Agujeros.empezarMomento(server, bunker);
-			cineAgujeros(server);
+			fabisafio.agujero.Agujeros.cielo(server, true);
 		}
-		cineSupernova = false;
-	}
-
-	/** Cinemática de los agujeros: el centro del búnker y los dos primeros agujeros. */
-	private static void cineAgujeros(MinecraftServer server) {
-		ServerWorld nivel = Bunkers.nivel(server, bunker);
-		java.util.List<fabisafio.agujero.AgujeroNet.Agujero> l = fabisafio.agujero.Agujeros.existentes();
-		if (nivel == null || l.isEmpty()) {
-			return;
-		}
-		fabisafio.agujero.AgujeroNet.Agujero a = l.get(0), b = l.size() > 1 ? l.get(1) : l.get(0);
-		MomentoPenis.inmunizar(10 * 20 + 10);
-		BombaNuclear.enviarCine(server, nivel, 2, String.format(java.util.Locale.ROOT, "%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f",
-			bunker.mx(), (double) (bunker.ey() + Bunkers.SY), bunker.mz(), a.pos().x, a.pos().y, a.pos().z, b.pos().x, b.pos().y, b.pos().z, (double) a.radio()));
 	}
 
 	/** El momento se acabó (o lo pararon): la puerta se abre y queda abierta un rato. */
@@ -125,10 +113,8 @@ public final class MomentoBunker {
 		ponerPuerta(server, true);
 		if (METEORITOS.equals(id)) {
 			fabisafio.meteoritos.Meteoritos.terminar(server);
-		} else if (SUPERNOVA.equals(id)) {
-			fabisafio.supernova.Supernova.terminarMomento(server);
 		} else if (AGUJEROS.equals(id)) {
-			fabisafio.agujero.Agujeros.terminarMomento(server);
+			fabisafio.agujero.Agujeros.cielo(server, false);
 		} else if (BOMBA.equals(id)) {
 			BombaNuclear.parar();
 		}
@@ -166,25 +152,9 @@ public final class MomentoBunker {
 			despues(server);
 			return;
 		}
-		if (SUPERNOVA.equals(activo) && !cineSupernova && tick >= cierra - 112L) {
-			cineSupernova = true;
-			ServerWorld nivel = Bunkers.nivel(server, bunker);
-			net.minecraft.util.math.Vec3d e = fabisafio.supernova.Supernova.posEstrella(server);
-			if (nivel != null && e != null) {
-				MomentoPenis.inmunizar(10 * 20 + 10);
-				BombaNuclear.enviarCine(server, nivel, 1, String.format(java.util.Locale.ROOT, "%.2f,%.2f,%.2f,%.2f,%.2f,%.2f",
-					bunker.mx(), (double) (bunker.ey() + Bunkers.SY), bunker.mz(), e.x, e.y, e.z));
-			}
-		}
 		if (!cerrada && tick >= cierra) {
 			cerrada = true;
 			ponerPuerta(server, false);
-			if (BOMBA.equals(activo)) {
-				BombaNuclear.lanzar(server, bunker);
-			}
-		}
-		if (AGUJEROS.equals(activo) && tick % (fabisafio.agujero.Agujeros.REPONER_S * 20L) == 0L) {
-			fabisafio.agujero.Agujeros.reponer(server, bunker);
 		}
 		if (cerrada && !BOMBA.equals(activo) && tick % (INTERVALO_S * 20L) == 0L) {
 			for (ServerPlayerEntity p : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
