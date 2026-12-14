@@ -13,7 +13,7 @@ import net.minecraft.text.Text;
 
 /** /bestias vuelo si|no: el nautilus puede salir del agua y perseguir por el aire. Se guarda en config/fabisafio-bestias.properties. */
 public final class Config {
-	public static volatile boolean vuelo;
+	public static volatile boolean vuelo = true;
 
 	private Config() {
 	}
@@ -29,7 +29,7 @@ public final class Config {
 		} catch (IOException e) {
 			// no hay archivo: valores por defecto
 		}
-		vuelo = Boolean.parseBoolean(p.getProperty("nautilus.vuelo", "false"));
+		vuelo = Boolean.parseBoolean(p.getProperty("nautilus.vuelo", "true"));
 	}
 
 	private static void guardar() {
