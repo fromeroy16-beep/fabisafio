@@ -55,6 +55,43 @@ public final class TextosAviso {
 			"Más rápido que tú. Explota al contacto: pantalla en blanco, pitido en los oídos y un daño letal.");
 		mob("fabisafio_criaturas:encadenado", "Encadenado", false,
 			"Un zombi caballero con casco y armadura rota que te azota con una bola con cadena.");
+		// bestias
+		mob("fabisafio_bestias:hongo_venenoso", "Hongo Venenoso", false,
+			"Avanza a saltitos y, si te acercas, suelta una nube de esporas que te envenena.");
+		mob("fabisafio_bestias:pulpo_rio", "Pulpo de Río", false,
+			"Vive en ríos y pantanos. Si te ve de cerca te lanza tinta y te deja ciego unos segundos.");
+		mob("fabisafio_bestias:nautilus_volador", "Nautilus Volador", false,
+			"Sale del mar y te persigue volando. Te embiste y te manda lejos.");
+		mob("fabisafio_bestias:abejorro", "Abejorro", false,
+			"Un abejorro gigante que vuela entre las flores. Su picadura te deja lento.");
+		mob("fabisafio_bestias:erizo", "Erizo", false,
+			"Si lo golpeas o lo tocas, te pincha. Cuando se asusta se hace bolita y recibe la mitad del daño.");
+		mob("fabisafio_bestias:arana_acuatica", "Araña Acuática", true,
+			"Camina sobre el agua y respira bajo ella. Sale cerca de ríos, pantanos y la costa.");
+		mob("fabisafio_bestias:arana_madre", "Araña Madre", true,
+			"Más grande que una araña normal y carga a sus crías en la espalda. Al morir, las crías saltan a atacarte.");
+		mob("fabisafio_bestias:arana_tejedora", "Araña Tejedora", true,
+			"Va dejando telarañas a su paso y te lanza hilo desde lejos que te deja muy lento.");
+		mob("fabisafio_bestias:esqueleto_pirata", "Esqueleto Pirata", false,
+			"En vez de flechas dispara balas de cañón que te empujan lejos.");
+		mob("fabisafio_bestias:esqueleto_francotirador", "Esqueleto Francotirador", false,
+			"Camuflado entre las hojas, te dispara desde muy lejos. Antes de cada tiro te marca con un punto rojo: tienes 1 segundo para cubrirte.");
+		mob("fabisafio_bestias:esqueleto_armado", "Esqueleto Armado", false,
+			"Al morir queda como un montón de huesos y a los 3 segundos se vuelve a armar. Golpea el montón para acabar con él.");
+		mob("fabisafio_bestias:esqueleto_bailarin", "Esqueleto Bailarín", false,
+			"Esquiva la mitad de las flechas y tridentes saltando hacia un lado. Mejor pelear cuerpo a cuerpo.");
+		mob("fabisafio_bestias:zombie_hinchado", "Zombie Hinchado", false,
+			"Al morir se infla y revienta: te da náusea y suelta 2 minizombies.");
+		mob("fabisafio_bestias:zombie_mochilero", "Zombie Mochilero", false,
+			"Lleva una mochila con cosas al azar. Mátalo y ábrela con clic derecho.");
+		mob("fabisafio_bestias:zombie_lloron", "Zombie Llorón", false,
+			"No ataca: te sigue llorando y te pone lento. Si le pegas se enoja y te persigue. Si lo dejas tranquilo, se va.");
+		mob("fabisafio_bestias:zombie_congelado", "Zombie Congelado", false,
+			"Sale en lugares nevados. Su golpe te congela y te deja lento, y va dejando nieve al caminar.");
+		mob("fabisafio_bestias:creeper_espejo", "Creeper Espejo", false,
+			"Su explosión no rompe bloques, pero te invierte los controles 10 segundos: adelante es atrás y la izquierda es la derecha.");
+		mob("fabisafio_bestias:creeper_rojo", "Creeper Rojo", false,
+			"No hace daño ni rompe bloques... pero a todos los que estén cerca les da 20 segundos de pantalla azul.");
 
 		cambio("perla-endermite", "Al aterrizar una Ender Pearl es muy probable que aparezca un Endermite a tu lado.");
 		cambio("endermites-fuertes", "Peñis fortaleció a los Endermites: ahora son mucho más resistentes y peligrosos.");
