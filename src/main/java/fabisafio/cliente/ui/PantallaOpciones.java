@@ -74,14 +74,14 @@ public class PantallaOpciones extends Screen {
 		Ui.chip(c, mx, my, ox + 20 + bw, oy + 190, bw, 22, "Morado", Opciones.cieloMorado, 0xB55AE0);
 		Ui.etiqueta(c, "SONIDO DE LA RULETA", ox + 14, oy + 224);
 		int bx = barraX(), by = oy + 240, bl = barraW();
-		int lleno = bl * Opciones.volumenRuleta / 100;
+		int lleno = bl * (Opciones.volumenRuleta - Opciones.VOLUMEN_MIN) / (100 - Opciones.VOLUMEN_MIN);
 		Ui.rr(c, bx, by - 2, bl, 5, 2, 0xFF2A272C);
 		if (lleno > 0) {
 			Ui.rr(c, bx, by - 2, Math.max(4, lleno), 5, 2, 0xFFF2B83A);
 		}
 		boolean hov = arrastrando || Ui.sobre(mx, my, bx - 6, by - 9, bl + 12, 18);
 		Ui.rr(c, bx + lleno - 5, by - 6, 10, 13, 4, hov ? 0xFFFFE08A : 0xFFF2B83A);
-		Ui.tx(c, Opciones.volumenRuleta == 0 ? "Silencio" : Opciones.volumenRuleta + "%", bx + bl + 12, by + 1, Ui.TXT, Ui.SEMI);
+		Ui.tx(c, Opciones.volumenRuleta + "%", bx + bl + 12, by + 1, Ui.TXT, Ui.SEMI);
 		super.render(c, mx, my, d);
 	}
 
@@ -94,8 +94,9 @@ public class PantallaOpciones extends Screen {
 	}
 
 	private void volumenEn(double mx) {
-		int v = (int) Math.round((mx - barraX()) * 100.0 / barraW() / 5.0) * 5;
-		Opciones.volumenRuleta = Math.max(0, Math.min(100, v));
+		int min = Opciones.VOLUMEN_MIN;
+		int v = (int) Math.round((min + (mx - barraX()) * (100.0 - min) / barraW()) / 5.0) * 5;
+		Opciones.volumenRuleta = Math.max(min, Math.min(100, v));
 	}
 
 	@Override

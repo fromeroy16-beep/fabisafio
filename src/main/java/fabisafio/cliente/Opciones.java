@@ -24,8 +24,9 @@ public final class Opciones {
 	public static int mesaTextura = 5;
 	public static int mesaLetra = 1;
 	public static int mesaDiseno = 0;
-	/** Volumen (0 a 100 %) de la ruleta, la campana de los anuncios y los sonidos de los Momentos Peñis. */
+	/** Volumen (25 a 100 %, nunca en silencio) de la ruleta, la campana de los anuncios y los sonidos de los Momentos Peñis. */
 	public static int volumenRuleta = 100;
+	public static final int VOLUMEN_MIN = 25;
 
 	private Opciones() {
 	}
@@ -71,7 +72,7 @@ public final class Opciones {
 			mesaTextura = entero(p, "mesa_textura", 5, 6);
 			mesaLetra = entero(p, "mesa_letra", 1, 3);
 			mesaDiseno = entero(p, "mesa_diseno", 0, 5);
-			volumenRuleta = entero(p, "volumen_ruleta", 100, 100);
+			volumenRuleta = Math.max(VOLUMEN_MIN, entero(p, "volumen_ruleta", 100, 100));
 		} catch (IOException ignorado) {
 		}
 	}
