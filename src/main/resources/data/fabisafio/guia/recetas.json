@@ -252,6 +252,15 @@
     "punta_jabalina",
     "jabalina"
    ]
+  },
+  {
+   "id": "aldeano_fabisafio",
+   "nombre": "Aldeano Fabisafío",
+   "grupo": "Aldeano",
+   "recetas": [
+    "aldeano_fabisafio",
+    "llave_cobre"
+   ]
   }
  ],
  "recetas": {
@@ -1501,6 +1510,34 @@
     "I": "minecraft:iron_ingot",
     "P": "fabisafio:punta_jabalina",
     "B": "minecraft:blaze_rod"
+   }
+  },
+  "aldeano_fabisafio": {
+   "res": "fabisafio:aldeano_fabisafio",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "DHD",
+    "HCH",
+    "DHD"
+   ],
+   "clave": {
+    "D": "minecraft:diamond",
+    "H": "minecraft:iron_block",
+    "C": "minecraft:copper_block"
+   }
+  },
+  "llave_cobre": {
+   "res": "fabisafio:llave_cobre",
+   "n": 1,
+   "tipo": "forma",
+   "filas": [
+    "C C",
+    " C ",
+    " C "
+   ],
+   "clave": {
+    "C": "minecraft:copper_ingot"
    }
   }
  }
