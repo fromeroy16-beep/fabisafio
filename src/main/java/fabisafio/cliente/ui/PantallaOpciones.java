@@ -8,9 +8,10 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** Opciones de cada jugador (ruleta, saldo, calidad de efectos y cielo). Tecla R, o el botón Opciones del panel de operador. */
+/** Opciones de cada jugador (ruleta, saldo, calidad de efectos, cielo y volumen de la ruleta). Tecla R, o el botón Opciones del panel de operador. */
 public class PantallaOpciones extends Screen {
-	private static final int W = 240, H = 228;
+	private static final int W = 240, H = 272;
+	private boolean arrastrando;
 	/** Orden de los botones de EFECTOS (de menos a más): mínima, baja, media, alta. */
 	private static final int[] NIVELES = {Opciones.MINIMA, 0, 1, 2};
 	private final Screen padre;
@@ -71,12 +72,63 @@ public class PantallaOpciones extends Screen {
 		Ui.etiqueta(c, "CIELO", ox + 14, oy + 180);
 		Ui.chip(c, mx, my, ox + 14, oy + 190, bw, 22, "Normal", !Opciones.cieloMorado, 0xB55AE0);
 		Ui.chip(c, mx, my, ox + 20 + bw, oy + 190, bw, 22, "Morado", Opciones.cieloMorado, 0xB55AE0);
+		Ui.etiqueta(c, "SONIDO DE LA RULETA", ox + 14, oy + 224);
+		int bx = barraX(), by = oy + 240, bl = barraW();
+		int lleno = bl * Opciones.volumenRuleta / 100;
+		Ui.rr(c, bx, by - 2, bl, 5, 2, 0xFF2A272C);
+		if (lleno > 0) {
+			Ui.rr(c, bx, by - 2, Math.max(4, lleno), 5, 2, 0xFFF2B83A);
+		}
+		boolean hov = arrastrando || Ui.sobre(mx, my, bx - 6, by - 9, bl + 12, 18);
+		Ui.rr(c, bx + lleno - 5, by - 6, 10, 13, 4, hov ? 0xFFFFE08A : 0xFFF2B83A);
+		Ui.tx(c, Opciones.volumenRuleta == 0 ? "Silencio" : Opciones.volumenRuleta + "%", bx + bl + 12, by + 1, Ui.TXT, Ui.SEMI);
 		super.render(c, mx, my, d);
+	}
+
+	private int barraX() {
+		return ox + 20;
+	}
+
+	private int barraW() {
+		return W - 96;
+	}
+
+	private void volumenEn(double mx) {
+		int v = (int) Math.round((mx - barraX()) * 100.0 / barraW() / 5.0) * 5;
+		Opciones.volumenRuleta = Math.max(0, Math.min(100, v));
+	}
+
+	@Override
+	public boolean mouseDragged(double mx, double my, int b, double dx, double dy) {
+		if (arrastrando) {
+			volumenEn(mx);
+			return true;
+		}
+		return super.mouseDragged(mx, my, b, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(double mx, double my, int b) {
+		if (arrastrando) {
+			arrastrando = false;
+			Opciones.guardar();
+			if (client != null) {
+				client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(
+					net.minecraft.sound.SoundEvent.of(net.minecraft.util.Identifier.of("fabisafio", "notificacion_mensaje")), 1.0F));
+			}
+			return true;
+		}
+		return super.mouseReleased(mx, my, b);
 	}
 
 	@Override
 	public boolean mouseClicked(double mx, double my, int b) {
 		int bw = (W - 34) / 2;
+		if (b == 0 && Ui.sobre(mx, my, barraX() - 6, oy + 231, barraW() + 12, 18)) {
+			arrastrando = true;
+			volumenEn(mx);
+			return true;
+		}
 		if (b == 0 && Ui.sobre(mx, my, ox + 14, oy + 58, bw, 22)) {
 			Opciones.ruletaHd = true;
 			Opciones.guardar();

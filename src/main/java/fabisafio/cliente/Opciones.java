@@ -24,8 +24,19 @@ public final class Opciones {
 	public static int mesaTextura = 5;
 	public static int mesaLetra = 1;
 	public static int mesaDiseno = 0;
+	/** Volumen (0 a 100 %) de la ruleta, la campana de los anuncios y los sonidos de los Momentos Peñis. */
+	public static int volumenRuleta = 100;
 
 	private Opciones() {
+	}
+
+	/** Los sonidos que baja el volumen de la ruleta. */
+	public static boolean deRuleta(net.minecraft.util.Identifier id) {
+		if (id == null || !id.getNamespace().equals("fabisafio")) {
+			return false;
+		}
+		String p = id.getPath();
+		return p.equals("ruleta") || p.equals("notificacion_mensaje") || p.startsWith("momento_penis.");
 	}
 
 	public static boolean minima() {
@@ -60,6 +71,7 @@ public final class Opciones {
 			mesaTextura = entero(p, "mesa_textura", 5, 6);
 			mesaLetra = entero(p, "mesa_letra", 1, 3);
 			mesaDiseno = entero(p, "mesa_diseno", 0, 5);
+			volumenRuleta = entero(p, "volumen_ruleta", 100, 100);
 		} catch (IOException ignorado) {
 		}
 	}
@@ -73,6 +85,7 @@ public final class Opciones {
 		p.setProperty("mesa_textura", String.valueOf(mesaTextura));
 		p.setProperty("mesa_letra", String.valueOf(mesaLetra));
 		p.setProperty("mesa_diseno", String.valueOf(mesaDiseno));
+		p.setProperty("volumen_ruleta", String.valueOf(volumenRuleta));
 		try (Writer w = Files.newBufferedWriter(archivo())) {
 			p.store(w, "Fabisafio");
 		} catch (IOException ignorado) {

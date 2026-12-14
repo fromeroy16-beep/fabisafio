@@ -15,7 +15,8 @@
     "PoolMouseMixin",
     "PoolClientMixin",
     "PoolGameRendererMixin",
-    "TridentEntityRendererMixin"
+    "TridentEntityRendererMixin",
+    "SonidoVolumenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
