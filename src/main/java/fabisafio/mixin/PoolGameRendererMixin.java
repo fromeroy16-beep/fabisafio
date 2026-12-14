@@ -8,6 +8,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,6 +35,21 @@ public abstract class PoolGameRendererMixin {
 	private void fabisafio$poolMira(float delta, CallbackInfo ci) {
 		if (PoolCamara.activo() || fabisafio.cliente.cine.CineExterior.activa()) {
 			this.client.crosshairTarget = BlockHitResult.createMissed(Vec3d.ZERO, Direction.UP, BlockPos.ORIGIN);
+			ci.cancel();
+		}
+	}
+
+	/** En la cinemática la cámara no se mece al caminar ni se ladea al recibir daño. */
+	@Inject(method = "bobView", at = @At("HEAD"), cancellable = true, require = 0)
+	private void fabisafio$cineSinMecer(MatrixStack m, float delta, CallbackInfo ci) {
+		if (fabisafio.cliente.cine.CineExterior.activa()) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true, require = 0)
+	private void fabisafio$cineSinLadear(MatrixStack m, float delta, CallbackInfo ci) {
+		if (fabisafio.cliente.cine.CineExterior.activa()) {
 			ci.cancel();
 		}
 	}
