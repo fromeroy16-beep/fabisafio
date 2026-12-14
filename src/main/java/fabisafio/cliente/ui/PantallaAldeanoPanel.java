@@ -78,15 +78,19 @@ public class PantallaAldeanoPanel extends PantallaEditor {
 		boolean cambios = modificado();
 		principal(c, mx, my, ox + ancho - 192, oy + 8, 92, 19, cambios ? "Guardar" : "Guardado", 0xF2B83A, cambios, this::guardar);
 		boton(c, mx, my, ox + ancho - 92, oy + 8, 76, 19, "Cerrar", false, this::close);
+		// con más de 8 listas las pestañas se achican y solo llevan el número
+		boolean chicas = cfg.listas.size() > 8;
+		int paso = chicas ? 38 : 64, cw = chicas ? 34 : 60;
 		for (int i = 0; i < cfg.listas.size(); i++) {
 			int idx = i;
-			chip(c, mx, my, ox + 16 + i * 64, oy + 44, 60, 24, "Lista " + cfg.listas.get(i).id, lista == i, Ui.ORO, false, () -> {
+			String n = (chicas ? "" : "Lista ") + cfg.listas.get(i).id;
+			chip(c, mx, my, ox + 16 + i * paso, oy + 44, cw, 24, n, lista == i, Ui.ORO, false, () -> {
 				lista = idx;
 				scroll = 0;
 			});
 		}
 		if (cfg.listas.size() < ConfigAldeano.MAX_LISTAS) {
-			chip(c, mx, my, ox + 16 + cfg.listas.size() * 64, oy + 44, 80, 24, "+ Lista", false, Ui.ORO, false, () -> {
+			chip(c, mx, my, ox + 16 + cfg.listas.size() * paso, oy + 44, chicas ? 34 : 80, 24, chicas ? "+" : "+ Lista", false, Ui.ORO, false, () -> {
 				ConfigAldeano.Lista nueva = cfg.nuevaLista();
 				if (nueva != null) {
 					lista = cfg.listas.size() - 1;
@@ -95,7 +99,7 @@ public class PantallaAldeanoPanel extends PantallaEditor {
 			});
 		}
 		tratos(c, mx, my);
-		pieAviso(c, ox + ancho - 300, oy + 57);
+		pieAviso(c, cfg.listas.size() > 6 ? ox + ancho - 360 : ox + ancho - 300, cfg.listas.size() > 6 ? oy + 20 : oy + 57);
 	}
 
 	private void tratos(DrawContext c, int mx, int my) {

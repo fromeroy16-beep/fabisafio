@@ -15,7 +15,7 @@ import net.minecraft.util.Identifier;
  */
 public final class ConfigAldeano {
 	public static final int VERSION = 1;
-	public static final int MAX_LISTAS = 8;
+	public static final int MAX_LISTAS = 16;
 	public static final int MAX_TRATOS = 16;
 	public static final int NIVEL_MAX = 7;
 	/** Experiencia que hace falta para cada nivel (el aldeano sube comerciando; con el nivel se abren tratos). */
