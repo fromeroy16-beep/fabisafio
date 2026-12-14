@@ -554,7 +554,7 @@ public class Formulario extends Screen {
 			if (cam.pestana() != e.pestana) {
 				continue;
 			}
-			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + (i / 2) * 21;
+			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + baja + (i / 2) * 21;
 			i++;
 			boolean activo = ClienteDatos.activos.contains(cam.id());
 			boolean elegido = e.elegidos.contains(cam.id());
@@ -605,26 +605,41 @@ public class Formulario extends Screen {
 		if (e.pestana >= grupos.size()) {
 			e.pestana = 0;
 		}
-		Ui.rrb(c, x2 + 12, y + 20, w2 - 24, 20, 7, Ui.CARTA2, Ui.LINEA);
-		int tw = (w2 - 28) / grupos.size();
+		// con muchas pestañas van en dos filas, para que se lean todas (mobs y crafteos)
+		int filas = grupos.size() > 5 ? 2 : 1;
+		int porFila = (grupos.size() + filas - 1) / filas;
+		int baja = (filas - 1) * 18;
+		Ui.rrb(c, x2 + 12, y + 20, w2 - 24, 20 + baja, 7, Ui.CARTA2, Ui.LINEA);
+		int tw = (w2 - 28) / porFila;
 		for (int i = 0; i < grupos.size(); i++) {
-			int tx = x2 + 14 + i * tw;
+			int tx = x2 + 14 + (i % porFila) * tw, ty = y + 22 + (i / porFila) * 18;
 			boolean on = e.pestana == i;
 			if (on) {
-				Ui.rr(c, tx, y + 22, tw, 16, 5, col);
-			} else if (Ui.sobre(mx, my, tx, y + 22, tw, 16)) {
-				Ui.rr(c, tx, y + 22, tw, 16, 5, 0xFF2A272C);
+				Ui.rr(c, tx, ty, tw, 16, 5, col);
+			} else if (Ui.sobre(mx, my, tx, ty, tw, 16)) {
+				Ui.rr(c, tx, ty, tw, 16, 5, 0xFF2A272C);
 			}
+			String n = String.valueOf(grupos.get(i).ids().size());
+			java.util.function.Function<String, Integer> an = x -> Ui.ancho(x, on ? Ui.SEMI : Ui.MEDIO);
+			int libre = tw - 10 - Ui.ancho(n, Ui.CHICA) - 3;
 			String t = grupos.get(i).nombre();
-			Ui.txc(c, t, tx + tw / 2 - 6, y + 30, on ? AMARILLO_OSC : Ui.GRIS, on ? Ui.SEMI : Ui.MEDIO);
-			Ui.tx(c, String.valueOf(grupos.get(i).ids().size()), tx + tw / 2 + 4 + Math.round(t.length() * 2.6F), y + 30, on ? AMARILLO_OSC : Ui.TENUE, Ui.CHICA);
+			if (an.apply(t) > libre) {
+				while (t.length() > 1 && an.apply(t + "…") > libre) {
+					t = t.substring(0, t.length() - 1).stripTrailing();
+				}
+				t = t + "…";
+			}
+			int total = an.apply(t) + 3 + Ui.ancho(n, Ui.CHICA);
+			int x0 = tx + (tw - total) / 2;
+			Ui.tx(c, t, x0, ty + 8, on ? AMARILLO_OSC : Ui.GRIS, on ? Ui.SEMI : Ui.MEDIO);
+			Ui.tx(c, n, x0 + an.apply(t) + 3, ty + 8, on ? AMARILLO_OSC : Ui.TENUE, Ui.CHICA);
 			int k = i;
-			zona(tx, y + 22, tw, 16, () -> e.pestana = k);
+			zona(tx, ty, tw, 16, () -> e.pestana = k);
 		}
 		int cw = (w2 - 24 - 6) / 2;
 		int i = 0;
 		for (String id : grupos.get(e.pestana).ids()) {
-			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + (i / 2) * 21;
+			int cx = x2 + 12 + (i % 2) * (cw + 6), cy = y + 48 + baja + (i / 2) * 21;
 			i++;
 			boolean activo = ClienteDatos.mobs.contains(id);
 			boolean elegido = e.elegidos.contains(id);
