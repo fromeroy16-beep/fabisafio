@@ -333,24 +333,16 @@ public class AldeanoEntity extends PathAwareEntity {
 		}
 	}
 
-	/** Cobra al jugador con monedas en la mano o con su cuenta, igual que un trato. Falso (y avisa) si no le alcanza. */
+	/** Cobra al jugador con las monedas de su inventario, igual que un trato. Falso (y avisa) si no le alcanza. */
 	private boolean cobrar(ServerPlayerEntity p, long precio) {
 		if (precio <= 0L) {
 			return true;
 		}
-		if (Pago.monedaEnMano(p)) {
-			if (Pago.enInventario(p) < precio) {
-				aviso(p, "No te alcanzan las fabitas");
-				return false;
-			}
-			Pago.cobrar(p, precio);
-		} else {
-			if (Cuenta.saldo(p) < precio) {
-				aviso(p, "No te alcanzan las fabitas");
-				return false;
-			}
-			Cuenta.restar(p, precio);
+		if (Pago.enInventario(p) < precio) {
+			aviso(p, "No te alcanzan las fabitas");
+			return false;
 		}
+		Pago.cobrar(p, precio);
 		p.playerScreenHandler.sendContentUpdates();
 		return true;
 	}
@@ -365,7 +357,6 @@ public class AldeanoEntity extends PathAwareEntity {
 			return;
 		}
 		gastados.clear();
-		playSound(Aldeano.SONIDO_VOZ, 1.0F, 1.0F);
 		refrescar();
 	}
 
@@ -375,7 +366,7 @@ public class AldeanoEntity extends PathAwareEntity {
 			return;
 		}
 		long precio = ArchivoAldeano.get().precioBloque;
-		long tengo = Pago.monedaEnMano(p) ? Pago.enInventario(p) : Cuenta.saldo(p);
+		long tengo = Pago.enInventario(p);
 		if (precio > 0L && tengo < precio) {
 			aviso(p, "No te alcanzan las fabitas");
 			return;
@@ -412,37 +403,27 @@ public class AldeanoEntity extends PathAwareEntity {
 			aviso(p, "Ese trato está agotado por ahora");
 			return;
 		}
-		boolean monedas = Pago.monedaEnMano(p);
 		long precio = t.precio;
 		if (t.esCompra()) {
-			long tengo = monedas ? Pago.enInventario(p) : Cuenta.saldo(p);
-			if (tengo < precio) {
+			if (Pago.enInventario(p) < precio) {
 				aviso(p, "No te alcanzan las fabitas");
 				return;
 			}
-			if (monedas) {
-				Pago.cobrar(p, precio);
-			} else {
-				Cuenta.restar(p, precio);
-			}
+			Pago.cobrar(p, precio);
 			entregar(p, item, t.cantidad);
 		} else {
 			if (CajeroServidor.contar(p, item) < t.cantidad) {
 				aviso(p, "Te faltan objetos para ese trato");
 				return;
 			}
-			if (!monedas && Cuenta.saldo(p) + precio > Fabitas.MAXIMO) {
-				aviso(p, "Tu saldo llegaría al tope");
-				return;
-			}
 			CajeroServidor.quitar(p, item, t.cantidad);
-			if (monedas) {
-				Pago.dar(p, precio);
-			} else {
-				Cuenta.sumar(p, precio);
-			}
+			Pago.dar(p, precio);
 		}
 		comerciado(t);
+		// algo de experiencia por comerciar, menos que un aldeano normal
+		if (getWorld() instanceof net.minecraft.server.world.ServerWorld sw) {
+			net.minecraft.entity.ExperienceOrbEntity.spawn(sw, getPos().add(0.0, 0.5, 0.0), 1 + getRandom().nextInt(3));
+		}
 		p.playerScreenHandler.sendContentUpdates();
 		refrescar();
 	}
@@ -468,7 +449,6 @@ public class AldeanoEntity extends PathAwareEntity {
 		}
 		gastados.merge(t.clave(), 1, Integer::sum);
 		xp = Math.min(ConfigAldeano.UMBRAL[ConfigAldeano.UMBRAL.length - 1], xp + t.xp());
-		playSound(Aldeano.SONIDO_VOZ, 1.0F, 1.0F);
 	}
 
 	@Override
@@ -501,7 +481,7 @@ public class AldeanoEntity extends PathAwareEntity {
 	@Nullable
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return estaApagando() ? null : Aldeano.SONIDO_VOZ;
+		return null;
 	}
 
 	@Override

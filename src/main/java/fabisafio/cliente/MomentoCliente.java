@@ -129,6 +129,7 @@ public final class MomentoCliente {
 				}
 			}
 			case "activos" -> fabisafio.cliente.guia.ActivosCliente.recibir(p.texto());
+			case "fabitas" -> fabisafio.cliente.economia.CajeroCliente.bloqueadas = p.valor();
 			case "cine_exterior" -> fabisafio.cliente.cine.CineExterior.empezar(p.valor(), p.texto());
 			case "geiger" -> fabisafio.cliente.bomba.NukeCliente.geiger(p.valor());
 			case "parar" -> parar();

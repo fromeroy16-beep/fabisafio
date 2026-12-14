@@ -115,7 +115,6 @@ public class PantallaPool extends Screen {
 			long v = valorCampo();
 			boolean valida = v >= min && v <= max;
 			boton(x0 + 18, y0 + 104, 216, 22, "RETAR  ·  apostar " + fmt(v), valida ? VERDE : GRIS, valida, () -> PoolCliente.accion("retar:" + v));
-			boton(x0 + 18, y0 + 130, 216, 16, fisico ? "Pagar con: monedas (tocar para cambiar)" : "Pagar con: saldo (tocar para cambiar)", BARRA, true, () -> PoolCliente.accion("modo"));
 		} else if (fase == 1) {
 			long ap = PoolCliente.apuesta;
 			if (yo == 0) {
@@ -130,7 +129,6 @@ public class PantallaPool extends Screen {
 				g.drawText(this.textRenderer, "Pozo: " + fmt(PoolCliente.pozo) + "  ·  Premio: " + fmt(PoolCliente.premio), x0 + 10, y0 + 62, VERDE, false);
 				g.drawText(this.textRenderer, "Quedan " + PoolCliente.restanAhora() + " s para aceptar", x0 + 10, y0 + 76, GRIS, false);
 				boton(x0 + 18, y0 + 104, 216, 22, "ACEPTAR  ·  apostar " + fmt(ap), VERDE, true, () -> PoolCliente.accion("aceptar"));
-				boton(x0 + 18, y0 + 130, 216, 16, fisico ? "Pagar con: monedas (tocar para cambiar)" : "Pagar con: saldo (tocar para cambiar)", BARRA, true, () -> PoolCliente.accion("modo"));
 			}
 		} else if (fase == 2) {
 			g.drawText(this.textRenderer, PoolCliente.n0 + " (lisas)  contra  " + PoolCliente.n1 + " (rayadas)", x0 + 10, y0 + 34, ORO_CLARO, false);

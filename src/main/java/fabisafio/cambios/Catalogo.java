@@ -64,7 +64,9 @@ public final class Catalogo {
 		new Cambio("sin-botin-spawners", 3, "Spawners sin botín"),
 		new Cambio("granjas-saturadas", 3, "Las granjas se agotan"),
 		new Cambio("sin-comercio", 3, "Aldeanos sin comercio"),
-		new Cambio("sin-encantamientos", 3, "Sin encantamientos")
+		new Cambio("sin-encantamientos", 3, "Sin encantamientos"),
+		new Cambio("fabitas-verdes", 3, "Circulan fabitas verdes (10)"),
+		new Cambio("fabitas-rojas", 3, "Circulan fabitas rojas (100)")
 	);
 
 	private Catalogo() {

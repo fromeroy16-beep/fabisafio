@@ -150,8 +150,8 @@ public final class Epica extends PersistentState {
 	public static void comprar(ServerPlayerEntity p) {
 		Epica e = get(p.getServer());
 		// con una moneda en la mano se paga con monedas; si no, con el saldo
-		boolean fisico = Pago.monedaEnMano(p);
-		long tiene = fisico ? Pago.enInventario(p) : Cuenta.saldo(p);
+		boolean fisico = true;
+		long tiene = Pago.enInventario(p);
 		if (tiene < e.precio) {
 			p.sendMessage(Text.literal(fisico ? "No te alcanzan las fabitas" : "Saldo insuficiente").formatted(Formatting.RED), true);
 			return;

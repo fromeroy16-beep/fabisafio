@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fabisafio.Color;
 import fabisafio.economia.Cuenta;
+import fabisafio.economia.Pago;
 import fabisafio.economia.Economia;
 import fabisafio.economia.Saldos;
 import java.util.ArrayList;
@@ -79,8 +80,13 @@ final class JuegoColor extends Partida {
 			}
 			Saldos.ApuestaColor a = mias.get((int) n);
 			if (saldos.quitarColor(a)) {
-				// el dinero vuelve al saldo (también si se había apostado con monedas)
-				Cuenta.sumar(ses.server, ses.jugador, a.monto());
+				// el dinero vuelve en monedas
+				ServerPlayerEntity yo = ses.server.getPlayerManager().getPlayer(ses.jugador);
+				if (yo != null) {
+					Pago.dar(yo, a.monto());
+				} else {
+					Cuenta.sumar(ses.server, ses.jugador, a.monto());
+				}
 			}
 		}
 	}
@@ -114,10 +120,13 @@ final class JuegoColor extends Partida {
 		for (Saldos.ApuestaColor a : todas) {
 			boolean gana = a.color() == color.ordinal();
 			long recibido = gana ? ConfigApuestas.pago(a.monto(), cfg.color[a.color()]) : 0L;
-			if (recibido > 0L) {
-				Cuenta.sumar(server, a.jugador(), recibido);
-			}
 			ServerPlayerEntity p = server.getPlayerManager().getPlayer(a.jugador());
+			// el premio llega en monedas; si no está conectado, queda guardado en su banco
+			if (recibido > 0L && (p == null || p.isDisconnected())) {
+				Cuenta.sumar(server, a.jugador(), recibido);
+			} else if (recibido > 0L) {
+				Pago.dar(p, recibido);
+			}
 			Registro.anotar(p != null ? p.getName().getString() : a.jugador().toString(), JuegoMesa.COLOR, a.monto(), recibido);
 			if (p != null) {
 				Text t = gana

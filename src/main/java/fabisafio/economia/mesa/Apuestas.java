@@ -82,12 +82,12 @@ public final class Apuestas {
 		if (s == null) {
 			s = new Sesion(p.getServer(), p.getUuid(), juego, pos);
 			s.partida = nueva(s);
-			s.fisico = Pago.monedaEnMano(p);
+			s.fisico = true;
 			SESIONES.put(p.getUuid(), s);
 		} else {
 			s.pos = pos;
 			if (!s.partida.enCurso()) {
-				s.fisico = Pago.monedaEnMano(p);
+				s.fisico = true;
 			}
 		}
 		s.ultimo = reloj;
@@ -116,7 +116,7 @@ public final class Apuestas {
 			}
 			s = new Sesion(p.getServer(), p.getUuid(), b.juego, m.pos());
 			s.partida = nueva(s);
-			s.fisico = Pago.monedaEnMano(p);
+			s.fisico = true;
 			SESIONES.put(p.getUuid(), s);
 		} else if (!s.pos.equals(m.pos())) {
 			return;
@@ -129,12 +129,8 @@ public final class Apuestas {
 		s.aviso = "";
 		String a = m.accion() == null ? "" : m.accion().trim();
 		if (a.equals("modo")) {
-			// cambia entre pagar con saldo o con monedas (no se puede con una jugada a medias)
-			if (s.partida.enCurso()) {
-				s.aviso = "Termina la jugada primero";
-			} else {
-				s.fisico = !s.fisico;
-			}
+			// solo se paga con monedas
+			s.fisico = true;
 		} else {
 			s.partida.accion(p, a);
 		}

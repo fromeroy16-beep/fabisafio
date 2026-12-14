@@ -316,7 +316,12 @@ public final class ColiseoObra {
 			if (cuantas <= 0) {
 				return null;
 			}
-			return new ItemStack(r.nextInt(10) < 3 ? fabisafio.economia.Fabitas.DE_10 : fabisafio.economia.Fabitas.DE_1, cuantas);
+			if (r.nextInt(10) < 3) {
+				// fabitas verdes solo si ya circulan; si no, lo mismo en fabitas azules
+				return fabisafio.economia.Pago.circula(1) ? new ItemStack(fabisafio.economia.Fabitas.DE_10, cuantas)
+					: new ItemStack(fabisafio.economia.Fabitas.DE_1, Math.min(64, cuantas * 10));
+			}
+			return new ItemStack(fabisafio.economia.Fabitas.DE_1, cuantas);
 		}
 		if (t < 56) {
 			return new ItemStack(Items.GOLDEN_APPLE, 1 + r.nextInt(3));

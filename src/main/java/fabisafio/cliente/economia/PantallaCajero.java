@@ -125,6 +125,9 @@ public class PantallaCajero extends Screen {
 
 	private int max(int i) {
 		if (modo == Modo.SACAR) {
+			if (!CajeroCliente.circula(i)) {
+				return 0;
+			}
 			long usado = 0L;
 			for (int j = 0; j < 3; j++) {
 				if (j != i) {
@@ -262,7 +265,7 @@ public class PantallaCajero extends Screen {
 	}
 
 	private void dibujarSaldo(DrawContext g) {
-		long[] p = Fabitas.partes(CajeroCliente.saldo);
+		long[] p = CajeroCliente.partes(CajeroCliente.saldo);
 		boolean[] ver = {p[0] > 0L, p[1] > 0L, p[2] > 0L};
 		if (!ver[0] && !ver[1] && !ver[2]) {
 			ver[2] = true;

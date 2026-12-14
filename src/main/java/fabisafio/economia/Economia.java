@@ -104,9 +104,6 @@ public final class Economia {
 			.then(CommandManager.literal("quitar").requires(s -> s.hasPermissionLevel(2))
 				.then(CommandManager.argument("jugador", EntityArgumentType.player())
 					.then(CommandManager.argument("cantidad", LongArgumentType.longArg(1L, Fabitas.MAXIMO)).executes(Economia::quitar)))));
-		d.register(CommandManager.literal("pagar")
-			.then(CommandManager.argument("jugador", EntityArgumentType.player())
-				.then(CommandManager.argument("cantidad", LongArgumentType.longArg(1L, Fabitas.MAXIMO)).executes(Economia::pagar))));
 	}
 
 	private static int dar(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
@@ -126,30 +123,6 @@ public final class Economia {
 		long n = Math.min(LongArgumentType.getLong(c, "cantidad"), Cuenta.saldo(j));
 		Cuenta.restar(j, n);
 		c.getSource().sendFeedback(() -> Text.literal("Quitaste ").append(fabitas(n)).append(" a " + j.getName().getString()), true);
-		return 1;
-	}
-
-	private static int pagar(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
-		ServerPlayerEntity yo = c.getSource().getPlayerOrThrow();
-		ServerPlayerEntity otro = EntityArgumentType.getPlayer(c, "jugador");
-		long n = LongArgumentType.getLong(c, "cantidad");
-		if (otro.getUuid().equals(yo.getUuid())) {
-			c.getSource().sendError(Text.literal("No puedes pagarte a ti"));
-			return 0;
-		}
-		if (Cuenta.saldo(yo) < n) {
-			c.getSource().sendError(Text.literal("Saldo insuficiente"));
-			return 0;
-		}
-		// primero se comprueba que el otro puede recibir; recién ahí se cobra
-		if (Cuenta.saldo(otro) + n > Fabitas.MAXIMO) {
-			c.getSource().sendError(Text.literal("El saldo de " + otro.getName().getString() + " llegaría al tope"));
-			return 0;
-		}
-		Cuenta.restar(yo, n);
-		Cuenta.sumar(otro, n);
-		c.getSource().sendFeedback(() -> Text.literal("Pagaste ").append(fabitas(n)).append(" a " + otro.getName().getString()), false);
-		otro.sendMessage(Text.literal(yo.getName().getString() + " te pagó ").append(fabitas(n)), false);
 		return 1;
 	}
 }

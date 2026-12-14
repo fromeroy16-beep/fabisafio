@@ -193,9 +193,24 @@ public class PantallaAldeano extends Screen {
 		return total;
 	}
 
-	private boolean monedaEnMano() {
+	/** Lo que valen las monedas que lleva en el inventario (con eso se paga). */
+	private long monedas() {
 		ClientPlayerEntity p = MinecraftClient.getInstance().player;
-		return p != null && (p.getMainHandStack().getItem() instanceof FabitaItem || p.getOffHandStack().getItem() instanceof FabitaItem);
+		if (p == null) {
+			return 0L;
+		}
+		long t = 0L;
+		for (ItemStack s : p.getInventory().main) {
+			if (s.getItem() instanceof FabitaItem f) {
+				t += f.valor() * s.getCount();
+			}
+		}
+		for (ItemStack s : p.getInventory().offHand) {
+			if (s.getItem() instanceof FabitaItem f) {
+				t += f.valor() * s.getCount();
+			}
+		}
+		return t;
 	}
 
 	private void sonar(SoundEvent ev, float tono) {
@@ -276,7 +291,7 @@ public class PantallaAldeano extends Screen {
 		c.drawText(textRenderer, pct, -textRenderer.getWidth(pct) / 2, -4, TINTA, false);
 		c.getMatrices().pop();
 		// saldo
-		String saldo = fmt(CajeroCliente.saldo);
+		String saldo = fmt(monedas());
 		int sx = gx + 262 - textRenderer.getWidth(saldo);
 		c.drawText(textRenderer, saldo, sx, gy + 8, 0xFFA8761A, false);
 		c.drawTexture(CajeroCliente.icono(2), sx - 14, gy + 6, 0.0F, 0.0F, CajeroCliente.FICHA, CajeroCliente.FICHA, CajeroCliente.FICHA, CajeroCliente.FICHA);
@@ -298,7 +313,7 @@ public class PantallaAldeano extends Screen {
 
 		// lista de tratos
 		JsonArray ts = tratos();
-		boolean monedas = monedaEnMano();
+		long monedas = monedas();
 		for (int fl = 0; fl < FILAS && fl + desde < ts.size(); fl++) {
 			int i = fl + desde;
 			JsonObject t = ts.get(i).getAsJsonObject();
@@ -366,7 +381,7 @@ public class PantallaAldeano extends Screen {
 			ItemStack st = pila(s(t, "item"), n(t, "n"));
 			int precio = n(t, "precio");
 			ItemStack mon = pilaFabitas(precio);
-			falta = compra ? !monedas && CajeroCliente.saldo < precio : cuantos(st.getItem()) < st.getCount();
+			falta = compra ? monedas < precio : cuantos(st.getItem()) < st.getCount();
 			puede = !bloqueado && !agotado && !falta;
 			if (compra) {
 				objeto(c, mon, compacto(precio), gx + 135, gy + 37, true);

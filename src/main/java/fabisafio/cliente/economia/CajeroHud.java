@@ -45,7 +45,7 @@ public final class CajeroHud {
 			return;
 		}
 		TextRenderer f = mc.textRenderer;
-		long[] p = Fabitas.partes(saldo);
+		long[] p = CajeroCliente.partes(saldo);
 		boolean[] ver = {p[0] > 0L, p[1] > 0L, p[2] > 0L};
 		String total = FORMATO.format(saldo);
 		int contenido = f.getWidth(total);

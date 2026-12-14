@@ -205,7 +205,7 @@ public class PoolBE extends BlockEntity {
 		if (i >= 0 && fase != LIBRE) {
 			return fisico[i];
 		}
-		return modo.computeIfAbsent(p.getUuid(), k -> Pago.monedaEnMano(p));
+		return true;
 	}
 
 	private void aviso(ServerPlayerEntity p, String texto) {
@@ -304,11 +304,7 @@ public class PoolBE extends BlockEntity {
 		}
 		int yo = indice(p.getUuid());
 		if (a.equals("modo")) {
-			if (fase == LIBRE || (fase == RETO && yo < 0)) {
-				modo.put(p.getUuid(), !modoDe(p));
-			} else {
-				aviso(p, "No se puede cambiar ahora");
-			}
+			// solo se paga con monedas
 		} else if (a.startsWith("retar:")) {
 			long monto = monto(a.substring(6));
 			if (monto > 0L) {

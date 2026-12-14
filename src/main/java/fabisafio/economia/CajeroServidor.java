@@ -57,6 +57,12 @@ public final class CajeroServidor {
 			jugador.currentScreenHandler.sendContentUpdates();
 			responder(jugador, true, "ingresado");
 		} else {
+			for (int i = 0; i < 3; i++) {
+				if (cant[i] > 0 && !Pago.circula(i)) {
+					responder(jugador, false, "Esas fabitas aún no circulan");
+					return;
+				}
+			}
 			if (!Cuenta.restar(jugador, valor)) {
 				responder(jugador, false, "saldo");
 				return;

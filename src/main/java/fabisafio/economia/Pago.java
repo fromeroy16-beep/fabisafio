@@ -5,14 +5,35 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-/** Pagar con las monedas físicas (las de la mano y el inventario), con vuelto en monedas. */
+/**
+ * Todo se paga con monedas físicas del inventario (no hace falta tenerlas en la mano), con vuelto en monedas. El saldo del
+ * banco solo guarda fabitas: se ingresan y se sacan en un cajero. Las fabitas verdes (10) y rojas (100) no salen de ningún
+ * lado hasta que se activan sus cambios en el panel.
+ */
 public final class Pago {
 	private Pago() {
 	}
 
-	/** Si lleva una moneda en la mano, quiere pagar con monedas y no con el saldo. */
-	public static boolean monedaEnMano(ServerPlayerEntity jugador) {
-		return jugador.getMainHandStack().getItem() instanceof FabitaItem || jugador.getOffHandStack().getItem() instanceof FabitaItem;
+	public static final String VERDES = "fabitas-verdes";
+	public static final String ROJAS = "fabitas-rojas";
+
+	/** Si ya circula la moneda {@code i} (0 = roja de 100, 1 = verde de 10, 2 = azul de 1). */
+	public static boolean circula(int i) {
+		return i == 2 || fabisafio.cambios.Cambios.activo(i == 0 ? ROJAS : VERDES);
+	}
+
+	/** Cuántas de cada moneda (100, 10, 1) forman esta cantidad, usando solo las que ya circulan. */
+	public static long[] partes(long cantidad) {
+		long r = circula(0) ? cantidad / 100L : 0L;
+		cantidad -= r * 100L;
+		long v = circula(1) ? cantidad / 10L : 0L;
+		cantidad -= v * 10L;
+		return new long[] {r, v, cantidad};
+	}
+
+	/** Bits de las monedas que aún no circulan (1 = roja, 2 = verde), para el cliente. */
+	public static int bloqueadas() {
+		return (circula(0) ? 0 : 1) | (circula(1) ? 0 : 2);
 	}
 
 	/** Lo que valen todas las monedas que lleva. */
@@ -31,7 +52,7 @@ public final class Pago {
 			return;
 		}
 		Item[] fichas = Fabitas.fichas();
-		long[] partes = Fabitas.partes(cantidad);
+		long[] partes = partes(cantidad);
 		for (int i = 0; i < 3; i++) {
 			long n = partes[i];
 			while (n > 0L) {
@@ -63,7 +84,7 @@ public final class Pago {
 			}
 		}
 		if (falta < 0L) {
-			long[] vuelto = Fabitas.partes(-falta);
+			long[] vuelto = partes(-falta);
 			for (int i = 0; i < 3; i++) {
 				if (vuelto[i] > 0L) {
 					CajeroServidor.dar(jugador, fichas[i], (int) vuelto[i]);

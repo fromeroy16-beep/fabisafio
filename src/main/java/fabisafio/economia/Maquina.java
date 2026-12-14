@@ -50,11 +50,11 @@ public final class Maquina {
 			return;
 		}
 		ConfigTragamonedas cfg = ArchivoCasino.get(be.nivel());
-		// con una moneda en la mano se paga con monedas; si no, con el saldo
-		boolean fisico = Pago.monedaEnMano(jugador);
-		long tiene = fisico ? Pago.enInventario(jugador) : Cuenta.saldo(jugador);
+		// se paga con las monedas del inventario
+		boolean fisico = true;
+		long tiene = Pago.enInventario(jugador);
 		if (tiene < cfg.cobro) {
-			jugador.sendMessage(Text.literal(fisico ? "No te alcanzan las fabitas" : "Saldo insuficiente").formatted(Formatting.RED), true);
+			jugador.sendMessage(Text.literal("No te alcanzan las fabitas").formatted(Formatting.RED), true);
 			return;
 		}
 		// primero se sortea y se deja la máquina girando; recién entonces se cobra (así nunca se cobra sin girar)
@@ -221,7 +221,7 @@ public final class Maquina {
 		String nombre = jugador != null ? jugador.getName().getString() : String.valueOf(be.jugador);
 		String cae;
 		if (fabitas > 0L) {
-			long[] m = Fabitas.partes(fabitas);
+			long[] m = Pago.partes(fabitas);
 			cae = fabitas + " fabitas = " + m[0] + "×100 + " + m[1] + "×10 + " + m[2] + "×1";
 		} else {
 			cae = cantidad + " × " + r.simbolo().item;
@@ -240,7 +240,7 @@ public final class Maquina {
 
 	/** Las monedas del premio salen por la bandeja. Lo que pasa del tope (muchas pilas) va al saldo de quien jugó. */
 	private static void soltarMonedas(ServerWorld level, TragamonedasBE be, long fabitas, Vec3d salida, Direction f) {
-		long[] partes = Fabitas.partes(fabitas);
+		long[] partes = Pago.partes(fabitas);
 		Item[] fichas = Fabitas.fichas();
 		long presupuesto = MAX_MONEDAS;
 		long sobrante = 0L;
@@ -256,7 +256,7 @@ public final class Maquina {
 		}
 		if (sobrante > 0L && (be.jugador == null || !Cuenta.sumar(level.getServer(), be.jugador, sobrante))) {
 			// no hay a quién abonarle: sale todo en monedas
-			long[] resto = Fabitas.partes(sobrante);
+			long[] resto = Pago.partes(sobrante);
 			for (int i = 0; i < 3; i++) {
 				long n = resto[i];
 				while (n > 0L) {

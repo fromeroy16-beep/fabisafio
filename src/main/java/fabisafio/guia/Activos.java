@@ -34,12 +34,18 @@ public final class Activos {
 			if (!ahora.equals(ultimo)) {
 				ultimo = ahora;
 				PenisS2C p = new PenisS2C("activos", 0, ahora);
+				// de paso, qué fabitas circulan (el cajero no ofrece las que aún no salen)
+				PenisS2C f = new PenisS2C("fabitas", fabisafio.economia.Pago.bloqueadas(), "");
 				for (ServerPlayerEntity j : s.getPlayerManager().getPlayerList()) {
 					ServerPlayNetworking.send(j, p);
+					ServerPlayNetworking.send(j, f);
 				}
 			}
 		});
-		ServerPlayConnectionEvents.JOIN.register((h, sender, s) -> ServerPlayNetworking.send(h.player, new PenisS2C("activos", 0, armar(s))));
+		ServerPlayConnectionEvents.JOIN.register((h, sender, s) -> {
+			ServerPlayNetworking.send(h.player, new PenisS2C("activos", 0, armar(s)));
+			ServerPlayNetworking.send(h.player, new PenisS2C("fabitas", fabisafio.economia.Pago.bloqueadas(), ""));
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> ultimo = "");
 	}
 

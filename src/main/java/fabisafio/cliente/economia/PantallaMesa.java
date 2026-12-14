@@ -523,7 +523,6 @@ public class PantallaMesa extends Screen {
 		String txt = (fisico() ? "Monedas " : "Saldo ") + fmt(v);
 		MesaDibujo.textoD(g, textRenderer, txt, 172.0F, 12.0F, 0xFFFFFFFF, 0.9F);
 		g.drawTexture(CajeroCliente.icono(2), 175, 6, 11, 11, 0.0F, 0.0F, 12, 12, 12, 12);
-		boton(g, 190, 5, 60, 14, fisico() ? "Con: monedas" : "Con: saldo", !ocupado(), false, () -> enviar("modo"));
 	}
 
 	private void barraInferior(DrawContext g) {
