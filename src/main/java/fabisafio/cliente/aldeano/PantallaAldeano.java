@@ -119,12 +119,9 @@ public class PantallaAldeano extends Screen {
 		String av = s(o, "aviso");
 		if (!av.isEmpty()) {
 			poner(av, false);
-			sonar(SoundEvents.ENTITY_VILLAGER_NO, 1.0F);
 		} else if (!primera && n(o, "nivel") > n(e, "nivel")) {
 			poner("El aldeano subió a nivel " + n(o, "nivel"), true);
 			sonar(SoundEvents.ENTITY_PLAYER_LEVELUP, 0.8F);
-		} else if (!primera) {
-			sonar(SoundEvents.ENTITY_VILLAGER_YES, 1.0F);
 		}
 		e = o;
 		int total = tratos().size();

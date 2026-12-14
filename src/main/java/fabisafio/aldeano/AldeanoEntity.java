@@ -357,6 +357,7 @@ public class AldeanoEntity extends PathAwareEntity {
 			return;
 		}
 		gastados.clear();
+		playSound(Aldeano.SONIDO_VOZ, 1.0F, 1.0F);
 		refrescar();
 	}
 
@@ -449,6 +450,7 @@ public class AldeanoEntity extends PathAwareEntity {
 		}
 		gastados.merge(t.clave(), 1, Integer::sum);
 		xp = Math.min(ConfigAldeano.UMBRAL[ConfigAldeano.UMBRAL.length - 1], xp + t.xp());
+		playSound(Aldeano.SONIDO_VOZ, 1.0F, 1.0F);
 	}
 
 	@Override
@@ -481,7 +483,7 @@ public class AldeanoEntity extends PathAwareEntity {
 	@Nullable
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return null;
+		return estaApagando() ? null : Aldeano.SONIDO_VOZ;
 	}
 
 	@Override
