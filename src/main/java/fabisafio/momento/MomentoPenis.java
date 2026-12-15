@@ -120,10 +120,10 @@ public final class MomentoPenis {
 	}
 
 	/**
-	 * Las cinemáticas de entrada del Momento Peñis (Peña y Peñis) quedan fuera del juego, pero todo su código y sus datos
-	 * siguen aquí: con true vuelven tal cual.
+	 * Los videos de Peña y Peñis de la entrada del Momento Peñis quedan fuera del juego (la música, el temblor y el tinte de la
+	 * entrada siguen). Todo su código y sus datos siguen aquí: con true vuelven tal cual.
 	 */
-	public static final boolean CON_ANIMACION = false;
+	public static final boolean VIDEOS = false;
 
 	public static boolean conCielo() {
 		return cieloDesde >= 0L;

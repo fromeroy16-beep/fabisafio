@@ -528,9 +528,9 @@ public class Fabisafio implements ModInitializer {
 			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
 				texto = null;
 			}
-			boolean animacion = fabisafio.momento.MomentoPenis.CON_ANIMACION && (!datos.has("animacion") || datos.get("animacion").getAsBoolean());
+			boolean animacion = !datos.has("animacion") || datos.get("animacion").getAsBoolean();
 			boolean cielo = !datos.has("cielo") || datos.get("cielo").getAsBoolean();
-			String cine = animacion ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
+			String cine = animacion && fabisafio.momento.MomentoPenis.VIDEOS ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
 			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,
 				destino == null ? momentos : List.of(), contador, cine, extra);
 			// encima de otro también va la pista entera: la canción vuelve a empezar (el cielo sigue)

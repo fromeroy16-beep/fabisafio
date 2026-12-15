@@ -178,7 +178,7 @@ public final class MomentoCliente {
 	private static void soloCinematica(String cinematica) {
 		String c = cinematica == null || cinematica.isEmpty() ? cine : cinematica;
 		pendiente = 0;
-		if (!c.isEmpty() && efectosFuera < 0L) {
+		if (fabisafio.momento.MomentoPenis.VIDEOS && !c.isEmpty() && efectosFuera < 0L) {
 			fabisafio.cliente.cine.Cine.empezar(c, System.nanoTime());
 		}
 	}
@@ -304,7 +304,9 @@ public final class MomentoCliente {
 			empezarPista(pendiente, ahora);
 			pendiente = 0;
 			if (efectosFuera < 0L) {
-				fabisafio.cliente.cine.Cine.empezar(c, ahora);
+				if (fabisafio.momento.MomentoPenis.VIDEOS) {
+					fabisafio.cliente.cine.Cine.empezar(c, ahora);
+				}
 				temblorDesde = ahora;
 				temblorHasta = ahora + (long) ((dura + 1.0F) * 1.0E9F);
 				tinteDesde = -1L;
@@ -316,7 +318,7 @@ public final class MomentoCliente {
 			return;
 		}
 		soltarMusica();
-		if (!c.isEmpty()) {
+		if (fabisafio.momento.MomentoPenis.VIDEOS && !c.isEmpty()) {
 			fabisafio.cliente.cine.Cine.empezar(c, ahora);
 		}
 		entrada = new SonidoMovil(ENTRADA, false, () -> entrada == null ? null : finDesde > ahora ? alFinal(1.0F) : 1.0F);
