@@ -119,6 +119,12 @@ public final class MomentoPenis {
 		return List.copyOf(activos);
 	}
 
+	/**
+	 * Las cinemáticas de entrada del Momento Peñis (Peña y Peñis) quedan fuera del juego, pero todo su código y sus datos
+	 * siguen aquí: con true vuelven tal cual.
+	 */
+	public static final boolean CON_ANIMACION = false;
+
 	public static boolean conCielo() {
 		return cieloDesde >= 0L;
 	}

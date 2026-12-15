@@ -528,7 +528,7 @@ public class Fabisafio implements ModInitializer {
 			if (datos.has("mensaje") && !datos.get("mensaje").getAsBoolean()) {
 				texto = null;
 			}
-			boolean animacion = !datos.has("animacion") || datos.get("animacion").getAsBoolean();
+			boolean animacion = fabisafio.momento.MomentoPenis.CON_ANIMACION && (!datos.has("animacion") || datos.get("animacion").getAsBoolean());
 			boolean cielo = !datos.has("cielo") || datos.get("cielo").getAsBoolean();
 			String cine = animacion ? fabisafio.momento.Cinematicas.elegir(datos.has("cine") ? datos.get("cine").getAsString() : "") : "";
 			accion = fabisafio.momento.MomentoPenis.secuencia(server, titulo, texto, quien, destino, animacion, cielo,

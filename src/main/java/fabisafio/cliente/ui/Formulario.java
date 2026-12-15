@@ -98,7 +98,7 @@ public class Formulario extends Screen {
 		final Set<String> elegidos = new LinkedHashSet<>();
 		final Num corazones = new Num(2, 1, 100);
 		// rojo
-		boolean conAnimacion = true, conCielo = true;
+		boolean conAnimacion = fabisafio.momento.MomentoPenis.CON_ANIMACION, conCielo = true;
 		/** Cinemática elegida (-1 = al azar). */
 		int cine = -1;
 		String contador = "05:00";
@@ -818,7 +818,9 @@ public class Formulario extends Screen {
 		}
 		Ui.etiqueta(c, "QUÉ SALE", ox + 286, y + 13);
 		interruptor(c, mx, my, ox + 286, y + 25, "Mensaje", e.conMensaje, v -> e.conMensaje = v);
-		interruptor(c, mx, my, ox + 398, y + 25, "Animación", e.conAnimacion, v -> e.conAnimacion = v);
+		if (fabisafio.momento.MomentoPenis.CON_ANIMACION) {
+			interruptor(c, mx, my, ox + 398, y + 25, "Animación", e.conAnimacion, v -> e.conAnimacion = v);
+		}
 		if (cieloBloqueado()) {
 			Ui.rr(c, ox + 510, y + 25, 24, 13, 6, 0xFF2A272A);
 			Ui.rr(c, ox + 512, y + 27, 9, 9, 4, 0xFF5E5A55);
