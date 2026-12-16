@@ -23,6 +23,7 @@
   },
   "mixins": [
     "CommandManagerMixin",
+    "PlayerListPacketAccessor",
     "PlayerEntityRegistroMixin",
     "ItemEntityRegistroMixin",
     "EnderPearlEntityMixin",

@@ -106,6 +106,7 @@ public class Fabisafio implements ModInitializer {
 		fabisafio.guia.Activos.registrar();
 		fabisafio.bunker.BombaNuclear.registrar();
 		fabisafio.bunker.CineManual.registrar();
+		fabisafio.reglas.OcultoTab.registrar();
 		fabisafio.mobs.Reemplazos.registrar();
 
 		ServerPlayNetworking.registerGlobalReceiver(LanzarC2S.ID, (m, ctx) -> lanzar(ctx.player(), m));
