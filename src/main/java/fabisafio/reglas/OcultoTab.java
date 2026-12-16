@@ -1,62 +1,51 @@
 package fabisafio.reglas;
 
-import fabisafio.mixin.PlayerListPacketAccessor;
-import java.util.EnumSet;
-import java.util.HashMap;
+import fabisafio.red.PenisS2C;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-/** Mientras el dueño está en espectador, los demás no lo ven en la lista del Tab. Vuelve a salir al dejar el espectador. */
+/**
+ * El dueño en espectador se ve en el Tab como cualquier jugador (en blanco, no en gris cursiva). El servidor le dice a cada
+ * jugador cuál es el nombre del dueño y la vista lo dibuja normal.
+ */
 public final class OcultoTab {
-	/** Por cada jugador que mira: a qué dueño le mandamos "oculto" (true) o "visible" (false) la última vez. */
-	private static final Map<UUID, Map<UUID, Boolean>> enviado = new HashMap<>();
+	private static String ultimo = "";
 
 	private OcultoTab() {
 	}
 
 	public static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(OcultoTab::tick);
-		// al entrar, el servidor le manda a cada uno la lista con todos visibles: hay que volver a ocultar
-		ServerPlayConnectionEvents.JOIN.register((h, s, server) -> enviado.remove(h.player.getUuid()));
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> enviado.remove(h.player.getUuid()));
+		ServerPlayConnectionEvents.JOIN.register((h, s, server) -> ServerPlayNetworking.send(h.player, new PenisS2C("tab_blanco", 0, nombres(server))));
+	}
+
+	private static String nombres(MinecraftServer server) {
+		StringBuilder b = new StringBuilder();
+		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+			if (Reglas.esDuenoJugador(p)) {
+				b.append(b.length() == 0 ? "" : ",").append(p.getGameProfile().getName());
+			}
+		}
+		return b.toString();
 	}
 
 	private static void tick(MinecraftServer server) {
-		if (server.getTicks() % 10 != 0) {
+		if (server.getTicks() % 40 != 0) {
 			return;
 		}
-		List<ServerPlayerEntity> todos = server.getPlayerManager().getPlayerList();
-		for (ServerPlayerEntity dueno : todos) {
-			if (!Reglas.esDuenoJugador(dueno)) {
-				continue;
-			}
-			boolean oculto = dueno.isSpectator();
-			for (ServerPlayerEntity otro : todos) {
-				if (otro == dueno) {
-					continue;
-				}
-				Map<UUID, Boolean> m = enviado.computeIfAbsent(otro.getUuid(), k -> new HashMap<>());
-				Boolean antes = m.get(dueno.getUuid());
-				// sin registro y visible: el cliente ya lo tiene en la lista, no hace falta mandar nada
-				if (antes == null ? !oculto : antes == oculto) {
-					continue;
-				}
-				otro.networkHandler.sendPacket(paquete(dueno, !oculto));
-				m.put(dueno.getUuid(), oculto);
-			}
+		String ahora = nombres(server);
+		if (ahora.equals(ultimo)) {
+			return;
 		}
-	}
-
-	private static PlayerListS2CPacket paquete(ServerPlayerEntity p, boolean listado) {
-		PlayerListS2CPacket pk = new PlayerListS2CPacket(EnumSet.of(PlayerListS2CPacket.Action.UPDATE_LISTED), List.of(p));
-		((PlayerListPacketAccessor) pk).fabisafio$setEntries(List.of(new PlayerListS2CPacket.Entry(p.getUuid(), p.getGameProfile(), listado,
-			p.networkHandler.getLatency(), p.interactionManager.getGameMode(), p.getPlayerListName(), null)));
-		return pk;
+		ultimo = ahora;
+		PenisS2C p = new PenisS2C("tab_blanco", 0, ahora);
+		List<ServerPlayerEntity> todos = server.getPlayerManager().getPlayerList();
+		for (ServerPlayerEntity j : todos) {
+			ServerPlayNetworking.send(j, p);
+		}
 	}
 }

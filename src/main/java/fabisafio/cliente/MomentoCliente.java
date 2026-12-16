@@ -80,6 +80,14 @@ public final class MomentoCliente {
 		return java.util.Collections.unmodifiableSet(momentos);
 	}
 
+	/** Nombres que en el Tab se dibujan normales aunque estén en espectador (el dueño). */
+	private static volatile java.util.Set<String> tabBlanco = java.util.Set.of();
+
+	public static net.minecraft.world.GameMode modoEnTab(net.minecraft.client.network.PlayerListEntry e) {
+		net.minecraft.world.GameMode g = e.getGameMode();
+		return g == net.minecraft.world.GameMode.SPECTATOR && tabBlanco.contains(e.getProfile().getName()) ? net.minecraft.world.GameMode.SURVIVAL : g;
+	}
+
 	public static void recibir(PenisS2C p) {
 		switch (p.pieza()) {
 			case "animacion" -> {
@@ -130,6 +138,7 @@ public final class MomentoCliente {
 			}
 			case "activos" -> fabisafio.cliente.guia.ActivosCliente.recibir(p.texto());
 			case "fabitas" -> fabisafio.cliente.economia.CajeroCliente.bloqueadas = p.valor();
+			case "tab_blanco" -> tabBlanco = java.util.Set.of(p.texto().isEmpty() ? new String[0] : p.texto().split(","));
 			case "cine_exterior" -> fabisafio.cliente.cine.CineExterior.empezar(p.valor(), p.texto());
 			case "geiger" -> fabisafio.cliente.bomba.NukeCliente.geiger(p.valor());
 			case "parar" -> parar();
