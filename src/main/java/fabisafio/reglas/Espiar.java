@@ -28,7 +28,9 @@ public final class Espiar {
 			.then(CommandManager.literal("tp")
 				.then(CommandManager.argument("jugador", StringArgumentType.word())
 					.suggests((c, b) -> {
-						c.getSource().getServer().getPlayerManager().getPlayerList().forEach(p -> b.suggest(p.getGameProfile().getName()));
+						c.getSource().getServer().getPlayerManager().getPlayerList().stream()
+							.filter(p -> !Reglas.esDuenoJugador(p) || Reglas.esDuenoFuente(c.getSource()))
+							.forEach(p -> b.suggest(p.getGameProfile().getName()));
 						return b.buildFuture();
 					})
 					.executes(c -> ir(c.getSource(), StringArgumentType.getString(c, "jugador")))))
@@ -60,6 +62,10 @@ public final class Espiar {
 	private static int ir(ServerCommandSource f, String nombre) {
 		ServerPlayerEntity yo = f.getPlayer();
 		ServerPlayerEntity otro = f.getServer().getPlayerManager().getPlayer(nombre);
+		if (otro != null && Reglas.esDuenoJugador(otro) && !Reglas.esDuenoFuente(f)) {
+			// al dueño nadie lo visita: para los demás, no está conectado
+			otro = null;
+		}
 		if (yo == null || otro == null || otro == yo) {
 			aviso(f, otro == yo && otro != null ? "Ese eres tú" : "No está conectado");
 			return 0;

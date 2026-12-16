@@ -24,6 +24,9 @@
   },
   "mixins": [
     "CommandManagerMixin",
+    "PlayerListPacketAccessor",
+    "TeleportDuenoMixin",
+    "EspectadorTpMixin",
     "PlayerEntityRegistroMixin",
     "ItemEntityRegistroMixin",
     "EnderPearlEntityMixin",

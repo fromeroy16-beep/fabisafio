@@ -184,6 +184,11 @@ public final class Reglas {
 		return esDueno(p);
 	}
 
+	/** El dueño escribiendo el comando, o la consola. */
+	public static boolean esDuenoFuente(ServerCommandSource f) {
+		return esDueno(f);
+	}
+
 	private static boolean esDueno(ServerCommandSource f) {
 		ServerPlayerEntity p = f.getPlayer();
 		return p == null ? f.getEntity() == null : esDueno(p);
