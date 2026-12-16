@@ -184,6 +184,10 @@ public final class Reglas {
 		return esDueno(p);
 	}
 
+	public static String nombreDueno() {
+		return datos().dueno;
+	}
+
 	/** El dueño escribiendo el comando, o la consola. */
 	public static boolean esDuenoFuente(ServerCommandSource f) {
 		return esDueno(f);

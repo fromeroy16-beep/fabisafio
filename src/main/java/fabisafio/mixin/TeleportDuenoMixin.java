@@ -28,7 +28,7 @@ public abstract class TeleportDuenoMixin {
 	@Inject(method = "teleport", at = @At("HEAD"), cancellable = true)
 	private static void fabisafio$moverDueno(ServerCommandSource fuente, Entity objetivo, net.minecraft.server.world.ServerWorld mundo, double x, double y,
 		double z, java.util.Set<net.minecraft.network.packet.s2c.play.PositionFlag> flags, float yaw, float pitch,
-		TeleportCommand.LookTarget mirar, CallbackInfo ci) {
+		@org.spongepowered.asm.mixin.injection.Coerce Object mirar, CallbackInfo ci) {
 		if (objetivo instanceof ServerPlayerEntity p && Reglas.esDuenoJugador(p) && !Reglas.esDuenoFuente(fuente)) {
 			ci.cancel();
 		}
